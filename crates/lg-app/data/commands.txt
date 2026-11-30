@@ -1,0 +1,2210 @@
+# All Logic Pro 13 key commands (U.S. preset), assigned or not: area, command, key — from the Logic research
+None	Command	Key
+Global Commands	Record	R
+Global Commands	Record / Record Repeat	
+Global Commands	Record Repeat	
+Global Commands	Record Toggle	
+Global Commands	Record / Record Toggle	*
+Global Commands	Discard Recording and Return to Last Play Position	⌘.
+Global Commands	Record into Cell	⌥R
+Global Commands	Flashback Capture as Recording	⇧R
+Global Commands	Flashback Capture as Recording and Play	
+Global Commands	Play	⌅
+Global Commands	Pause	.
+Global Commands	Stop	0
+Global Commands	Play or Stop	˽
+Global Commands	Preview Selection-Based Processing	⌥⇧˽
+Global Commands	Stop or Play From Last Position	
+Global Commands	Play or Stop and Go to Last Locate Position	
+Global Commands	Rewind	,
+Global Commands	Forward	.
+Global Commands	Fast Rewind	⇧,
+Global Commands	Fast Forward	⇧.
+Global Commands	Rewind by Transient	⌃,
+Global Commands	Forward by Transient	⌃.
+Global Commands	Rewind one Frame	
+Global Commands	Forward one Frame	
+Global Commands	Rewind by Division Value	
+Global Commands	Forward by Division Value	
+Global Commands	Rewind one 1/8 Note	
+Global Commands	Forward one 1/8 Note	
+Global Commands	Rewind one 1/16 Note	
+Global Commands	Forward one 1/16 Note	
+Global Commands	Rewind by Nudge Value	
+Global Commands	Forward by Nudge Value	
+Global Commands	Shuttle Rewind	
+Global Commands	Shuttle Forward	
+Global Commands	Scrub Rewind	
+Global Commands	Scrub Forward	
+Global Commands	Play from Beginning	
+Global Commands	Play from Previous Bar	
+Global Commands	Play from Left Locator	
+Global Commands	Play from Right Locator	
+Global Commands	Play from Left Window Edge	⇧⌅
+Global Commands	Go to Left Locator	⌃⇧,
+Global Commands	Go to Right Locator	⌃⇧.
+Global Commands	Go to Last Locate Position	
+Global Commands	Stop and Go to Last Locate Position	
+Global Commands	Stop and Go to Left Locator	
+Global Commands	Stop and Go to Beginning	
+Global Commands	Go to Position…	/
+Global Commands	Set Left Locator numerically…	
+Global Commands	Set Right Locator numerically…	
+Global Commands	Set Left Locator by Playhead	
+Global Commands	Set Left Locator by Rounded Playhead	
+Global Commands	Set Punch In Locator by Playhead	⌃⌥⌘I
+Global Commands	Set Punch In Locator by Rounded Playhead	⌃⌥⇧⌘I
+Global Commands	Set Right Locator by Playhead	
+Global Commands	Set Right Locator by Rounded Playhead	
+Global Commands	Set Punch Out Locator by Playhead	⌃⌥⌘O
+Global Commands	Set Punch Out Locator Point by Rounded Playhead	⌃⌥⇧⌘O
+Global Commands	Set Locators/Loop by Regions/Events/Marquee	
+Global Commands	Set Locators/Loop by Regions/Events/Marquee and Enable Cycle/Loop	⌘U
+Global Commands	Set Rounded Locators/Loop by Regions/Events/Marquee	
+Global Commands	Set Rounded Locators/Loop by Regions/Events/Marquee and Enable Cycle/Loop	U
+Global Commands	Set Locators and Play	
+Global Commands	Set Rounded Locators and Play	
+Global Commands	Set Rounded Locators and Cycle Play	
+Global Commands	Set Rounded Locators and Record	
+Global Commands	Set Rounded Locators and Cycle Record	
+Global Commands	Play from Selection	⇧˽
+Global Commands	Set Punch Locators by Regions/Events/Marquee	
+Global Commands	Set Rounded Punch Locators by Regions/Events	
+Global Commands	Set Punch Locators by Cycle Locators	
+Global Commands	Skip Cycle	=
+Global Commands	Move Locators Forward by Cycle Length / Loop Forward by Loop Length	⇧⌘.
+Global Commands	Move Locators Backwards by Cycle Length / Loop Backwards by Loop Length	⇧⌘,
+Global Commands	Move Locators/Loop Forward by 1 Bar	
+Global Commands	Move Locators/Loop Backwards by 1 Bar	
+Global Commands	Double Cycle/Loop Length	⌥⇧⌘.
+Global Commands	Halve Cycle/Loop Length	⌥⇧⌘,
+Global Commands	Toggle Auto Set Locators	
+Global Commands	Go to Selection Start	⌃⤒
+Global Commands	Go to Selection End	⌃⤓
+Global Commands	Go to Beginning of First Region	
+Global Commands	Go to End of Last Region	⌥↩
+Global Commands	Go to Beginning	↩
+Global Commands	Go to End	
+Global Commands	Select Previous Section for Realtime Comping	
+Global Commands	Create Marker	⌥'
+Global Commands	Create Marker without rounding	⌃⌥'
+Global Commands	Create Marker for Region/Marquee Selection	⌥⇧'
+Global Commands	Create Marker by Cycle Area	
+Global Commands	Delete Marker	⌥⌫
+Global Commands	Open Marker List	
+Global Commands	Open Marker Text	
+Global Commands	Set Locators by Marker and Enable Cycle	⌃⌥C
+Global Commands	Set Locators by Previous Marker and Enable Cycle	⌃⌥,
+Global Commands	Set Locators by Next Marker and Enable Cycle	⌃⌥.
+Global Commands	Go to Previous Marker	
+Global Commands	Go to Next Marker	
+Global Commands	Go to Previous Marker And Set Locators	⌥,
+Global Commands	Go to Next Marker And Set Locators	⌥.
+Global Commands	Go to Marker Number…	⌥/
+Global Commands	Rename Marker	⇧'
+Global Commands	Go to Marker Number 1	1
+Global Commands	Go to Marker Number 2	2
+Global Commands	Go to Marker Number 3	3
+Global Commands	Go to Marker Number 4	4
+Global Commands	Go to Marker Number 5	5
+Global Commands	Go to Marker Number 6	6
+Global Commands	Go to Marker Number 7	7
+Global Commands	Go to Marker Number 8	8
+Global Commands	Go to Marker Number 9	9
+Global Commands	Go to Marker Number 10	⌃0
+Global Commands	Go to Marker Number 11	⌃1
+Global Commands	Go to Marker Number 12	⌃2
+Global Commands	Go to Marker Number 13	⌃3
+Global Commands	Go to Marker Number 14	⌃4
+Global Commands	Go to Marker Number 15	⌃5
+Global Commands	Go to Marker Number 16	⌃6
+Global Commands	Go to Marker Number 17	⌃7
+Global Commands	Go to Marker Number 18	⌃8
+Global Commands	Go to Marker Number 19	⌃9
+Global Commands	Go to Marker Number 20	
+Global Commands	Create Arrangement Marker	
+Global Commands	Select Previous Project	
+Global Commands	Select Next Project	
+Global Commands	Select Project 1	
+Global Commands	Select Project 2	
+Global Commands	Select Project 3	
+Global Commands	Select Project 4	
+Global Commands	Select Project 5	
+Global Commands	Select Project 6	
+Global Commands	Select Project 7	
+Global Commands	Select Project 8	
+Global Commands	Select Project 9	
+Global Commands	Select Project 10	
+Global Commands	Select Project 11	
+Global Commands	Select Project 12	
+Global Commands	Select Project 13	
+Global Commands	Select Project 14	
+Global Commands	Select Project 15	
+Global Commands	Select Project 16	
+Global Commands	Select Project 17	
+Global Commands	Select Project 18	
+Global Commands	Select Project 19	
+Global Commands	Select Project 20	
+Global Commands	Toggle Cycle Mode	C
+Global Commands	Toggle Autopunch Mode	⌃⌥⌘P
+Global Commands	Toggle Replace	/
+Global Commands	Toggle Region Solo	
+Global Commands	Toggle Solo Tracks (Channel Strips) of Selected Regions/Cells	
+Global Commands	Engage Solo Tracks (Channel Strips) of Selected Regions/Cells	⌃S
+Global Commands	Set Solo Lock Mode	
+Global Commands	Reselect Solo-Locked Regions	
+Global Commands	Clear/Recall Solo	⌥S
+Global Commands	Mute off for all	⌃⇧M
+Global Commands	Record off for all	
+Global Commands	Toggle Sync intern/extern	
+Global Commands	Tap Tempo	
+Global Commands	Toggle MIDI Machine Control	
+Global Commands	Toggle Cycle Preview	⌃C
+Global Commands	Set Next Higher Division	
+Global Commands	Set Next Lower Division	
+Global Commands	Set Division Value to 1/4 Note	
+Global Commands	Set Division Value to 1/8 Note	
+Global Commands	Set Division Value to 1/16 Note	
+Global Commands	Set Division Value to 1/32 Note	
+Global Commands	Set Division Value to 1/64 Note	
+Global Commands	Set Division Value to 1/128 Note	
+Global Commands	Set Division Value to 1/4 Triplet (1/6)	
+Global Commands	Set Division Value to 1/8 Triplet (1/12)	
+Global Commands	Set Division Value to 1/16 Triplet (1/24)	
+Global Commands	Set Division Value to 1/32 Triplet (1/48)	
+Global Commands	Set Division Value to 1/64 Triplet (1/96)	
+Global Commands	Set Division Value to 1/128 Triplet (1/192)	
+Global Commands	Toggle Metronome Click	K
+Global Commands	Toggle Count-in	⇧K
+Global Commands	Send Reset Controllers	
+Global Commands	Send discrete Note Offs (Panic)	
+Global Commands	Send Maximum Volume	
+Global Commands	Send Used Instruments MIDI Settings	
+Global Commands	Send All Current Fader Values except Sysex	
+Global Commands	Send All Current Fader Values	
+Global Commands	Duplicate Screenset…	
+Global Commands	Rename Screenset…	
+Global Commands	Delete Screenset	
+Global Commands	Lock/Unlock Current Screenset	
+Global Commands	Revert to Saved Screenset	
+Global Commands	Next Screenset	
+Global Commands	Previous Screenset	
+Global Commands	Recall Screenset 1	1
+Global Commands	Recall Screenset 2	2
+Global Commands	Recall Screenset 3	3
+Global Commands	Recall Screenset 4	4
+Global Commands	Recall Screenset 5	5
+Global Commands	Recall Screenset 6	6
+Global Commands	Recall Screenset 7	7
+Global Commands	Recall Screenset 8	8
+Global Commands	Recall Screenset 9	9
+Global Commands	Recall Screenset 1x	⇧1
+Global Commands	Recall Screenset 2x	⇧2
+Global Commands	Recall Screenset 3x	⇧3
+Global Commands	Recall Screenset 4x	⇧4
+Global Commands	Recall Screenset 5x	⇧5
+Global Commands	Recall Screenset 6x	⇧6
+Global Commands	Recall Screenset 7x	⇧7
+Global Commands	Recall Screenset 8x	⇧8
+Global Commands	Recall Screenset 9x	⇧9
+Global Commands	Region Inspector Float	⌥⇧R
+Global Commands	Import Project Settings…	
+Global Commands	Open Synchronization Project Settings…	
+Global Commands	Open Metronome Project Settings…	
+Global Commands	Open Smart Tempo Settings…	
+Global Commands	Open Recording Project Settings…	
+Global Commands	Open Tuning Project Settings…	
+Global Commands	Open Audio Project Settings…	
+Global Commands	Open MIDI Project Settings…	
+Global Commands	Open Chase Events Project Settings…	
+Global Commands	Open Score Project Settings…	
+Global Commands	Open Movie Project Settings…	
+Global Commands	Open Assets Project Settings…	
+Global Commands	Open Settings…	⌘,
+Global Commands	Open General Settings…	
+Global Commands	Open Audio Settings…	
+Global Commands	Open Recording Settings…	
+Global Commands	Open MIDI Settings…	
+Global Commands	Open View Settings…	
+Global Commands	Open Score Settings…	
+Global Commands	Open Movie Settings…	
+Global Commands	Open Automation Settings…	⌥A
+Global Commands	Open Control Surfaces Settings…	
+Global Commands	Open My Info Settings…	
+Global Commands	Open Surround Settings…	
+Global Commands	Reset All Settings Except Key Command Assignments…	
+Global Commands	Plug-in Manager…	
+Global Commands	Open Chord Grid Library…	
+Global Commands	Open Event List…	⌘7
+Global Commands	Open Main Window…	⌘1
+Global Commands	Open Mixer…	⌘2
+Global Commands	Open Smart Controls…	
+Global Commands	Open Score Editor…	⌘5
+Global Commands	Open Step Sequencer…	⌘3
+Global Commands	Open Transform…	⌘9
+Global Commands	Open Step Editor…	
+Global Commands	Open Piano Roll…	⌘4
+Global Commands	Open Transport Float…	
+Global Commands	Open Environment…	⌘0
+Global Commands	Open Project Audio…	⌘8
+Global Commands	Note Repeat	⌃⌥↩
+Global Commands	Spot Erase	⌃⌥⌫
+Global Commands	Open Audio File Editor…	⌘6
+Global Commands	Open Smart Tempo Editor…	
+Global Commands	Open Audio Track Editor	
+Global Commands	Open Signature List…	
+Global Commands	Show/Hide Play Surface	⌘K
+Global Commands	Show/Hide Graphic Keyboard	
+Global Commands	Show/Hide Musical Typing	
+Global Commands	Show/Hide Event Float	⌥E
+Global Commands	Show/Hide Event List	
+Global Commands	Show/Hide Main Window	
+Global Commands	Show/Hide Mixer	X
+Global Commands	Show/Hide Smart Controls	Y
+Global Commands	Show/Hide Keyswitches	
+Global Commands	Show/Hide Keyswitches Window	
+Global Commands	Show/Hide Score Editor	N
+Global Commands	Show/Hide Staff Style Window	⌃⌥⇧S
+Global Commands	Show/Hide Score Sets Window	⌃⌥⇧I
+Global Commands	Show/Hide Text Style Window	
+Global Commands	Show/Hide Step Sequencer	
+Global Commands	Show/Hide Transform	
+Global Commands	Show/Hide Step Editor	
+Global Commands	Show/Hide Piano Roll	P
+Global Commands	Show/Hide Transport Float	
+Global Commands	Show/Hide Environment	
+Global Commands	Show/Hide Step Input Keyboard	⌥⌘K
+Global Commands	Show/Hide Project Audio	
+Global Commands	Show/Hide Browser	B
+Global Commands	Search in Browser	⌘F
+Global Commands	Show Loops & One-Shots in Browser	
+Global Commands	Show Instruments in Browser	
+Global Commands	Show Effects in Browser	
+Global Commands	Show/Hide Assistant	⌥⌘/
+Global Commands	Search Patch	
+Global Commands	Show/Hide All Files	
+Global Commands	Show/Hide Audio Track Editor	
+Global Commands	Show/Hide Audio File Editor	W
+Global Commands	Show/Hide Marker List	
+Global Commands	Show/Hide Tempo List	
+Global Commands	Show/Hide Signature List	
+Global Commands	Show/Hide Quick Help	⇧/
+Global Commands	Switch Quick Help Appearance between Bubbles and Inspector Pane/Float Window	
+Global Commands	Show Detailed Help	⌘/
+Global Commands	Show/Hide Help Tags	
+Global Commands	Open in External Sample Editor	⇧W
+Global Commands	Show/Hide Performance Meter	
+Global Commands	Open Tempo List…	⌥⇧T
+Global Commands	Open Tempo Operations…	
+Global Commands	Open Tempo Interpreter…	
+Global Commands	Open Key Command Assignments…	⌥K
+Global Commands	Show/Hide Colors	⌥C
+Global Commands	Enter/Exit Full Screen	⌃⌘F
+Global Commands	Show/Hide Tuner	
+Global Commands	Toggle MIDI Remote for Articulation Switches	
+Global Commands	Open Movie…	⌥⌘O
+Global Commands	Show/Hide Movie Window	
+Global Commands	Remove Movie	
+Global Commands	Import Audio from Movie	
+Global Commands	Export Audio to Movie…	
+Global Commands	Create Movie Scene Cut Markers (Auto Range)	
+Global Commands	Remove Movie Scene Cut Markers (Auto Range)	
+Global Commands	Mute Movie Audio On/Off	
+Global Commands	Solo Movie Audio On/Off	
+Global Commands	Set Movie Region Start to Playhead	
+Global Commands	Set Movie Region End to Playhead	
+Global Commands	Reset Movie Region	
+Global Commands	Move Movie Region (and SMPTE Position) to Project Start	
+Global Commands	Move Movie Region (and SMPTE Position) to Playhead	
+Global Commands	Move Movie Region to Playhead	
+Global Commands	Show Movie in Finder	
+Global Commands	Open Environment Mixer…	
+Global Commands	Toggle Level of Input Channel Strips	
+Global Commands	Toggle Level of Audio Channel Strips	
+Global Commands	Toggle Level of Auxiliary Channel Strips	
+Global Commands	Toggle Level of Bus Channel Strips	
+Global Commands	Toggle Level of Output Channel Strips	
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Off/Read	⌃⌘O
+Global Commands	Set Selected Tracks or Channel Strips to Automation Read	
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Touch/Read	
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Latch/Read	⌃⌘A
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Write/Read	
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Trim Mode	
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Write Relative Mode	
+Global Commands	Toggle Selected Tracks or Channel Strips Record Region Automation Mode	
+Global Commands	Set All Tracks to Automation Off	⌃⇧⌘O
+Global Commands	Set All Tracks to Automation Read	⌃⇧⌘R
+Global Commands	Set All Tracks to Automation Touch	⌃⇧⌘T
+Global Commands	Set All Tracks to Automation Latch	⌃⇧⌘L
+Global Commands	Set All Tracks to Automation Write	
+Global Commands	Track Automation Event List…	⌃⌘E
+Global Commands	Toggle Writing Volume Automation in Write Mode	
+Global Commands	Toggle Writing Pan Automation in Write Mode	
+Global Commands	Toggle Writing Mute Automation in Write Mode	
+Global Commands	Toggle Writing Send Levels Automation in Write Mode	
+Global Commands	Toggle Writing Plug-in parameters Automation in Write Mode	
+Global Commands	Toggle Writing Solo Automation in Write Mode	
+Global Commands	Toggle Automation Quick Access	⌃⌥⌘A
+Global Commands	Set Move Track Automation with Regions to Never	
+Global Commands	Set Move Track Automation with Regions to Always	
+Global Commands	Set Move Track Automation with Regions to Ask	
+Global Commands	Include Track Automation Region Trails, if possible	
+Global Commands	Move Track Automation with Regions	
+Global Commands	Toggle Autoselect Automation Parameter in Read Mode	
+Global Commands	Enable/Disable Groups	⇧G
+Global Commands	Open Group Settings…	
+Global Commands	Show/Hide Groups Window	⌥⇧G
+Global Commands	Create Group for Selected Channel Strips / Tracks	⌃⌘G
+Global Commands	Delete Selected Groups	
+Global Commands	Delete Unused Groups	
+Global Commands	Select Members of Selected Groups	
+Global Commands	Add Selected Channel Strips to Selected Groups	
+Global Commands	Remove Selected Channel Strips from Selected Groups	
+Global Commands	Copy Group Settings	
+Global Commands	Paste Group Settings	
+Global Commands	Define Group Settings as Default	
+Global Commands	Select Members of Group 1	
+Global Commands	Select Members of Group 2	
+Global Commands	Select Members of Group 3	
+Global Commands	Select Members of Group 4	
+Global Commands	Select Members of Group 5	
+Global Commands	Select Members of Group 6	
+Global Commands	Select Members of Group 7	
+Global Commands	Select Members of Group 8	
+Global Commands	Select Members of Group 9	
+Global Commands	Select Members of Group 10	
+Global Commands	Select Members of Group 11	
+Global Commands	Select Members of Group 12	
+Global Commands	Select Members of Group 13	
+Global Commands	Select Members of Group 14	
+Global Commands	Select Members of Group 15	
+Global Commands	Select Members of Group 16	
+Global Commands	Select Members of Group 17	
+Global Commands	Select Members of Group 18	
+Global Commands	Select Members of Group 19	
+Global Commands	Select Members of Group 20	
+Global Commands	Select Members of Group 21	
+Global Commands	Select Members of Group 22	
+Global Commands	Select Members of Group 23	
+Global Commands	Select Members of Group 24	
+Global Commands	Select Members of Group 25	
+Global Commands	Select Members of Group 26	
+Global Commands	Select Members of Group 27	
+Global Commands	Select Members of Group 28	
+Global Commands	Select Members of Group 29	
+Global Commands	Select Members of Group 30	
+Global Commands	Select Members of Group 31	
+Global Commands	Select Members of Group 32	
+Global Commands	Select Members of Group 33	
+Global Commands	Select Members of Group 34	
+Global Commands	Select Members of Group 35	
+Global Commands	Select Members of Group 36	
+Global Commands	Select Members of Group 37	
+Global Commands	Select Members of Group 38	
+Global Commands	Select Members of Group 39	
+Global Commands	Select Members of Group 40	
+Global Commands	Select Members of Group 41	
+Global Commands	Select Members of Group 42	
+Global Commands	Select Members of Group 43	
+Global Commands	Select Members of Group 44	
+Global Commands	Select Members of Group 45	
+Global Commands	Select Members of Group 46	
+Global Commands	Select Members of Group 47	
+Global Commands	Select Members of Group 48	
+Global Commands	Select Members of Group 49	
+Global Commands	Select Members of Group 50	
+Global Commands	Select Members of Group 51	
+Global Commands	Select Members of Group 52	
+Global Commands	Select Members of Group 53	
+Global Commands	Select Members of Group 54	
+Global Commands	Select Members of Group 55	
+Global Commands	Select Members of Group 56	
+Global Commands	Select Members of Group 57	
+Global Commands	Select Members of Group 58	
+Global Commands	Select Members of Group 59	
+Global Commands	Select Members of Group 60	
+Global Commands	Select Members of Group 61	
+Global Commands	Select Members of Group 62	
+Global Commands	Select Members of Group 63	
+Global Commands	Select Members of Group 64	
+Global Commands	Toggle Hide Group 1	⌃⇧1
+Global Commands	Toggle Hide Group 2	⌃⇧2
+Global Commands	Toggle Hide Group 3	⌃⇧3
+Global Commands	Toggle Hide Group 4	⌃⇧4
+Global Commands	Toggle Hide Group 5	⌃⇧5
+Global Commands	Toggle Hide Group 6	⌃⇧6
+Global Commands	Toggle Hide Group 7	⌃⇧7
+Global Commands	Toggle Hide Group 8	⌃⇧8
+Global Commands	Toggle Hide Group 9	⌃⇧9
+Global Commands	Toggle Hide Group 10	
+Global Commands	Toggle Hide Group 11	
+Global Commands	Toggle Hide Group 12	
+Global Commands	Toggle Hide Group 13	
+Global Commands	Toggle Hide Group 14	
+Global Commands	Toggle Hide Group 15	
+Global Commands	Toggle Hide Group 16	
+Global Commands	Toggle Hide Group 17	
+Global Commands	Toggle Hide Group 18	
+Global Commands	Toggle Hide Group 19	
+Global Commands	Toggle Hide Group 20	
+Global Commands	Toggle Hide Group 21	
+Global Commands	Toggle Hide Group 22	
+Global Commands	Toggle Hide Group 23	
+Global Commands	Toggle Hide Group 24	
+Global Commands	Toggle Hide Group 25	
+Global Commands	Toggle Hide Group 26	
+Global Commands	Toggle Hide Group 27	
+Global Commands	Toggle Hide Group 28	
+Global Commands	Toggle Hide Group 29	
+Global Commands	Toggle Hide Group 30	
+Global Commands	Toggle Hide Group 31	
+Global Commands	Toggle Hide Group 32	
+Global Commands	Toggle Hide Group 33	
+Global Commands	Toggle Hide Group 34	
+Global Commands	Toggle Hide Group 35	
+Global Commands	Toggle Hide Group 36	
+Global Commands	Toggle Hide Group 37	
+Global Commands	Toggle Hide Group 38	
+Global Commands	Toggle Hide Group 39	
+Global Commands	Toggle Hide Group 40	
+Global Commands	Toggle Hide Group 41	
+Global Commands	Toggle Hide Group 42	
+Global Commands	Toggle Hide Group 43	
+Global Commands	Toggle Hide Group 44	
+Global Commands	Toggle Hide Group 45	
+Global Commands	Toggle Hide Group 46	
+Global Commands	Toggle Hide Group 47	
+Global Commands	Toggle Hide Group 48	
+Global Commands	Toggle Hide Group 49	
+Global Commands	Toggle Hide Group 50	
+Global Commands	Toggle Hide Group 51	
+Global Commands	Toggle Hide Group 52	
+Global Commands	Toggle Hide Group 53	
+Global Commands	Toggle Hide Group 54	
+Global Commands	Toggle Hide Group 55	
+Global Commands	Toggle Hide Group 56	
+Global Commands	Toggle Hide Group 57	
+Global Commands	Toggle Hide Group 58	
+Global Commands	Toggle Hide Group 59	
+Global Commands	Toggle Hide Group 60	
+Global Commands	Toggle Hide Group 61	
+Global Commands	Toggle Hide Group 62	
+Global Commands	Toggle Hide Group 63	
+Global Commands	Toggle Hide Group 64	
+Global Commands	Refresh Freeze Files	
+Global Commands	Audio Hardware Setup	
+Global Commands	Apogee Control Panel	
+Global Commands	I/O Labels…	
+Global Commands	Mastering Assistant…	
+Global Commands	Toggle Varispeed	
+Global Commands	Toggle Allow Quick Punch-in	
+Global Commands	Toggle Auto Input Monitoring	
+Global Commands	Toggle Pre-Fader Metering	
+Global Commands	Clear Overload Flag in Audio Channel Display	
+Global Commands	Close Project without Saving	
+Global Commands	Close Window	⌘W
+Global Commands	Cycle Through Windows	⌥W
+Global Commands	Cycle Through Windows (counter-clockwise)	⌥⇧W
+Global Commands	Redraw current window	
+Global Commands	Toggle Select Regions on Track Selection	
+Global Commands	Toggle Select Track on Region Selection	
+Global Commands	Select Previous Track	↑
+Global Commands	Select Next Track	↓
+Global Commands	Select Tracks and Set Default Region/Cell Parameters by Region/Cell/Folder	
+Global Commands	Select Tracks of Selected Regions/Cells/Folders	
+Global Commands	Set Default Region/Cell Parameters by Region/Cell/Folder	
+Global Commands	Select All Regions of Selected Tracks	
+Global Commands	Hide Logic Pro	⌘H
+Global Commands	Hide Others	⌥⌘H
+Global Commands	Quit	⌘Q
+Global Commands	New Empty Project	⇧⌘N
+Global Commands	New from Template…	⌘N
+Global Commands	Open…	⌘O
+Global Commands	Project Settings…	⌥P
+Global Commands	Clean Up Project…	
+Global Commands	Consolidate Project…	
+Global Commands	Rename Project…	
+Global Commands	Close Project	⌥⌘W
+Global Commands	Save	⌘S
+Global Commands	Save Project as…	⇧⌘S
+Global Commands	Save A Copy As…	
+Global Commands	Save and Clean Up Project	
+Global Commands	Save as Template…	
+Global Commands	Revert to Saved…	
+Global Commands	Page Setup…	
+Global Commands	Print	⌘P
+Global Commands	Import…	⌘I
+Global Commands	Export Selection as MIDI File…	⌥⌘E
+Global Commands	Export All MIDI Tracks as MIDI File…	
+Global Commands	Export Score as MusicXML…	
+Global Commands	Export Selection as Audio File…	
+Global Commands	Export Regions as Audio Files…	
+Global Commands	Export Tracks as Audio Files…	⌘E
+Global Commands	Export All Tracks as Audio Files…	⇧⌘E
+Global Commands	Export Selected Track(s) as MainStage Patch…	
+Global Commands	Export Selected Track(s) as MainStage Set…	
+Global Commands	Export Project as AAF File…	
+Global Commands	Project to Final Cut Pro XML…	
+Global Commands	Plug-in Undo	⌃⌘Z
+Global Commands	Plug-in Redo	⌃⇧⌘Z
+Global Commands	Undo All Since Opened	
+Global Commands	Copy Plug-In Setting	
+Global Commands	Paste Plug-In Setting	
+Global Commands	Load Plug-In Setting	
+Global Commands	Save Plug-In Setting	
+Global Commands	Save Plug-In Setting As…	
+Global Commands	Save A Plug-In Setting Copy As…	
+Global Commands	Save Plug-In Setting As Default	
+Global Commands	Recall Plug-In Setting Default	
+Global Commands	Initialize Plug-In Setting	
+Global Commands	Delete Plug-In Setting	
+Global Commands	Enable Plug-In Setting Search Filter	
+Global Commands	Plug-In Setting Search Filter…	
+Global Commands	Cycle Through Window Views	⇥
+Global Commands	Cycle Through Window Views (counter-clockwise)	⇧⇥
+Global Commands	Minimize Window	⌘M
+Global Commands	Minimize All Windows	⌥⌘M
+Global Commands	Zoom Window	⌃⌘M
+Global Commands	Next Plug-in Setting for topmost Plug-in Window	
+Global Commands	Previous Plug-in Setting for topmost Plug-in Window	
+Global Commands	Next Plug-in Setting	
+Global Commands	Previous Plug-in Setting	
+Global Commands	Next Sampler Instrument	
+Global Commands	Previous Sampler Instrument	
+Global Commands	Next Plug-in Setting or Sampler Instrument	
+Global Commands	Previous Plug-in Setting or Sampler Instrument	
+Global Commands	Next Channel Strip Setting of focused Track	⇧]
+Global Commands	Previous Channel Strip Setting of focused Track	⇧[
+Global Commands	Copy Channel Strip Setting	⌥⌘C
+Global Commands	Paste Channel Strip Setting	⌥⌘V
+Global Commands	Paste Channel Strip Setting Plug-ins Only	
+Global Commands	Paste Channel Strip Setting Sends Only	
+Global Commands	Reset Channel Strip Setting	
+Global Commands	Remove Empty Insert Slots	
+Global Commands	Remove Bypassed Plug-ins	
+Global Commands	Remove All Effect Plug-ins	
+Global Commands	Remove All Sends	
+Global Commands	Remove Bypassed Sends	
+Global Commands	Bypass All Effect Plug-ins	
+Global Commands	Save Channel Strip Setting as…	
+Global Commands	Save as Performance…	
+Global Commands	Delete Channel Strip Setting	
+Global Commands	Next Patch, Plug-in Setting or Sampler Instrument	]
+Global Commands	Previous Patch, Plug-in Setting or Sampler Instrument	[
+Global Commands	Toggle Channel Strip Mute	M
+Global Commands	Toggle Channel Strip Solo	S
+Global Commands	Toggle Channel Strip Record Enable	
+Global Commands	Toggle Channel Strip Input Monitoring	⌃I
+Global Commands	Toggle Channel Strip Format (mono/stereo)	⌃⇧S
+Global Commands	Toggle Channel Strip Arpeggiator	
+Global Commands	Set Plug-in Latency Compensation Mode	
+Global Commands	Toggle Low Latency Monitoring Mode	
+Global Commands	Toggle Software Monitoring	
+Global Commands	Show/Hide All Plug-in Windows	V
+Global Commands	Close All Plug-in Windows	
+Global Commands	Open/Close Instrument Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 1 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 2 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 3 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 4 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 5 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 6 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 7 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 8 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 9 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 10 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 11 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 12 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 13 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 14 Plug-in Window of focused Track	
+Global Commands	Open/Close Audio Insert 15 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 1 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 2 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 3 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 4 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 5 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 6 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 7 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 8 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 9 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 10 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 11 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 12 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 13 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 14 Plug-in Window of focused Track	
+Global Commands	Open/Close MIDI Insert 15 Plug-in Window of focused Track	
+Global Commands	Project Information…	
+Global Commands	Toggle Use Musical Grid	
+Global Commands	Toggle Smart Tempo Mode (Keep/Adapt)	
+Global Commands	Set Smart Tempo Mode to Keep	
+Global Commands	Set Smart Tempo Mode to Adapt	
+Global Commands	Set Smart Tempo Mode to Automatic	
+Global Commands	Free Tempo Recording	⌃⌥⌘R
+Global Commands	Set Nudge Value to Bar	⌃⌥M
+Global Commands	Set Nudge Value to Beat	⌃⌥B
+Global Commands	Set Nudge Value to Division	⌃⌥D
+Global Commands	Set Nudge Value to 10 Ticks	
+Global Commands	Set Nudge Value to Tick	⌃⌥T
+Global Commands	Set Nudge Value to Step Input	
+Global Commands	Set Nudge Value to 1/1 Note	
+Global Commands	Set Nudge Value to 1/2 Note	
+Global Commands	Set Nudge Value to 1/4 Note	
+Global Commands	Set Nudge Value to 1/8 Note	
+Global Commands	Set Nudge Value to 1/16 Note	
+Global Commands	Set Nudge Value to 1/32 Note	
+Global Commands	Set Nudge Value to 1/64 Note	
+Global Commands	Set Nudge Value to 1/2 Triplet (1/3)	
+Global Commands	Set Nudge Value to 1/4 Triplet (1/6)	
+Global Commands	Set Nudge Value to 1/8 Triplet (1/12)	
+Global Commands	Set Nudge Value to 1/16 Triplet (1/24)	
+Global Commands	Set Nudge Value to 1/32 Triplet (1/48)	
+Global Commands	Set Nudge Value to 1/64 Triplet (1/96)	
+Global Commands	Set Nudge Value to 5 SMPTE Frame	
+Global Commands	Set Nudge Value to SMPTE Frame	⌃⌥F
+Global Commands	Set Nudge Value to 0.5 SMPTE Frame	⌃⌥H
+Global Commands	Set Nudge Value to SMPTE Bit	
+Global Commands	Set Nudge Value to 10 ms	⌃⌥0
+Global Commands	Set Nudge Value to 1 ms	⌃⌥1
+Global Commands	Set Nudge Value to Sample	⌃⌥S
+Global Commands	Sustain inserted notes	-
+Global Commands	New Project Alternative…	
+Global Commands	Edit Project Alternatives	
+Global Commands	Export Alternative as Project…	
+Global Commands	Mixer Undo	
+Global Commands	Mixer Redo	
+Global Commands	Play Previous Scene	
+Global Commands	Play Next Scene	
+Global Commands	Stop All Cells	⌘↩
+Global Commands	Toggle Activation of All Tracks	⌃⌥⇧A
+Global Commands	Live Loops: Keep Cells Squared When Zooming	
+Global Commands	Live Loops: Show Start Positions as Offset	
+Global Commands	Live Loops: Show Length as Position	
+Global Control Surfaces Commands	Open Setup	
+Global Control Surfaces Commands	Open Controller Assignments	⌥⇧K
+Global Control Surfaces Commands	Open Install	
+Global Control Surfaces Commands	Scan All Models	
+Global Control Surfaces Commands	Rebuild Defaults	
+Global Control Surfaces Commands	Learn new Controller Assignment	⌘L
+Global Control Surfaces Commands	Toggle Bypass All Control Surfaces	
+Various Windows	Undo	⌘Z
+Various Windows	Redo	⇧⌘Z
+Various Windows	Undo History…	⌃⌥⌘Z
+Various Windows	Delete Undo History	
+Various Windows	Cut	⌘X
+Various Windows	Copy	⌘C
+Various Windows	Paste	⌘V
+Various Windows	Delete	
+Various Windows	Delete and Move	
+Various Windows	Select All	⌘A
+Various Windows	Deselect All	⇧D
+Various Windows	Invert Selection	⇧I
+Various Windows	Show Tool Menu	T
+Various Windows	Set Next Tool or Edit Mode	⌥⇟
+Various Windows	Set Previous Tool or Edit Mode	⌥⇞
+Various Windows	Set Pointer Tool	
+Various Windows	Set Pencil Tool	
+Various Windows	Set Eraser Tool	
+Various Windows	Set Scissors Tool	
+Various Windows	Set Join Tool	
+Various Windows	Set Finger Tool	
+Various Windows	Set Text Tool	
+Various Windows	Set Zoom Tool	
+Various Windows	Set Solo Tool	
+Various Windows	Set Mute Tool	
+Various Windows	Set Quantize Tool	
+Various Windows	Set Velocity Tool	
+Various Windows	Set Automation Select Tool	
+Various Windows	Set Automation Curve Tool	
+Various Windows	Set Fade Tool	
+Various Windows	Set Marquee Tool	
+Various Windows	Set Flex Tool	
+Various Windows	Set Flex Pitch Vibrato Tool	
+Various Windows	Set Flex Pitch Velocity Tool	
+Various Windows	Set Brush Tool	
+Various Windows	Set Layout Tool	
+Various Windows	Set Voice Separation Tool	
+Various Windows	Set Resize Tool	
+Various Windows	Set Camera Tool	
+Various Windows	Set Crosshair Tool	
+Various Windows	Set MIDI Thru Tool	
+Various Windows	Set Move Tool	
+Various Windows	Set Gain Tool	
+Various Windows	Set Slip Tool	
+Various Windows	Set Rotate Tool	
+Various Windows	Set Previously Set Tool	
+Various Windows	Zoom Horizontal Out	⌘←
+Various Windows	Zoom Horizontal In	⌘→
+Various Windows	Zoom Vertical Out	⌘↑
+Various Windows	Zoom Vertical In	⌘↓
+Various Windows	Recall Zoom 1	⌃⌥⌘1
+Various Windows	Recall Zoom 2	⌃⌥⌘2
+Various Windows	Recall Zoom 3	⌃⌥⌘3
+Various Windows	Save as Zoom 1	⌃⌥⇧⌘1
+Various Windows	Save as Zoom 2	⌃⌥⇧⌘2
+Various Windows	Save as Zoom 3	⌃⌥⇧⌘3
+Various Windows	Zoom to fit Selection vertically and horizontally, store Navigation Snapshot	
+Various Windows	Zoom to fit Selection horizontally, store Navigation Snapshot	
+Various Windows	Zoom to fit Selection vertically, store Navigation Snapshot	
+Various Windows	Zoom to fit Locators, store Navigation Snapshot	⌃⇧Z
+Various Windows	Zoom to fit All Contents, store Navigation Snapshot	
+Various Windows	Toggle Zoom to fit Selection or All Contents	Z
+Various Windows	Store Navigation Snapshot	⇧Z
+Various Windows	Navigation: Back	⌥Z
+Various Windows	Navigation: Forward	⌥⇧Z
+Various Windows	Toggle Horizontal Auto Zoom	
+Various Windows	Zoom to Horizontal Auto Zoom	
+Various Windows	Toggle Vertical Auto Zoom	
+Various Windows	Zoom to Vertical Auto Zoom	
+Various Windows	Toggle Zoom Focused Track or Row	⌃Z
+Various Windows	Page Up	⇞
+Various Windows	Page Down	⇟
+Various Windows	Page Left	⤒
+Various Windows	Page Right	⤓
+Various Windows	1/3 Page Left	
+Various Windows	1/3 Page Right	
+Various Windows	1/8 Page Left	
+Various Windows	1/8 Page Right	
+Various Windows	Page Top	
+Various Windows	Page Bottom	
+Various Windows	Page Left-Most	
+Various Windows	Page Right-Most	
+Various Windows	Catch Playhead Position	`
+Various Windows	Show/Hide Control Bar	
+Various Windows	Show/Hide Inspector	I
+Various Windows	Collapse/Expand All Inspector Tiles	
+Various Windows	Show/Hide Local Inspector	⌥⇧I
+Various Windows	Link View (Same Level) On/Off	
+Various Windows	Link View (Content) On/Off	
+Various Windows	Cycle Link View	
+Various Windows	Set Link View to Off	
+Various Windows	Set Link View to Same Level	
+Various Windows	Set Link View to Content	
+Various Windows	Toggle MIDI Out (Note Preview)	⌥O
+Various Windows	Toggle MIDI In (Step Record)	⌥I
+Various Windows	Apply Region Chords to Chord Track	
+Various Windows	Analyze Chords	
+Various Windows	Global Chords: Analyze Key Signature	
+Various Windows	Region Chords: Analyze Key Signature	
+Various Windows	Apply Chords from Chord Track	
+Various Windows	Apply Region Key Signature to Project Key Signature	
+Various Windows	Increase Last Clicked Parameter by 1	=
+Various Windows	Decrease Last Clicked Parameter by 1	-
+Various Windows	Increase Last Clicked Parameter by 10	⇧=
+Various Windows	Decrease Last Clicked Parameter by 10	⇧-
+Various Windows	Customize Control Bar and Display…	
+Various Windows	Apply Control Bar and Display Defaults	
+Various Windows	Save As Control Bar and Display Defaults	
+Various Windows	Preview	⌥˽
+Various Windows	Search and Add Plug-in…	⌃⌘P
+Windows Showing Audio Files	Show Files in Finder	⇧⌘R
+Windows Showing Audio Files	Toggle Snap Edits to Zero Crossings	⌃0
+Windows Showing Audio Files	Add to Tracks…	⌘;
+Windows Showing Audio Files	Remove Silence from Audio Region…	⌃X
+Windows Showing Audio Files	Show/Hide Selection-Based Processing	⌥⇧P
+Windows Showing Audio Files	Apply Selection-Based Processing Again	⌃⌥P
+Windows Showing Audio Files	Stem Splitter…	
+Windows Showing Audio Files	Stem Splitter Preset 1 (Acapella)	
+Windows Showing Audio Files	Stem Splitter Preset 2 (Instrumental)	
+Windows Showing Audio Files	Stem Splitter Preset 3 (Vocals + Instrumental)	
+Windows Showing Audio Files	Stem Splitter Preset 4 (Vocals + Instruments + Drums)	
+Windows Showing Audio Files	Stem Splitter Preset 5 (Vocals + Instruments + Drums + Bass)	
+Windows Showing Audio Files	Stem Splitter Preset 6 (Drums)	
+Windows Showing Audio Files	Stem Splitter Preset 7 (Separate all Stems)	
+Windows Showing Audio Files	Stem Splitter Preset 8 (Drums, Individual Kit Pieces)	
+Main Window Tracks and Various Editors	Show/Hide Automation	A
+Main Window Tracks and Various Editors	Show Track Automation	
+Main Window Tracks and Various Editors	Show Region Automation	
+Main Window Tracks and Various Editors	New Tracks…	⌥⌘N
+Main Window Tracks and Various Editors	New Audio Track	⌥⌘A
+Main Window Tracks and Various Editors	New Software Instrument Track	⌥⌘S
+Main Window Tracks and Various Editors	New Session Player SI Track…	⌥⌘P
+Main Window Tracks and Various Editors	New Drummer SI Track	
+Main Window Tracks and Various Editors	New Bass Player SI Track	
+Main Window Tracks and Various Editors	New Keyboard Player SI Track	
+Main Window Tracks and Various Editors	New External MIDI Track	⌥⌘X
+Main Window Tracks and Various Editors	New Track with Duplicate Settings	⌘D
+Main Window Tracks and Various Editors	New Track with Duplicate Settings and Content	⌥⇧⌘D
+Main Window Tracks and Various Editors	New Track with Next Channel / Instrument	⌃↩
+Main Window Tracks and Various Editors	New Track with Same Channel Strip/Instrument	⌃⇧↩
+Main Window Tracks and Various Editors	Append Track to Track List	
+Main Window Tracks and Various Editors	Delete Track	⌘⌫
+Main Window Tracks and Various Editors	Delete unused Tracks	⇧⌘⌫
+Main Window Tracks and Various Editors	Search and Select Track…	⌃⌘T
+Main Window Tracks and Various Editors	Import Audio File…	⇧⌘I
+Main Window Tracks and Various Editors	Create MIDI Region/Cell	
+Main Window Tracks and Various Editors	Create Pattern Region/Cell	
+Main Window Tracks and Various Editors	Create Session Player Region/Cell	
+Main Window Tracks and Various Editors	Populate Track with Session Player Regions	
+Main Window Tracks and Various Editors	Go Into Folder or Region	
+Main Window Tracks and Various Editors	Go Out of Folder or Region	
+Main Window Tracks and Various Editors	Select All Following	⇧F
+Main Window Tracks and Various Editors	Select All Following of Same Track/Pitch	⌃⇧F
+Main Window Tracks and Various Editors	Select All Regions/Cells of Same Track	
+Main Window Tracks and Various Editors	Select All Inside Locators	⇧L
+Main Window Tracks and Various Editors	Deselect Outside Locators	
+Main Window Tracks and Various Editors	Deselect Global Tracks	
+Main Window Tracks and Various Editors	Select Empty Regions/Cells	
+Main Window Tracks and Various Editors	Select SMPTE Locked Regions	
+Main Window Tracks and Various Editors	Select Overlapped Regions/Events	⇧O
+Main Window Tracks and Various Editors	Select Equal Regions/Events	⇧E
+Main Window Tracks and Various Editors	Select Similar Regions/Events	⇧S
+Main Window Tracks and Various Editors	Select Same Subpositions	⇧P
+Main Window Tracks and Various Editors	Select Muted Regions/Cells/Events	⇧M
+Main Window Tracks and Various Editors	Select Same-Colored Regions/Cells/Events	⇧C
+Main Window Tracks and Various Editors	Select First, or Shift Marquee Selection Left	⇧⤒
+Main Window Tracks and Various Editors	Select Last, or Shift Marquee Selection Right	⇧⤓
+Main Window Tracks and Various Editors	Select Previous Region/Cell/Event or Move Marquee End (or Marquee Point) to Previous Transient	←
+Main Window Tracks and Various Editors	Select Next Region/Cell/Event or Move Marquee End (or Marquee Point) to Next Transient	→
+Main Window Tracks and Various Editors	Toggle Previous Region/Cell/Event or Move Marquee Start (or Extend Marquee Selection) to Previous Transient	⇧←
+Main Window Tracks and Various Editors	Toggle Next Region/Cell/Event or Move Marquee Start (or Extend Marquee Selection) to Next Transient	⇧→
+Main Window Tracks and Various Editors	Select Previous Region/Cell/Event of Same Type/Number	
+Main Window Tracks and Various Editors	Select Next Region/Cell/Event of Same Type/Number	
+Main Window Tracks and Various Editors	Set Marquee to Selection	
+Main Window Tracks and Various Editors	Scroll to Selection	⇧`
+Main Window Tracks and Various Editors	Loop Regions/Cells/Folders On/Off	⌃L
+Main Window Tracks and Various Editors	Flex On/Off	⌃F
+Main Window Tracks and Various Editors	Reverse On/Off	⌃⇧R
+Main Window Tracks and Various Editors	Region Gain +1 dB	
+Main Window Tracks and Various Editors	Region Gain -1 dB	
+Main Window Tracks and Various Editors	Region Gain +0.1 dB	
+Main Window Tracks and Various Editors	Region Gain -0.1 dB	
+Main Window Tracks and Various Editors	Quantize Selected Regions/Cells/Events	Q
+Main Window Tracks and Various Editors	Set Quantize Parameter to Next Value	
+Main Window Tracks and Various Editors	Set Quantize Parameter to Previous Value	
+Main Window Tracks and Various Editors	Dequantize	⌥⌘Q
+Main Window Tracks and Various Editors	Quantize Off	
+Main Window Tracks and Various Editors	Quantize 1/1 Note	
+Main Window Tracks and Various Editors	Quantize 1/2 Note	
+Main Window Tracks and Various Editors	Quantize 1/4 Note	
+Main Window Tracks and Various Editors	Quantize 1/8 Note	
+Main Window Tracks and Various Editors	Quantize 1/16 Note	
+Main Window Tracks and Various Editors	Quantize 1/32 Note	
+Main Window Tracks and Various Editors	Quantize 1/64 Note	
+Main Window Tracks and Various Editors	Quantize 1/2 Triplet (1/3)	
+Main Window Tracks and Various Editors	Quantize 1/4 Triplet (1/6)	
+Main Window Tracks and Various Editors	Quantize 1/8 Triplet (1/12)	
+Main Window Tracks and Various Editors	Quantize 1/16 Triplet (1/24)	
+Main Window Tracks and Various Editors	Quantize 1/32 Triplet (1/48)	
+Main Window Tracks and Various Editors	Quantize 1/64 Triplet (1/96)	
+Main Window Tracks and Various Editors	Quantize 1/128 Triplet (1/192)	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing A	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing B	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing C	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing D	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing E	
+Main Window Tracks and Various Editors	Quantize 1/16 Swing F	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing A	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing B	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing C	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing D	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing E	
+Main Window Tracks and Various Editors	Quantize 1/8 Swing F	
+Main Window Tracks and Various Editors	Quantize 5-Tuplet/4	
+Main Window Tracks and Various Editors	Quantize 5-Tuplet/8	
+Main Window Tracks and Various Editors	Quantize 7-Tuplet	
+Main Window Tracks and Various Editors	Quantize 9-Tuplet	
+Main Window Tracks and Various Editors	Quantize 1/16 & 1/16 Triplet	
+Main Window Tracks and Various Editors	Quantize 1/16 & 1/8 Triplet	
+Main Window Tracks and Various Editors	Quantize 1/8 & 1/8 Triplet	
+Main Window Tracks and Various Editors	Delete Duplicated MIDI Events	⌥D
+Main Window Tracks and Various Editors	Delete MIDI Events Inside Locators	
+Main Window Tracks and Various Editors	Delete MIDI Events Outside Locators	
+Main Window Tracks and Various Editors	Delete MIDI Events Outside Region Boundaries	
+Main Window Tracks and Various Editors	Delete Similar Regions/Events	
+Main Window Tracks and Various Editors	Delete but Keep Similar Regions/Events	
+Main Window Tracks and Various Editors	Delete and Select Next Region/Event	
+Main Window Tracks and Various Editors	Paste at Original Position	
+Main Window Tracks and Various Editors	Paste Replace	⇧⌘V
+Main Window Tracks and Various Editors	Delete Unselected MIDI Events Within Selection	
+Main Window Tracks and Various Editors	Repeat Regions/Cells/Events	⌘R
+Main Window Tracks and Various Editors	Repeat Regions/Events Multiple Times…	
+Main Window Tracks and Various Editors	Repeat Regions/Events as Alias	
+Main Window Tracks and Various Editors	Set Optimal Region/Cell Lengths Rounded by Bar	⌃\
+Main Window Tracks and Various Editors	Set Optimal Region/Cell Lengths Rounded by Note Value	
+Main Window Tracks and Various Editors	Double Region/Cell/Event/Chord Length	
+Main Window Tracks and Various Editors	Halve Region/Cell/Event/Chord Length	
+Main Window Tracks and Various Editors	Change Region/Cell/Event Length…	
+Main Window Tracks and Various Editors	Copy MIDI Events…	
+Main Window Tracks and Various Editors	Regenerate	
+Main Window Tracks and Various Editors	Convert to MIDI Region/Cell	⌃⌥⌘M
+Main Window Tracks and Various Editors	Replace with Session Player Region/Cell	
+Main Window Tracks and Various Editors	Convert to Pattern Region/Cell	
+Main Window Tracks and Various Editors	Separate Pattern Region/Cell by Kit Piece	
+Main Window Tracks and Various Editors	Join Regions/Notes	⌘J
+Main Window Tracks and Various Editors	Split Regions/Events at Locators or Marquee Selection	⌥⌘T
+Main Window Tracks and Various Editors	Split Regions/Events at Rounded Playhead Position	
+Main Window Tracks and Various Editors	Split Regions/Events at Playhead Position	⌘T
+Main Window Tracks and Various Editors	Transpose KeySignature/Chord/Region/Event +1 Semitone, Nudge Automation Up 1 Step or Move Marquee Selection Up 1 Track	⌥↑
+Main Window Tracks and Various Editors	Transpose KeySignature/Chord/Region/Event -1 Semitone, Nudge Automation Down 1 Step or Move Marquee Selection Down 1 Track	⌥↓
+Main Window Tracks and Various Editors	Transpose Region/Event +12 Semitone, Nudge Automation Up 10 Steps or Move Marquee Bottom Up 1 Track	⌥⇧↑
+Main Window Tracks and Various Editors	Transpose Region/Event -12 Semitone, Nudge Automation Down 10 Steps or Move Marquee Bottom Down 1 Track	⌥⇧↓
+Main Window Tracks and Various Editors	Move Region/Event to Playhead Position (Pickup Clock)	;
+Main Window Tracks and Various Editors	Move Region/Event to Playhead Position and Select Next Region/Event (Pickup Clock+)	⇧;
+Main Window Tracks and Various Editors	Set Region/Event/Marquee Start to Playhead Position	⌘[
+Main Window Tracks and Various Editors	Set Region/Event/Marquee End to Playhead Position	⌘]
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Position Right by Nudge Value	⌥→
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Position Left by Nudge Value	⌥←
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by Tick	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by Tick	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by Division	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by Division	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by Beat	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by Beat	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by Bar	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by Bar	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by SMPTE Bit	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by SMPTE Bit	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by 1/2 SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by 1/2 SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by 5 SMPTE Frames	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by 5 SMPTE Frames	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by Sample	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by Sample	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by 1 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by 1 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Right by 10 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Position Left by 10 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Length Right by Nudge Value	⌥⇧→
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Length Left by Nudge Value	⌥⇧←
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by Tick	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by Tick	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by Division	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by Division	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by Beat	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by Beat	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by Bar	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by Bar	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by SMPTE Bit	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by SMPTE Bit	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by 1/2 SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by 1/2 SMPTE Frame	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by 5 SMPTE Frames	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by 5 SMPTE Frames	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by Sample	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by Sample	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by 1 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by 1 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Right by 10 ms	
+Main Window Tracks and Various Editors	Nudge Region/Event Length Left by 10 ms	
+Main Window Tracks and Various Editors	Slip Right by Nudge Value	⌃⌥→
+Main Window Tracks and Various Editors	Slip Left by Nudge Value	⌃⌥←
+Main Window Tracks and Various Editors	Rotate Right by Nudge Value	⌃⌥⌘→
+Main Window Tracks and Various Editors	Rotate Left by Nudge Value	⌃⌥⌘←
+Main Window Tracks and Various Editors	Apply Transform User Preset  1 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  2 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  3 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  4 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  5 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  6 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  7 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  8 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset  9 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 10 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 11 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 12 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 13 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 14 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 15 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 16 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 17 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 18 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 19 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 20 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 21 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 22 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 23 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 24 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 25 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 26 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 27 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 28 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 29 to selected Events	
+Main Window Tracks and Various Editors	Apply Transform User Preset 30 to selected Events	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  1	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  2	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  3	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  4	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  5	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  6	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  7	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  8	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset  9	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 10	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 11	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 12	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 13	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 14	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 15	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 16	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 17	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 18	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 19	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 20	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 21	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 22	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 23	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 24	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 25	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 26	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 27	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 28	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 29	
+Main Window Tracks and Various Editors	Select And Operate using Transform User Preset 30	
+Main Window Tracks and Various Editors	Open Track Stack	⌃⌘→
+Main Window Tracks and Various Editors	Close Track Stack	⌃⌘←
+Main Window Tracks and Various Editors	Open/Close Track Stack	
+Main Window Tracks and Various Editors	Open/Close All Track Stacks	
+Main Window Tracks and Various Editors	Mute Notes/Regions/Cells/Folders On/Off	⌃M
+Main Window Tracks and Various Editors	Unlock SMPTE Position	⌘⇞
+Main Window Tracks and Various Editors	Lock SMPTE Position	⌘⇟
+Main Window Tracks and Various Editors	Lock/Unlock SMPTE Position	
+Main Window Tracks and Various Editors	Convert to Scene Marker	
+Main Window Tracks and Various Editors	Convert to Standard Marker	
+Main Window Tracks and Various Editors	Snap Mode: Smart	
+Main Window Tracks and Various Editors	Snap Mode: Bar	
+Main Window Tracks and Various Editors	Snap Mode: Beat	
+Main Window Tracks and Various Editors	Snap Mode: Division	
+Main Window Tracks and Various Editors	Snap Mode: Ticks	
+Main Window Tracks and Various Editors	Snap Mode: 1/1 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/2 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/4 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/8 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/16 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/32 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/64 Note	
+Main Window Tracks and Various Editors	Snap Mode: 1/2 Triplet (1/3)	
+Main Window Tracks and Various Editors	Snap Mode: 1/4 Triplet (1/6)	
+Main Window Tracks and Various Editors	Snap Mode: 1/8 Triplet (1/12)	
+Main Window Tracks and Various Editors	Snap Mode: 1/16 Triplet (1/24)	
+Main Window Tracks and Various Editors	Snap Mode: 1/32 Triplet (1/48)	
+Main Window Tracks and Various Editors	Snap Mode: 1/64 Triplet (1/96)	
+Main Window Tracks and Various Editors	Snap Mode: Frames	
+Main Window Tracks and Various Editors	Snap Mode: Quarter Frames	
+Main Window Tracks and Various Editors	Snap Mode: Samples	
+Main Window Tracks and Various Editors	Snap Mode: Off	
+Main Window Tracks and Various Editors	Toggle Snap to Grid	⌘G
+Main Window Tracks and Various Editors	Toggle Snap Quick Swipe Comping	
+Main Window Tracks and Various Editors	Toggle Snap Flexed Audio Regions by First Downbeat	
+Main Window Tracks and Various Editors	Snap Regions to Absolute/Relative Value	
+Main Window Tracks and Various Editors	Snap Regions to Absolute Value	
+Main Window Tracks and Various Editors	Snap Regions to Relative Value	
+Main Window Tracks and Various Editors	Snap Mode: As Time Quantization	
+Main Window Tracks and Various Editors	Shuffle Left	⌥[
+Main Window Tracks and Various Editors	Shuffle Right	⌥]
+Main Window Tracks and Various Editors	Bounce…	⌘B
+Main Window Tracks and Various Editors	Create Tempo Change	
+Main Window Tracks and Various Editors	Create Time Signature Change	⌃⌥⇧T
+Main Window Tracks and Various Editors	Create Key Signature Change	⌃⌥⇧K
+Main Window Tracks and Various Editors	Create Chord	
+Main Window Tracks and Various Editors	Open Articulation Editor	
+Various Editors	Select Same Channels	⇧H
+Various Editors	Select Same Articulation	⇧A
+Various Editors	Trim Note End to Remove Overlaps to Following Notes (8 Ticks Gap)	\
+Various Editors	Trim Note End to Following Notes (8 Ticks Gap)	⇧\
+Various Editors	Trim Note End to Following Notes (4 Ticks Overlap)	
+Various Editors	Select Highest Notes	⇧↑
+Various Editors	Select Lowest Notes	⇧↓
+Various Editors	Set MIDI Channel to Voice Number	
+Various Editors	Convert Sustain Pedal to Note Length	
+Various Editors	Trim Note End to Remove Overlaps to Selected Notes (8 Ticks Gap)	
+Various Editors	Trim Note End to Selected Notes (8 Ticks Gap)	
+Various Editors	Trim Note End to Selected Notes (4 Ticks Overlap)	
+Various Editors	Trim Note End to Remove Overlaps to Repeated Notes (8 Ticks Gap)	
+Various Editors	Event Channel +1	
+Various Editors	Event Channel -1	
+Various Editors	Event Channel =  1	
+Various Editors	Event Channel =  2	
+Various Editors	Event Channel =  3	
+Various Editors	Event Channel =  4	
+Various Editors	Event Channel =  5	
+Various Editors	Event Channel =  6	
+Various Editors	Event Channel =  7	
+Various Editors	Event Channel =  8	
+Various Editors	Event Channel =  9	
+Various Editors	Event Channel = 10	
+Various Editors	Event Channel = 11	
+Various Editors	Event Channel = 12	
+Various Editors	Event Channel = 13	
+Various Editors	Event Channel = 14	
+Various Editors	Event Channel = 15	
+Various Editors	Event Channel = 16	
+Various Editors	Set Next Articulation	
+Various Editors	Set Previous Articulation	
+Various Editors	Set No Articulation	
+Various Editors	Set Articulation  1	
+Various Editors	Set Articulation  2	
+Various Editors	Set Articulation  3	
+Various Editors	Set Articulation  4	
+Various Editors	Set Articulation  5	
+Various Editors	Set Articulation  6	
+Various Editors	Set Articulation  7	
+Various Editors	Set Articulation  8	
+Various Editors	Set Articulation  9	
+Various Editors	Set Articulation 10	
+Various Editors	Set Articulation 11	
+Various Editors	Set Articulation 12	
+Various Editors	Set Articulation 13	
+Various Editors	Set Articulation 14	
+Various Editors	Set Articulation 15	
+Various Editors	Set Articulation 16	
+Various Editors	Set Articulation 17	
+Various Editors	Set Articulation 18	
+Various Editors	Set Articulation 19	
+Various Editors	Set Articulation 20	
+Various Editors	Set Articulation 21	
+Various Editors	Set Articulation 22	
+Various Editors	Set Articulation 23	
+Various Editors	Set Articulation 24	
+Various Editors	Set Articulation 25	
+Various Editors	Set Articulation 26	
+Various Editors	Set Articulation 27	
+Various Editors	Set Articulation 28	
+Various Editors	Set Articulation 29	
+Various Editors	Set Articulation 30	
+Various Editors	Set Articulation 31	
+Various Editors	Set Articulation 32	
+Various Editors	Show Event Position and Length as Time or Bars/Beats	⌃⌥R
+Views Showing Time Ruler	Secondary Ruler	⌃⌥⇧R
+Views Showing Time Ruler	Show/Hide Grid Lines	
+Views Showing Time Ruler	Show/Hide Chords	
+Views Showing Time Ruler	Scroll in Play	⌃`
+Views Showing Time Ruler	Show/Hide Global Tracks	G
+Views Showing Time Ruler	Configure Global Tracks…	⌥G
+Views Showing Time Ruler	Show Single Global Track On/Off	⌃⌥⌘G
+Views Showing Time Ruler	Show/Hide Arrangement Track	⇧⌘A
+Views Showing Time Ruler	Show/Hide Marker Track	⇧⌘K
+Views Showing Time Ruler	Show/Hide Movie Track	⇧⌘O
+Views Showing Time Ruler	Show/Hide Signature Track	
+Views Showing Time Ruler	Show/Hide Tempo Track	⇧⌘T
+Views Showing Time Ruler	Show/Hide Chord Track	⇧⌘C
+Views Showing Time Ruler	Show/Hide Beat Mapping Track	⇧⌘B
+Views Showing Time Ruler	Show/Hide Arrangement Track Only	
+Views Showing Time Ruler	Show/Hide Marker Track Only	'
+Views Showing Time Ruler	Show/Hide Movie Track Only	
+Views Showing Time Ruler	Show/Hide Signature Track Only	
+Views Showing Time Ruler	Show/Hide Tempo Track Only	
+Views Showing Time Ruler	Show/Hide Chord Track Only	
+Views Showing Time Ruler	Show/Hide Beat Mapping Track Only	
+Views Showing Time Ruler	Cycle Through Single Global Tracks	
+Views Showing Time Ruler	Hide All Global Tracks	
+Views Showing Time Ruler	Show All Global Tracks	
+Views Showing Time Ruler	Tempo Track: Extend Left	
+Views Showing Time Ruler	Tempo Track: Replace By Average	
+Views Showing Time Ruler	Tempo Track: Set Time For Last Selected Tempo	
+Views Showing Time Ruler	Region Automation: Volume	
+Views Showing Time Ruler	Region Automation: Panorama	
+Views Showing Time Ruler	Region Automation: Balance	
+Views Showing Time Ruler	Region Automation: Modulation	
+Views Showing Time Ruler	Region Automation: Breath	
+Views Showing Time Ruler	Region Automation: Foot Control	
+Views Showing Time Ruler	Region Automation: Portamento Time	
+Views Showing Time Ruler	Region Automation: Expression	
+Views Showing Time Ruler	Region Automation: Sustain Pedal	
+Views Showing Time Ruler	Region Automation: Control Change 20	
+Views Showing Time Ruler	Region Automation: Control Change 21	
+Views Showing Time Ruler	Region Automation: Control Change 22	
+Views Showing Time Ruler	Region Automation: Control Change 23	
+Views Showing Time Ruler	Region Automation: Control Change 24	
+Views Showing Time Ruler	Region Automation: Control Change 25	
+Views Showing Time Ruler	Region Automation: Control Change 26	
+Views Showing Time Ruler	Region Automation: Control Change 27	
+Views Showing Time Ruler	Region Automation: Control Change 28	
+Views Showing Time Ruler	Region Automation: Control Change 29	
+Views Showing Time Ruler	Region Automation: Control Change 30	
+Views Showing Time Ruler	Region Automation: Control Change 31	
+Views Showing Time Ruler	Region Automation: Control Change 32	
+Views Showing Time Ruler	Region Automation: Surround Angle	
+Views Showing Time Ruler	Region Automation: Surround Elevation	
+Views Showing Time Ruler	Region Automation: Surround Diversity	
+Views Showing Time Ruler	Region Automation: Surround LFE	
+Views Showing Time Ruler	Cut Chords	
+Views Showing Time Ruler	Copy Chords	
+Views Showing Time Ruler	Paste Chords	
+Views Showing Time Ruler	Delete Chords	
+Views Showing Time Ruler	Cut All Chords	
+Views Showing Time Ruler	Copy All Chords	
+Views Showing Time Ruler	Paste All Chords	
+Views Showing Time Ruler	Delete All Chords	
+Views Showing Time Ruler	Edit Chord…	
+Views Showing Time Ruler	Group Chords	
+Views Showing Time Ruler	Ungroup Chords	
+Views Showing Time Ruler	Select All Chord Groups	
+Views Showing Time Ruler	Select All Chord Groups In Cycle Range	
+Views Showing Time Ruler	Select All Chords In Cycle Range	
+Views Showing Time Ruler	Select All Chords	
+Views Showing Time Ruler	Select All Region Chords	
+Views Showing Time Ruler	Halve Chord Rhythm	
+Views Showing Time Ruler	Double Chord Rhythm	
+Views Showing Time Ruler	Transpose Chords +1 Semitone	⌥⇧⌘↑
+Views Showing Time Ruler	Transpose Chords -1 Semitone	⌥⇧⌘↓
+Views Showing Time Ruler	Follow Global Chord Track	
+Views Showing Time Ruler	Follow Region Chords	
+Views Showing Time Ruler	Create Chord	
+Views Showing Time Ruler	Region Automation: Aftertouch	
+Views Showing Time Ruler	Region Automation: Pitch Bend	
+Views Showing Time Ruler	Region Automation: Program Change	
+Views Showing Time Ruler	Region Automation: Note Velocity	
+Views Showing Automation	Automation: Toggle Track/Region	
+Views Showing Automation	Automation: Cycle Through Used Parameters	⌘Y
+Views Showing Automation	Automation: Display Off	⇧⌘Y
+Views Showing Automation	Toggle Snap Automation	
+Views Showing Automation	Snap Automation Mode: Automatic	
+Views Showing Automation	Snap Automation Mode: Bar	
+Views Showing Automation	Snap Automation Mode: 1/2 Note	
+Views Showing Automation	Snap Automation Mode: 1/4 Note	
+Views Showing Automation	Snap Automation Mode: 1/8 Note	
+Views Showing Automation	Snap Automation Mode: 1/16 Note	
+Views Showing Automation	Snap Automation Mode: 1/32 Note	
+Views Showing Automation	Snap Automation Mode: 1/64 Note	
+Views Showing Automation	Snap Automation Mode: 1/2 Triplet (1/3)	
+Views Showing Automation	Snap Automation Mode: 1/4 Triplet (1/6)	
+Views Showing Automation	Snap Automation Mode: 1/8 Triplet (1/12)	
+Views Showing Automation	Snap Automation Mode: 1/16 Triplet (1/24)	
+Views Showing Automation	Snap Automation Mode: 1/32 Triplet (1/48)	
+Views Showing Automation	Snap Automation Mode: 1/64 Triplet (1/96)	
+Views Showing Automation	Nudge Automation Up 1 Step	
+Views Showing Automation	Nudge Automation Down 1 Step	
+Views Showing Automation	Nudge Automation Up 10 Steps	
+Views Showing Automation	Nudge Automation Down 10 Steps	
+Main Window Tracks	Select All Tracks	
+Main Window Tracks	Select Unused Tracks	
+Main Window Tracks	Select Muted Tracks	
+Main Window Tracks	Select Soloed Tracks	
+Main Window Tracks	Select Frozen Tracks	
+Main Window Tracks	Select Same-Colored Tracks	
+Main Window Tracks	Select Instrument Tracks	
+Main Window Tracks	Select MIDI Tracks	
+Main Window Tracks	Select Audio Tracks	
+Main Window Tracks	Select Aux Tracks	
+Main Window Tracks	Select Sub/VCA Tracks	
+Main Window Tracks	Select Summing Stack Tracks	
+Main Window Tracks	Select Folder Stack Tracks	
+Main Window Tracks	Select Folder Tracks	
+Main Window Tracks	Select Next Newer Track	
+Main Window Tracks	Select Next Older Track	
+Main Window Tracks	Select Newest Track	
+Main Window Tracks	Select Oldest Track	
+Main Window Tracks	Select Next Newer Region	
+Main Window Tracks	Select Next Older Region	
+Main Window Tracks	Select Newest Region	
+Main Window Tracks	Select Oldest Region	
+Main Window Tracks	Select Next Modified Region	
+Main Window Tracks	Select Previous Modified Region	
+Main Window Tracks	Select First Modified Region	
+Main Window Tracks	Select Last Modified Region	
+Main Window Tracks	Extend Track Selection Up	⇧↑
+Main Window Tracks	Extend Track Selection Down	⇧↓
+Main Window Tracks	Extend Track Selection to Top	
+Main Window Tracks	Extend Track Selection to Bottom	
+Main Window Tracks	Select Previous Region/Cell on Focused Track	←
+Main Window Tracks	Select Next Region/Cell on Focused Track	→
+Main Window Tracks	Fill Chord Track from selected Regions	
+Main Window Tracks	Deselect All Regions/Cells except on Focused Track	
+Main Window Tracks	Pack Folder	⌃⌥⇧F
+Main Window Tracks	Unpack Take Folder to Independent Tracks or Unpack Folder/Take Cell to New Tracks	⌃⇧⌘U
+Main Window Tracks	Unpack Take Folder to Independent Tracks (mute inactive) or Unpack Folder/Take Cell to Existing Tracks	⌃⌘U
+Main Window Tracks	Unpack Take Folder to Tracks with same channel	
+Main Window Tracks	Unpack Take Folder to Track Alternatives	
+Main Window Tracks	Create 1 Track Automation Point at Region Borders	⌃⇧⌘1
+Main Window Tracks	Create 2 Track Automation Points at Region Borders	⌃⇧⌘2
+Main Window Tracks	Create 1 Track Automation Point at Every Region Border	⌃⌘1
+Main Window Tracks	Create 2 Track Automation Points at Every Region Border	⌃⌘2
+Main Window Tracks	Delete Redundant Automation Points	⌃⌫
+Main Window Tracks	Delete Visible Automation on Selected Tracks	⌃⌘⌫
+Main Window Tracks	Delete All Automation on Selected Tracks	⌃⇧⌘⌫
+Main Window Tracks	Delete Orphaned Automation on Selected Tracks	⌃⇧⌫
+Main Window Tracks	Delete All Track Automation	
+Main Window Tracks	Move Visible Region Data to Track Automation	⌃⌘↑
+Main Window Tracks	Move Visible Track Automation to Region	⌃⌘↓
+Main Window Tracks	Move All Region Data to Track Automation	⌃⇧⌘↑
+Main Window Tracks	Move All Track Automation to Region	⌃⇧⌘↓
+Main Window Tracks	Delete All Region Automation	
+Main Window Tracks	Pack Take Folder	⌃⌥⌘F
+Main Window Tracks	Un/disclose Take Folder	⌥F
+Main Window Tracks	Flatten Take Folder/Cell	⌥⇧U
+Main Window Tracks	Flatten and Merge Take Folder/Cell	⌥U
+Main Window Tracks	Create New Empty MIDI Take	
+Main Window Tracks	Duplicate Active MIDI Take	
+Main Window Tracks	Rename Take or Comp	⇧T
+Main Window Tracks	Delete Take or Comp	⌥⇧⌫
+Main Window Tracks	Export Active Take or Comp to New Track	
+Main Window Tracks	Move Active Take or Comp to New Track	
+Main Window Tracks	Toggle Take Folder Quick Swipe Comping Mode	⌥Q
+Main Window Tracks	Create New Comp	
+Main Window Tracks	Select Previous Take or Comp	⇧⌘↑
+Main Window Tracks	Select Next Take or Comp	⇧⌘↓
+Main Window Tracks	Slice at Comp Section Borders	
+Main Window Tracks	Trim to Active Comp Sections	
+Main Window Tracks	New Tracks for Overlapped Regions	
+Main Window Tracks	New Tracks for Selected Regions	
+Main Window Tracks	Create Track Stack…	⇧⌘D
+Main Window Tracks	Create Folder Stack	⇧⌘H
+Main Window Tracks	Create Summing Stack	⇧⌘G
+Main Window Tracks	Flatten Stack	⇧⌘U
+Main Window Tracks	Convert Folder Stack to Summing Stack	
+Main Window Tracks	Bounce Regions/Cells in Place…	⌃B
+Main Window Tracks	Bounce Tracks in Place	⌃⌘B
+Main Window Tracks	Drum Replacement/Doubling	⌃D
+Main Window Tracks	Hide/Show Selected Tracks	⌃H
+Main Window Tracks	Hide/Show Unselected Tracks	
+Main Window Tracks	Unhide All Tracks	⌃⇧H
+Main Window Tracks	Toggle Hide View	H
+Main Window Tracks	Hide/Show All Empty Tracks	
+Main Window Tracks	Hide/Show Empty Tracks in Cycle	
+Main Window Tracks	Toggle Track On	⌥M
+Main Window Tracks	Toggle Track On of all Tracks of Folder	
+Main Window Tracks	Toggle Track On of all Tracks With Same Instrument of Project	
+Main Window Tracks	Toggle Track Solo	
+Main Window Tracks	Toggle Track Protect	
+Main Window Tracks	Toggle Track Freeze	
+Main Window Tracks	Toggle Track Record Enable	⌃R
+Main Window Tracks	Toggle Automation Subtracks	
+Main Window Tracks	Hide Automation Subtracks	
+Main Window Tracks	Show Automation Subtracks	
+Main Window Tracks	Reset Automation Subtracks	
+Main Window Tracks	Individual Track Zoom In	⌥⌘↓
+Main Window Tracks	Individual Track Zoom Out	⌥⌘↑
+Main Window Tracks	Toggle Individual Track Zoom	⌥⌘Z
+Main Window Tracks	Reset Individual Track Zoom	⌥⌘⌫
+Main Window Tracks	Individual Track Zoom Reset for All Tracks	⌥⇧⌘⌫
+Main Window Tracks	Make Alias	
+Main Window Tracks	Make Alias but Copy Folder	
+Main Window Tracks	Convert Alias to a Region Copy	⌃A
+Main Window Tracks	Reassign Alias	
+Main Window Tracks	Find Original of Alias	
+Main Window Tracks	Select All Aliases of Region	⌥⇧A
+Main Window Tracks	Select All Orphan Aliases	
+Main Window Tracks	Delete All Orphan Aliases	
+Main Window Tracks	Audio Crossfade Options for Merge…	⌥X
+Main Window Tracks	Apply Default Crossfade	⌃⌥X
+Main Window Tracks	Apply Last Edited Fade Again	⌥⇧X
+Main Window Tracks	Remove Fades	
+Main Window Tracks	Remove Fade Ins	
+Main Window Tracks	Remove Crossfades	
+Main Window Tracks	Remove Fade Outs	
+Main Window Tracks	Join Regions per Tracks / Fill Cell	J
+Main Window Tracks	Delete Section Between Locators (Selection)	
+Main Window Tracks	Delete Section Between Locators (Global)	
+Main Window Tracks	Cut Section Between Locators (Selection)	
+Main Window Tracks	Cut Section Between Locators (Global)	⌃⌘X
+Main Window Tracks	Copy Section Between Locators (Global)	
+Main Window Tracks	Copy Section Between Locators (Selection)	
+Main Window Tracks	Insert Silence Between Locators (Selection)	
+Main Window Tracks	Insert Silence Between Locators (Global)	⌃⌘I
+Main Window Tracks	Insert Section at Playhead (Selection)	
+Main Window Tracks	Insert Section at Playhead (Global)	⌃⌘V
+Main Window Tracks	Repeat Section Between Locators (Selection)	
+Main Window Tracks	Repeat Section Between Locators (Global)	⌃⌘R
+Main Window Tracks	Cut Sections of Selected Arrangement Markers	⌥⌘⌦
+Main Window Tracks	Insert Scenes at Playhead	⌘⤓
+Main Window Tracks	Copy Scenes to Playhead	
+Main Window Tracks	Separate MIDI Region by MIDI Channel	
+Main Window Tracks	Separate MIDI Region by Note Pitch	
+Main Window Tracks	Separate MIDI Region by Articulation	
+Main Window Tracks	Rename Track	⇧↩
+Main Window Tracks	Delete Track Name	
+Main Window Tracks	Move Selected Regions to Focused Track	⌃⇧T
+Main Window Tracks	Copy Selected Regions to Focused Track	
+Main Window Tracks	Adjust Tempo using Region Length and Locators	
+Main Window Tracks	Move Selection with First Transient to Nearest Beat	
+Main Window Tracks	Create Flex Marker At Playhead Position	
+Main Window Tracks	Create Flex Marker At Previous Transient	
+Main Window Tracks	Create Flex Marker At Next Transient	
+Main Window Tracks	Move Region to Recorded Position	⌥⇧⌘R
+Main Window Tracks	Convert Regions to New Regions	⌥⌘R
+Main Window Tracks	Convert Regions to New Audio Files…	⌥⌘F
+Main Window Tracks	Convert Regions to New Sampler Track…	⌃E
+Main Window Tracks	Time Stretch Region Length to Locators	⌥⌘L
+Main Window Tracks	Time Stretch Region Length to Nearest Bar	⌥⌘B
+Main Window Tracks	Show Beat Mapping Track	
+Main Window Tracks	Normalize Region/Cell Gain…	⌃⌥G
+Main Window Tracks	Apply Normalize Region/Cell Gain Again	⌃G
+Main Window Tracks	Add to Browser…	⌃⇧O
+Main Window Tracks	Apply All Region/Cell Parameters Permanently	⌃N
+Main Window Tracks	Apply Region/Cell Parameters except Channel Permanently	
+Main Window Tracks	Apply Region/Cell Parameters except Channel and Delay Permanently	
+Main Window Tracks	Apply Quantization Permanently	⌃Q
+Main Window Tracks	Convert Loops to Regions	⌃⌘L
+Main Window Tracks	Convert MIDI Loops to Aliases	
+Main Window Tracks	Convert Repetitions to Loops	
+Main Window Tracks	Reactivate Upbeat Event Playback	
+Main Window Tracks	Set Region Start to Bar	
+Main Window Tracks	Remove Overlaps	\
+Main Window Tracks	Trim Region End to Next Region	⇧\
+Main Window Tracks	Trim Region Start to Previous Region	
+Main Window Tracks	Trim Regions to Fill within Locators	⌥\
+Main Window Tracks	Insert Instrument MIDI settings as Events	
+Main Window Tracks	Crop Regions/Cells Outside Locators/Playable Range or Marquee Selection	⌘\
+Main Window Tracks	Remove Groove Template from List	
+Main Window Tracks	Make Groove Template	
+Main Window Tracks	Advanced Quantization Parameters	
+Main Window Tracks	Show/Hide Live Loops Grid	
+Main Window Tracks	Show/Hide Tracks area	
+Main Window Tracks	Switch between Live Loops Grid and Tracks View	L
+Main Window Tracks	Show Live Loops Grid only	
+Main Window Tracks	Show Tracks View only	
+Main Window Tracks	Show Both, Live Loops Grid and Tracks View	⌥L
+Main Window Tracks	Copy to Live Loops Scene	⌘⤒
+Main Window Tracks	Copy Cycle to Live Loops Scene	
+Main Window Tracks	Show/Hide Flex Pitch/Time	F
+Main Window Tracks	Slice at Transient Markers	
+Main Window Tracks	Slice at Flex Markers	
+Main Window Tracks	Trim Region Start to Previous Transient	⌃⇧[
+Main Window Tracks	Trim Region Start to Next Transient	⌃⇧]
+Main Window Tracks	Trim Region End to Previous Transient	⌃[
+Main Window Tracks	Trim Region End to Next Transient	⌃]
+Main Window Tracks	Rename Regions/Cells/Scenes	⇧N
+Main Window Tracks	Name Regions/Cells by Track Name	⌥⇧N
+Main Window Tracks	Name Tracks by Region/Cell Name	⌥⇧⌘N
+Main Window Tracks	Color Regions/Cells by Track Color	⌥⇧C
+Main Window Tracks	Color Tracks by Region/Cell Color	⌥⇧⌘C
+Main Window Tracks	Drag Mode: Overlap	
+Main Window Tracks	Drag Mode: No Overlap	
+Main Window Tracks	Drag Mode: X-Fade	
+Main Window Tracks	Drag Mode: Shuffle L	
+Main Window Tracks	Drag Mode: Shuffle R	
+Main Window Tracks	Waveform Vertical Zoom x 1 (Normal)	
+Main Window Tracks	Waveform Vertical Zoom x 2	
+Main Window Tracks	Waveform Vertical Zoom x 4	
+Main Window Tracks	Waveform Vertical Zoom x 8	
+Main Window Tracks	Waveform Vertical Zoom Out	⌘-
+Main Window Tracks	Waveform Vertical Zoom In	⌘=
+Main Window Tracks	Toggle Waveform Vertical Zoom	
+Main Window Tracks	Show/Hide Toolbar	⌃⌥⌘T
+Main Window Tracks	Customize Toolbar…	
+Main Window Tracks	Configure Track Header…	⌥T
+Main Window Tracks	Use As Default Patch	
+Main Window Tracks	Save as Patch	
+Main Window Tracks	Assign Track Color…	
+Main Window Tracks	Assign Track Icon…	
+Main Window Tracks	Store Track Header Configuration as User Default	
+Main Window Tracks	Apply Track Header Configuration User Default	
+Main Window Tracks	Revert to Track Header Configuration Default	
+Main Window Tracks	Marquee Ruler	
+Main Window Tracks	Show/Hide Editor	E
+Main Window Tracks	Show/Hide Note Pad	⌃⇧P
+Main Window Tracks	Show/Hide List Editors	D
+Main Window Tracks	Show/Hide Project Files	O
+Main Window Tracks	Show/Hide Output Track	⇧⌘M
+Main Window Tracks	Toggle Alignment Guides	⌥⌘G
+Main Window Tracks	Show/Hide Marker Lines	
+Main Window Tracks	Create Volume Fade-Out on Main Output	
+Main Window Tracks	Create 1 Track Automation Point each for Volume, Pan, Sends	
+Main Window Tracks	Create 2 Track Automation Points each for Volume, Pan, Sends	
+Main Window Tracks	Create 1 Track Automation Point for Visible Parameter	
+Main Window Tracks	Create 2 Track Automation Points for Visible Parameter	
+Main Window Tracks	New Track Alternative	⌃⌥⌘N
+Main Window Tracks	Duplicate Track Alternative	⌃⌥⌘D
+Main Window Tracks	Delete Inactive Track Alternatives	⌃⌥⌘⌦
+Main Window Tracks	Delete Unused Track Alternatives	
+Main Window Tracks	Rename Track Alternative by Selected Region	
+Main Window Tracks	Rename Track Alternative	⌃⌥⌘↩
+Main Window Tracks	Show/Hide Inactive Track Alternatives	⌃⌥A
+Main Window Tracks	Show/Hide All Inactive Track Alternatives	
+Main Window Tracks	Trim Region Start to Playhead Position	
+Main Window Tracks	Trim Region End to Playhead Position	
+Main Window Tracks	Audio File Is a Loop	
+Main Window Tracks	Apply Region Tempo to Project Tempo…	
+Main Window Tracks	Apply Project Tempo to Region and Downbeat	
+Main Window Tracks	Move Region to Beat	
+Main Window Tracks	Write Project Tempo to Audio File	
+Main Window Tracks	Show/Hide Smart Tempo Editor	
+Main Window Tracks	Activate Next Track Alternative	⌃⌥↑
+Main Window Tracks	Activate Previous Track Alternative	⌃⌥↓
+Main Window Tracks	Set Region Anchor to Playhead	
+Main Window Tracks	Set Region Anchor to Marquee Start	
+Main Window Tracks	Set Region Anchor to Marquee End	
+Main Window Tracks	Set Region Anchor to Region Start	
+Live Loops Grid	Queue Cell/Scene Playback	⌥↩
+Live Loops Grid	Trigger Cells or Scene	↩
+Live Loops Grid	Trigger Focused Scene	⌥⌘↩
+Live Loops Grid	Retrigger Selected Cells or Focused Scene	⌃⌘↩
+Live Loops Grid	Insert Empty Scene	⌘⇟
+Live Loops Grid	Copy Playing Cells Here	⌘⇞
+Live Loops Grid	Select Playing Cells	⇧P
+Live Loops Grid	Select All Cells of Same Scene	
+Live Loops Grid	Select Next Lower Cell, or Next Track	↓
+Live Loops Grid	Select Next Upper Cell, or Previous Track	↑
+Live Loops Grid	Extend Cell, or Track Selection Up	⇧↑
+Live Loops Grid	Extend Cell, or Track Selection Down	⇧↓
+Live Loops Grid	Select Previous Scene	⌥←
+Live Loops Grid	Select Next Scene	⌥→
+Live Loops Grid	Enable Performance Recording On/Off	⌃P
+Live Loops Grid	Unpack Take Cell to Existing Scenes	⌃⌥⌘U
+Live Loops Grid	Unpack Take Cell to New Scenes	⌃⌥⇧⌘U
+Live Loops Grid	Toggle Grid Horizontal Zoom	⌃⌥Z
+Mixer	Delete Mixer Undo History	
+Mixer	Include Mixer Undo Steps in Project Undo History	
+Mixer	Show/Hide MIDI Instruments	
+Mixer	Show/Hide Input Channel Strips	
+Mixer	Show/Hide Audio Channel Strips	
+Mixer	Show/Hide Instrument Channel Strips	
+Mixer	Show/Hide Auxiliary Channel Strips	
+Mixer	Show/Hide Bus Channel Strips	
+Mixer	Show/Hide Output Channel Strips	
+Mixer	Cycle Through Mixer Modes (Single, Tracks, All)	⇧X
+Mixer	Toggle Narrow/Wide Channel Strips	
+Mixer	Select Audio Channel Strips	⇧A
+Mixer	Select Instrument Channel Strips	⇧S
+Mixer	Select Summing Stack Channel Strips	
+Mixer	Select Auxiliary Channel Strips	⇧F
+Mixer	Select Output Channel Strips	⇧O
+Mixer	Select MIDI Channel Strips	⇧E
+Mixer	Select Same-Colored Channel Strips	⇧C
+Mixer	Select Channel Strips with Same Panner Type	
+Mixer	Select Muted Channel Strips	⇧M
+Mixer	Select Previous (Left) Channel Strip	←
+Mixer	Select Next (Right) Channel Strip	→
+Mixer	Create New Auxiliary Channel Strip	⌃N
+Mixer	Create New VCA Fader	
+Mixer	Create Tracks for Selected Channel Strips	⌃T
+Mixer	Create Track Stack for Selected Channel Strips	
+Mixer	Flatten Track Stack for Selected Channel Strips	
+Mixer	Send All MIDI Mixer Data	
+Mixer	Toggle Link Control Surfaces	
+Mixer	Autoscroll to Selection	
+Mixer	Scroll to Audio	
+Mixer	Scroll to Instruments	
+Mixer	Scroll to Auxiliaries	
+Mixer	Scroll to Buses	
+Mixer	Scroll to Inputs	
+Mixer	Scroll to Outputs	
+Mixer	Scroll to Master/VCA	
+Mixer	Scroll to MIDI Instruments	
+Mixer	Show/Hide Channels with Sends only	
+Mixer	Show/Hide Signal Flow Channel Strips	
+Mixer	Show/Hide Folder Tracks	
+Mixer	Show/Hide Other Tracks	
+Mixer	Show/Hide All Tracks with Same Channel Strip/Instrument	
+Mixer	Toggle Follow Track Stacks	
+Mixer	Toggle Follow Hide	
+Mixer	Show/Hide Long Faders	⌃⇧L
+Mixer	Show/Hide Instrument Name	
+Mixer	Show/Hide Program	
+Mixer	Show/Hide Bank	
+Mixer	Show/Hide Assign 1	
+Mixer	Show/Hide Assign 2	
+Mixer	Show/Hide Assign 3	
+Mixer	Show/Hide Assign 4	
+Mixer	Show/Hide Assign 5	
+Mixer	Show/Hide Audio Device Controls	
+Mixer	Show/Hide Type and Number Label	
+Mixer	Show/Hide Setting Menu	
+Mixer	Show/Hide EQ Thumbnails	
+Mixer	Show/Hide Gain Reduction Meter	
+Mixer	Show/Hide MIDI Effects	
+Mixer	Show/Hide Input / Instrument	
+Mixer	Show/Hide Audio Effects	
+Mixer	Show/Hide Sends	
+Mixer	Show/Hide Output	
+Mixer	Show/Hide Grouping	⌃⇧G
+Mixer	Show/Hide Automation Mode Menu	
+Mixer	Show/Hide Track Icon	⌃⇧I
+Mixer	Show/Hide Pan Knob	
+Mixer	Show/Hide VCA	⌃⇧V
+Mixer	Show/Hide Track Color	
+Mixer	Show/Hide Track Stacks	
+Mixer	Show/Hide Track Name	
+Mixer	Show/Hide Track Number	⌃⇧X
+Mixer	Show/Hide Control Surface Bars	
+Mixer	Show/Hide Notes	⌃⇧N
+Mixer	Configure Channel Strip Components…	⌥X
+Mixer	Store Channel Strip Configuration as User Default	
+Mixer	Apply Channel Strip Configuration User Default	⌃⇧U
+Mixer	Revert to Channel Strip Configuration Default	
+Mixer	Mixer Undo for selected Channel Strips	
+Mixer	Mixer Redo for selected Channel Strips	
+Mixer	Sends on Faders - On/Off	
+Mixer	Sends on Faders - Next Send	
+Mixer	Sends on Faders - Previous Send	
+Mixer	Sends on Faders - Cycle Through Sends	⌃⌥⌘S
+Mixer	Sends on Faders - Cycle Through Returns	
+MIDI Environment	New MIDI Instrument	
+MIDI Environment	New Multi-Instrument	
+MIDI Environment	New Mapped Instrument	
+MIDI Environment	New Fader/Knobs/…	
+MIDI Environment	New Keyboard	
+MIDI Environment	New Monitor	
+MIDI Environment	New Arpeggiator	
+MIDI Environment	New Transformer	
+MIDI Environment	New Delay Line	
+MIDI Environment	New Voice Limiter	
+MIDI Environment	New Channel Splitter	
+MIDI Environment	New Chord Memorizer	
+MIDI Environment	New Audio Channel Strip	
+MIDI Environment	Clear Cables only	⌃⌫
+MIDI Environment	Clean Up Positions	
+MIDI Environment	Reset Sizes	
+MIDI Environment	Align Objects	
+MIDI Environment	Object move left	⌥←
+MIDI Environment	Object move right	⌥→
+MIDI Environment	Object move up	⌥↑
+MIDI Environment	Object move down	⌥↓
+MIDI Environment	Object Width -1 Pixel	⌥⇧←
+MIDI Environment	Object Width +1 Pixel	⌥⇧→
+MIDI Environment	Object Height -1 Pixel	⌥⇧↑
+MIDI Environment	Object Height +1 Pixel	⌥⇧↓
+MIDI Environment	Show/Hide Cables	⌃C
+MIDI Environment	Protect Cabling/Positions	⌃P
+MIDI Environment	Define Custom Bank Messages…	⇧I
+MIDI Environment	Toggle Channel Display Default of Multi-Instrument	
+MIDI Environment	Select Used Instruments	
+MIDI Environment	Select Unused Instruments	⇧U
+MIDI Environment	Select Cable Destination	⇧→
+MIDI Environment	Select Cable Origin	⇧←
+MIDI Environment	Select Next Object Above	↑
+MIDI Environment	Select Next Object Below	↓
+MIDI Environment	Select Next Object Left	←
+MIDI Environment	Select Next Object Right	→
+MIDI Environment	Go to Layer of Object	
+MIDI Environment	Go to Previous Layer	
+MIDI Environment	Send Selected Fader Values	⌃V
+MIDI Environment	Delete Layer	⌘⌫
+MIDI Environment	Create Layer	
+MIDI Environment	Cable serially	⌃S
+MIDI Environment	Apply Buffer Template to Position and Size	
+MIDI Environment	Apply Buffer Template to Position	
+MIDI Environment	Apply Buffer Template to Size	
+MIDI Environment	Apply Buffer Template to Definition	
+MIDI Environment	Apply Buffer Template to Definition, channel increment	
+MIDI Environment	Apply Buffer Template to Definition, number increment	
+MIDI Environment	Apply Buffer Template to Cables	
+Piano Roll	Include Non-Note MIDI Events	
+Piano Roll	View Mode: One Track	
+Piano Roll	View Mode: Selected Regions	
+Piano Roll	Toggle View Mode	
+Piano Roll	Toggle Time Handles	⌃T
+Piano Roll	Set Note Color By Region Color	
+Piano Roll	Set Note Color By Velocity	
+Piano Roll	Set Note Color By MIDI Channel	
+Piano Roll	Set Note Color By Articulation	
+Piano Roll	Define Brush Pattern and Set Brush Tool	⌃⇧B
+Piano Roll	Reset Brush Pattern	⌃⇧⌫
+Piano Roll	Toggle Collapse Mode	
+Score Editor	Linear Axis View	
+Score Editor	Wrapped View	
+Score Editor	Page View	⌃P
+Score Editor	Change View	
+Score Editor	Explode Folders	⌃F
+Score Editor	Explode Polyphony	⌃X
+Score Editor	Show/Hide Instrument Names	⌃⇧N
+Score Editor	Show/Hide Page Rulers	⌃⇧R
+Score Editor	Color View: individual	
+Score Editor	Color View: Show Pitch	
+Score Editor	Color View: Show Velocity	
+Score Editor	Color View: Show Polyphony	
+Score Editor	Color View: Force Black and White	
+Score Editor	Toggle Duration Bar Display	
+Score Editor	Toggle Guide Line Display	
+Score Editor	Go to Page…	⌃/
+Score Editor	Paste Multiple	⌥⇧⌘V
+Score Editor	Paste Multiple at original Position	
+Score Editor	Diatonic Insert	
+Score Editor	Snap on/off	
+Score Editor	Next Staff	↓
+Score Editor	Previous Staff	↑
+Score Editor	Select All Regions and Events	
+Score Editor	Default Syncopation	
+Score Editor	Force Syncopation	⌃⇧Y
+Score Editor	Defeat Syncopation	⌃Y
+Score Editor	Default Interpretation	
+Score Editor	Force Interpretation	⌃⇧I
+Score Editor	Defeat Interpretation	⌃I
+Score Editor	Fix Displayed Note Positions	
+Score Editor	Fix Displayed Note Positions and Durations	
+Score Editor	Stems: default	
+Score Editor	Stems: up	⌃⌥↑
+Score Editor	Stems: down	⌃⌥↓
+Score Editor	Stems: hide	
+Score Editor	Stem Position: Default	
+Score Editor	Stem Position: Center	
+Score Editor	Stem Position: Automatic	
+Score Editor	Stem Position: Side	
+Score Editor	Stem End: Default Length	
+Score Editor	Stem End: Move Up	⌥⌘↑
+Score Editor	Stem End: Move Down	⌥⌘↓
+Score Editor	Voice/Staff Assignment: default	
+Score Editor	Voice/Staff Assignment: staff above voice	
+Score Editor	Voice/Staff Assignment: staff below voice	
+Score Editor	Ties: default	
+Score Editor	Ties: up	⌃⌥⇧↑
+Score Editor	Ties: down	⌃⌥⇧↓
+Score Editor	Beam Selected Notes	⌃B
+Score Editor	Unbeam Selected Notes	⌃U
+Score Editor	Default Beams	⌃D
+Score Editor	Not Independent	
+Score Editor	Independent	
+Score Editor	Independent Grace	
+Score Editor	Default Accidentals	
+Score Editor	Enharmonic Shift: #	⇧3
+Score Editor	Enharmonic Shift: b	⇧B
+Score Editor	Flats to Sharps	
+Score Editor	Sharps to Flats	
+Score Editor	Force Accidental	
+Score Editor	Hide Accidental	
+Score Editor	Guide Accidental	
+Score Editor	Force Accidental (only flats & sharps)	
+Score Editor	Reset Note Attributes	⌃⇧⌫
+Score Editor	Reset Line Layout	
+Score Editor	Align Object Positions Vertically	
+Score Editor	Align Object Positions Horizontally	
+Score Editor	Align Object Positions	
+Score Editor	Assign MIDI Channels based on Score Split	⌃⇧C
+Score Editor	Nudge Position Up	⌃⌥⌘↑
+Score Editor	Nudge Position Down	⌃⌥⌘↓
+Score Editor	Nudge Position Left	⌃⌥⌘←
+Score Editor	Nudge Position Right	⌃⌥⌘→
+Score Editor	Settings: Global Format	⌃⌥⇧F
+Score Editor	Settings: Numbers and Names	⌃⌥⇧N
+Score Editor	Settings: Guitar Tablature	⌃⌥⇧G
+Score Editor	Settings: Chords and Grids	⌃⌥⇧C
+Score Editor	Settings: Clefs and Signatures	⌃⌥⇧L
+Score Editor	Settings: Extended Layout	⌃⌥⇧X
+Score Editor	Settings: MIDI Meaning	⌃⌥⇧M
+Score Editor	Settings: Score Colors	⌃⌥⇧O
+Score Editor	Create Score Set from Selection	
+Score Editor	Part Box: 1/1 Note	
+Score Editor	Part Box: 1/2 Note	
+Score Editor	Part Box: 1/4 Note	
+Score Editor	Part Box: 1/8 Note	
+Score Editor	Part Box: 1/16 Note	
+Score Editor	Part Box: 1/32 Note	
+Score Editor	Next Part Box Symbol	
+Score Editor	Previous Part Box Symbol	
+Score Editor	Next Part Box Group	
+Score Editor	Previous Part Box Group	
+Score Editor	Attach Symbol: Fermata Up	
+Score Editor	Attach Symbol: Fermata Down	
+Score Editor	Attach Symbol: Staccato	
+Score Editor	Attach Symbol: Staccatissimo	
+Score Editor	Attach Symbol: Accent	
+Score Editor	Attach Symbol: Strong Accent	
+Score Editor	Attach Symbol: Long Accent	
+Score Editor	Attach Symbol: Tenuto	
+Score Editor	Attach Symbol: Up-Bow	
+Score Editor	Attach Symbol: Down-Bow	
+Score Editor	Attach Symbol: Flageolet	
+Score Editor	Attach Symbol: Pizzicato	
+Score Editor	Attach Symbol: Left Hand	
+Score Editor	Attach Symbol: Right Hand	
+Score Editor	Attach Symbol: Soft	
+Score Editor	Attach Symbol: Heavy	
+Score Editor	Attach Symbol: Jazz 1	
+Score Editor	Attach Symbol: Jazz 2	
+Score Editor	Attach Symbol: Jazz 3	
+Score Editor	Attach Symbol: Jazz 4	
+Score Editor	Attach Symbol: Jazz 5	
+Score Editor	Attach Symbol: Jazz 6	
+Score Editor	Insert: Slur Up	
+Score Editor	Insert: Slur Down	
+Score Editor	Insert: Crescendo	⌃⇧,
+Score Editor	Insert: Decrescendo	⌃⇧.
+Score Editor	Clear main finger	⌃⌥⇧⌫
+Score Editor	Set main finger 1	⌃⌥⇧1
+Score Editor	Set main finger 2	⌃⌥⇧2
+Score Editor	Set main finger 3	⌃⌥⇧3
+Score Editor	Set main finger 4	⌃⌥⇧4
+Score Editor	Set main finger 5	⌃⌥⇧5
+Score Editor	Clear pick finger	
+Score Editor	Set pick finger P	
+Score Editor	Set pick finger I	
+Score Editor	Set pick finger M	
+Score Editor	Set pick finger A	
+Score Editor	Set pick finger C	
+Score Editor	Convert Auto Slur	
+Score Editor	Reset Auto Slur	
+Score Editor	Slur Auto Direction	
+Score Editor	Auto Slur Above	
+Score Editor	Auto Slur Below	
+Score Editor	Slur Last Note	
+Score Editor	Slurs for non-contiguous selected notes	
+Score Editor	Duplicate Staff Style	
+Score Editor	Open Staff Style Window	
+Event Editor	Select Previous Event	↑
+Event Editor	Select Next Event	↓
+Event Editor	Length as Absolute Position	⌃⇧A
+Event Editor	Articulation	⌃⇧D
+Event Editor	Relative Position	⌃⇧R
+Event Editor	Numerical Edit of Event Position	
+Event Editor	Duplicate Event and Numerical Edit	⌘D
+Event Editor	Copy Value to All Following Events	⇧V
+Event Editor	Create Event	
+Step Editor	Create Lane Set	
+Step Editor	Create Lane Set for GM Drums	
+Step Editor	Create Lane Set for Current Events	
+Step Editor	Clear Lane Set	
+Step Editor	Create Lane	⌥⌘N
+Step Editor	Delete Lane	⌃⌫
+Step Editor	Create Multiple Lanes…	
+Step Editor	Convert Lane…	
+Step Editor	Copy Lane	⌃C
+Step Editor	Paste Lane	⌃V
+Step Editor	Select All Lanes	
+Step Editor	Toggle Fix Value	
+Step Editor	Toggle Auto Define	⌃A
+Step Editor	Select Next Lane	↓
+Step Editor	Select Previous Lane	↑
+Step Editor	Delete Lane Set	
+Step Sequencer	Show/Hide Pattern Browser	⌥⇧B
+Step Sequencer	Repeat Step	⌘R
+Step Sequencer	Copy Row	⌃C
+Step Sequencer	Paste Row	⌃V
+Step Sequencer	Paste Steps	⌥⇧V
+Step Sequencer	Paste Row Settings	⌃⌥⇧V
+Step Sequencer	Paste to New Row	⌃⇧V
+Step Sequencer	Duplicate Row with Next Assignment	⌘D
+Step Sequencer	Delete Row	⌘⌫
+Step Sequencer	Delete Unused Rows	⇧⌘⌫
+Step Sequencer	Clear Step	⌃⌫
+Step Sequencer	Clear Row	⌃⌘⌫
+Step Sequencer	Clear Pattern	⌃⇧⌘⌫
+Step Sequencer	Learn (Add)	⌥⌘L
+Step Sequencer	Learn (Assign)	
+Step Sequencer	Store as Default Pattern Template	⌃⌥⌘D
+Step Sequencer	Revert to Default Pattern Template	⌃⌥⇧D
+Step Sequencer	Transpose +1 Semitone	⌥↑
+Step Sequencer	Transpose -1 Semitone	⌥↓
+Step Sequencer	Transpose +1 Octave	⌥⇧↑
+Step Sequencer	Transpose -1 Octave	⌥⇧↓
+Step Sequencer	Transpose to Project Key	
+Step Sequencer	Clear Current Edit Mode Values for Row	⌥⌘⌫
+Step Sequencer	Clear Current Edit Mode Values for All Rows	⌥⇧⌘⌫
+Step Sequencer	Clear Current Edit Mode Values for All Note Rows	
+Step Sequencer	Clear Current Edit Mode Values for All Automation Rows	
+Step Sequencer	Randomize Current Edit Mode Values for Selected Rows	⇧⌘R
+Step Sequencer	Randomize Current Edit Mode Values for All Rows	⌥⌘R
+Step Sequencer	Randomize Current Edit Mode Values for All Note Rows	
+Step Sequencer	Randomize Current Edit Mode Values for All Automation Rows	
+Step Sequencer	Randomize Current Edit Mode Values for Selected Steps	⌥⇧⌘R
+Step Sequencer	Set Step Color by Region Color	
+Step Sequencer	Set Step Color by Row Color	
+Step Sequencer	Select Step Above	↑
+Step Sequencer	Select Step Below	↓
+Step Sequencer	Select Previous Step	←
+Step Sequencer	Select Next Step	→
+Step Sequencer	Extend Selection Up	⇧↑
+Step Sequencer	Extend Selection Down	⇧↓
+Step Sequencer	Extend Selection Left	⇧←
+Step Sequencer	Extend Selection Right	⇧→
+Step Sequencer	Live Record	⇧R
+Step Sequencer	Mono Mode	⌃⇧⌘M
+Step Sequencer	Rename Row	⇧↩
+Step Sequencer	Select Next Pattern Page	⌥`
+Step Sequencer	Save Pattern	⇧⌘P
+Step Sequencer	Save Template	⇧⌘T
+Step Sequencer	Set Pattern Playback Mode to Forward	⌃⌥]
+Step Sequencer	Set Pattern Playback Mode to Reverse	⌃⌥[
+Step Sequencer	Set Pattern Playback Mode to Ping Pong	⌃⌥P
+Step Sequencer	Set Pattern Playback Mode to Shuffle	⌃⌥\
+Step Sequencer	Set Pattern Playback Mode to Pendulum	⌃⌥Y
+Step Sequencer	Set Pattern Playback Mode to Wander	⌃⌥U
+Step Sequencer	Set Pattern Playback Mode to Random	⌃⌥J
+Step Sequencer	Rotate Pattern Right	⌃⌥⌘→
+Step Sequencer	Rotate Pattern Left	⌃⌥⌘←
+Step Sequencer	Solo Row	⌃⇧S
+Step Sequencer	Mute Row	⌃⇧M
+Step Sequencer	Set Row Playback Mode to Forward	⌃]
+Step Sequencer	Set Row Playback Mode to Reverse	⌃[
+Step Sequencer	Set Row Playback Mode to Ping Pong	⌃P
+Step Sequencer	Set Row Playback Mode to Shuffle	⌃\
+Step Sequencer	Set Row Playback Mode to Pendulum	⌃Y
+Step Sequencer	Set Row Playback Mode to Wander	⌃U
+Step Sequencer	Set Row Playback Mode to Random	⌃J
+Step Sequencer	Rotate Row Right	⌥⌘→
+Step Sequencer	Rotate Row Left	⌥⌘←
+Step Sequencer	Rotate Values for Current Edit Mode Right	⌥⇧→
+Step Sequencer	Rotate Values for Current Edit Mode Left	⌥⇧←
+Step Sequencer	Increment Loop Start for Row	⌃⌥=
+Step Sequencer	Decrement Loop Start for Row	⌃⌥-
+Step Sequencer	Increment Loop End for Row	⌥⌘=
+Step Sequencer	Decrement Loop End for Row	⌥⌘-
+Step Sequencer	Show Subrows for Row	⌃⌘→
+Step Sequencer	Hide Subrows for Row	⌃⌘←
+Step Sequencer	Show Subrows for All Rows	⌃⇧⌘→
+Step Sequencer	Hide Subrows for All Rows	⌃⇧⌘←
+Step Sequencer	Toggle Selected Step	'
+Step Sequencer	Set Global Edit Mode to Steps On/Off	⌃⌥S
+Step Sequencer	Set Global Edit Mode to Velocity/Value	⌃⌥V
+Step Sequencer	Set Global Edit Mode to Gate	⌃⌥G
+Step Sequencer	Set Global Edit Mode to Tie	⌃⌥T
+Step Sequencer	Set Global Edit Mode to Note	⌃⌥N
+Step Sequencer	Set Global Edit Mode to Octave	⌃⌥O
+Step Sequencer	Set Global Edit Mode to Loop Start/End	⌃⌥L
+Step Sequencer	Set Global Edit Mode to Note Repeat	⌃⌥R
+Step Sequencer	Set Global Edit Mode to Chance	⌃⌥C
+Step Sequencer	Set Global Edit Mode to Start Offset	⌃⌥F
+Step Sequencer	Set Global Edit Mode to Step Rate	⌃⌥A
+Step Sequencer	Set Global Edit Mode to Skip	⌃⌥K
+Step Sequencer	Increment Current Edit Mode Values for Row	
+Step Sequencer	Decrement Current Edit Mode Values for Row	
+Step Sequencer	Increment Pattern Step Rate	⌃⇧=
+Step Sequencer	Decrement Pattern Step Rate	⌃⇧-
+Step Sequencer	Increment Row Step Rate	⌃=
+Step Sequencer	Decrement Row Step Rate	⌃-
+Project Audio	Select Previous Audio File	↑
+Project Audio	Select Next Audio File	↓
+Project Audio	Show Audio File Details	
+Project Audio	Hide Audio File Details	
+Project Audio	Rename…	⇧↩
+Project Audio	Add Audio File…	⌃F
+Project Audio	Add Region	⌃R
+Project Audio	Delete Files	⌘⌫
+Project Audio	Optimize Files…	⌃O
+Project Audio	Backup Files	⌃B
+Project Audio	Copy/Convert Files…	⌃K
+Project Audio	Move Files out of Project	
+Project Audio	Select Used	
+Project Audio	Select Unused	⇧U
+Project Audio	Show All Regions	⌥↓
+Project Audio	Hide All Regions	⌥↑
+Project Audio	Import Region Information	⌃I
+Project Audio	Export Region Information	⌃E
+Project Audio	Create Group…	⌃G
+Project Audio	Delete Selected Audio File Groups	
+Audio File Editor	Play/Stop All	⌃⌥⌘˽
+Audio File Editor	Play/Stop Region	⌃⇧˽
+Audio File Editor	Play/Stop Region to Anchor	⌃⇧←
+Audio File Editor	Play/Stop Region from Anchor	⌃⇧→
+Audio File Editor	Create Backup	⌃B
+Audio File Editor	Revert to Backup	⌃⌥⌘B
+Audio File Editor	Save A Copy of Audio File As…	
+Audio File Editor	Save Selection As…	⌥⌘S
+Audio File Editor	Region -> Selection	⇞
+Audio File Editor	Selection -> Region	⇟
+Audio File Editor	Sample Loop -> Selection	
+Audio File Editor	Selection -> Sample Loop	
+Audio File Editor	Go to Region Start	⌃⌥←
+Audio File Editor	Go to Region End	⌃⌥→
+Audio File Editor	Go to Region Anchor	⌃⌥↓
+Audio File Editor	Go to Previous Transient	⌥←
+Audio File Editor	Go to Next Transient	⌥→
+Audio File Editor	Set Selection Start To Previous Transient	⇧←
+Audio File Editor	Set Selection Start To Next Transients	⇧→
+Audio File Editor	Set Selection End To Previous Transient	←
+Audio File Editor	Set Selection End To Next Transient	→
+Audio File Editor	Selection Start and End to Previous Transient	⇧⌘←
+Audio File Editor	Selection Start and End to Next Transient	⇧⌘→
+Audio File Editor	Selection Start and End to Previous Transient and Play	⌥⌘←
+Audio File Editor	Selection Start and End to Next Transient and Play	⌥⌘→
+Audio File Editor	Set Region Anchor to Previous Transient	
+Audio File Editor	Set Region Anchor to Next Transient	
+Audio File Editor	Set Region Anchor to Playhead	
+Audio File Editor	Set Region Anchor to Region Start	
+Audio File Editor	Toggle Transient Editing Mode	⌃T
+Audio File Editor	Increase Number of Transients	⌃=
+Audio File Editor	Decrease Number of Transients	⌃-
+Audio File Editor	Detect Transients of Audio File	
+Audio File Editor	Select All Previous Samples	⌃⌥⇧←
+Audio File Editor	Select All Following Samples	⌃⌥⇧→
+Audio File Editor	Create New Region	⌃R
+Audio File Editor	Normalize	⌃N
+Audio File Editor	Change Gain…	⌃G
+Audio File Editor	Fade-In	⌃I
+Audio File Editor	Fade-Out	⌃O
+Audio File Editor	Silence	⌃⌫
+Audio File Editor	Invert	⌃⇧I
+Audio File Editor	Reverse	⌃⇧R
+Audio File Editor	Trim	⌃⇧T
+Audio File Editor	Remove DC Offset	⌃D
+Audio File Editor	Time and Pitch Machine…	⌃P
+Audio File Editor	Search Peak	⇧P
+Audio File Editor	Search Silence	⇧S
+Audio File Editor	Samples	
+Audio File Editor	Min:Sec:Ms	
+Audio File Editor	SMPTE Time	
+Audio File Editor	Bars/Beats	
+Audio File Editor	Amplitude Percentage	
+Audio File Editor	Amplitude Sample Value	
+Audio File Editor	Lock Position in Track when moving Anchor	⌃A
+Smart Tempo Editor	Tap Tempo - Smart Tempo Editor	T
+Smart Tempo Editor	Tap Tempo (Downbeat)	D
+Smart Tempo Editor	Toggle Metronome Click - Smart Tempo Editor	M
+Smart Tempo Editor	Scroll Left	←
+Smart Tempo Editor	Scroll Right	→
+Smart Tempo Editor	Select from Start to Playhead	⇧←
+Smart Tempo Editor	Select from Playhead to End	⇧→
+Smart Tempo Editor	Zoom All	↑
+Smart Tempo Editor	Center around Playhead	↓
+Smart Tempo Editor	Half Tempo	5
+Smart Tempo Editor	Double Tempo	2
+Smart Tempo Editor	Set Average Tempo for Selection	A
+Smart Tempo Editor	Set Average Tempo within each Bar	
+Smart Tempo Editor	Extend First Tempo in Selection to Beginning	⌥←
+Smart Tempo Editor	Extend Last Tempo in Selection to End	⌥→
+Smart Tempo Editor	Set Downbeat to Playhead Position	⌃D
+Smart Tempo Editor	Trim Region To Selection	
+Smart Tempo Editor	Forward by Bar	
+Smart Tempo Editor	Rewind by Bar	
+Smart Tempo Editor	Forward by Beat	
+Smart Tempo Editor	Rewind by Beat	
+Smart Tempo Editor	Forward 8 Bars	
+Smart Tempo Editor	Rewind 8 Bars	
+Smart Tempo Editor	Snap To Transients	
+Smart Tempo Editor	Maintain Time Positions of All Regions	
+Smart Tempo Editor	Apply Region Tempo to Project Tempo	
+Smart Tempo Editor	Apply Project Tempo to Region and Downbeat	
+Smart Tempo Editor	Analyze Tempo	
+Smart Tempo Editor	Clear Hints	
+Smart Tempo Editor	Remove Tempo Information	
+Smart Tempo Editor	Revert to Original Recording Tempo	
+Smart Tempo Editor	Revert Changes	
+Browser	View Info	⌘I
+Browser	Play/Stop Preview	⌥˽
+Browser	Clear Applied Tags	⌘⌫
+Browser	Toggle All Filters	
+Browser	Save Patch for Selected Track…	
+Browser	Enable Patch Merging	
+Browser	Add Location	
+Browser	Add Smart Search	
+Browser	New Track with Selected Item	↩
+Browser	Replace Patch	⌘↩
+Browser	Find Similar	
+Browser	Add to Favorites	
+Browser	Rename	
+Browser	Delete	
+Browser	Show in Finder	
+Browser	Toggle Columns View	
+Sampler	Load or Replace Audio File…	⌃F
+Sampler	New Zone	⌃Z
+Sampler	New Group	⌃G
+Sampler	Toggle Keyboard/Group/Zone View	⌥V
+Sampler	Switch to Keyboard View	
+Sampler	Switch to Group View	
+Sampler	Switch to Zone View	
+Sampler	Show all List Columns	
+Sampler	Restore Default List Columns	
+Sampler	Shift selected Zones/Groups Left	⌥←
+Sampler	Shift selected Zones/Groups Right	⌥→
+Sampler	Shift selected Zones/Groups Left (Zones incl. Root Key)	⌥⇧←
+Sampler	Shift selected Zones/Groups Right (Zones incl. Root Key)	⌥⇧→
+Sampler	Load Multiple Audio Files…	⌃O
+Sampler	Open in Audio File Editor	⌃W
+Sampler	Select Zone of Last Played Key	
+Sampler	New Mapping	⌥⌘N
+Sampler	Duplicate Group	⌘D
+Sampler	Crop Sample	⌥⌘X
+Sampler	Crop Loop	⌥⇧⌘X
+Sampler	Toggle Snap mode	⌘G
+Sampler	Vertical Autozoom	⌃⌥⇧Z
+Sampler	Horizontal Autozoom	⌃⌥Z
+Sampler	Automap using Current Root Note	⌃⇧E
+Sampler	Automap using Root Note from Audio File Names	
+Sampler	Remap All Notes	
+Sampler	Remap Evenly	
+Sampler	Remap To Round Robin	
+Sampler	Remap Notes…	
+Sampler	Remap To Root Notes	
+Sampler	Fill Gaps	
+Sampler	Fill Gaps (Notes Only)	
+Sampler	Fill Gaps (Vel Only)	
+Sampler	Swap Zones	
+Sampler	Always Move Root Key with Zone	
+Sampler	Preview Selected Zone	⌥˽
+Drum Machine Designer	Select Next Pad	
+Drum Machine Designer	Select Previous Pad	
+Drum Machine Designer	Preview Pad	
+Drum Machine Designer	Mute Pad	
+Drum Machine Designer	Solo Pad	
+Drum Machine Designer	Resample Pad	
+Drum Machine Designer	Assign To Exclusive Group: Off	
+Drum Machine Designer	Assign To Exclusive Group: 1	
+Drum Machine Designer	Assign To Exclusive Group: 2	
+Drum Machine Designer	Assign To Exclusive Group: 3	
+Drum Machine Designer	Assign To Exclusive Group: 4	
+Drum Machine Designer	Assign To Exclusive Group: 5	
+Drum Machine Designer	Assign To Exclusive Group: 6	
+Drum Machine Designer	Assign To Exclusive Group: 7	
+Drum Machine Designer	Assign To Exclusive Group: 8	
+Drum Machine Designer	Clear Pad	
+Step Input Keyboard	Note “C”	A
+Step Input Keyboard	Note “C#”	W
+Step Input Keyboard	Note “D”	S
+Step Input Keyboard	Note “D#”	E
+Step Input Keyboard	Note “E”	D
+Step Input Keyboard	Note “F”	F
+Step Input Keyboard	Note “F#”	T
+Step Input Keyboard	Note “G”	G
+Step Input Keyboard	Note “G#”	Y
+Step Input Keyboard	Note “A”	H
+Step Input Keyboard	Note “A#”	U
+Step Input Keyboard	Note “B”	J
+Step Input Keyboard	Rest	˽
+Step Input Keyboard	Next note will be sharp	⇧3
+Step Input Keyboard	Next note will be flat	⇧B
+Step Input Keyboard	Chord Mode	`
+Step Input Keyboard	Delete - Step Input	⌃⌫
+Step Input Keyboard	Step Backwards	←
+Step Input Keyboard	Step Forward	→
+Step Input Keyboard	Octave 0	
+Step Input Keyboard	Octave 1	
+Step Input Keyboard	Octave 2	
+Step Input Keyboard	Octave 3	
+Step Input Keyboard	Octave 4	
+Step Input Keyboard	Octave 5	
+Step Input Keyboard	Octave 6	
+Step Input Keyboard	Octave - 2	⇧Z
+Step Input Keyboard	Octave - 1	Z
+Step Input Keyboard	Octave + 1	X
+Step Input Keyboard	Octave + 2	⇧X
+Step Input Keyboard	1/1 Note	1
+Step Input Keyboard	1/2 Note	2
+Step Input Keyboard	1/4 Note	3
+Step Input Keyboard	1/8 Note	4
+Step Input Keyboard	1/16 Note	5
+Step Input Keyboard	1/32 Note	6
+Step Input Keyboard	1/64 Note	7
+Step Input Keyboard	1/128 Note	8
+Step Input Keyboard	Triplets On/Off	9
+Step Input Keyboard	Dotted note values On/Off	0
+Step Input Keyboard	Velocity 16 (ppp)	C
+Step Input Keyboard	Velocity 32 (pp)	V
+Step Input Keyboard	Velocity 48 (p)	B
+Step Input Keyboard	Velocity 64 (mp)	N
+Step Input Keyboard	Velocity 80 (mf)	M
+Step Input Keyboard	Velocity 96 (f)	,
+Step Input Keyboard	Velocity 112 (ff)	.
+Step Input Keyboard	Velocity 127 (fff)	/
+Step Input Keyboard	Quantize note starts On/Off	Q
+Smart Controls	Toggle Track Master View	
+Smart Controls	Cycle Through Routing Destination Views	
+Smart Controls	Cycle Through Subviews	⌃⇧O
+Smart Controls	Add Mapping	
+Smart Controls	Learn Parameter Mapping	
+Smart Controls	Learn External Assignment	
+Tool Menu	Pencil Tool	P
+Tool Menu	Eraser Tool	E
+Tool Menu	Scissors Tool	I
+Tool Menu	Join Tool	J
+Tool Menu	Finger Tool	F
+Tool Menu	Text Tool	⇧T
+Tool Menu	Zoom Tool	Y
+Tool Menu	Solo Tool	S
+Tool Menu	Mute Tool	M
+Tool Menu	Quantize Tool	Q
+Tool Menu	Velocity Tool	V
+Tool Menu	Automation Select Tool	U
+Tool Menu	Automation Curve Tool	W
+Tool Menu	Fade Tool	A
+Tool Menu	Marquee Tool	R
+Tool Menu	Flex Tool	X
+Tool Menu	Flex Pitch Vibrato Tool	
+Tool Menu	Flex Pitch Velocity Tool	
+Tool Menu	Brush Tool	B
+Tool Menu	Layout Tool	L
+Tool Menu	Voice Separation Tool	-
+Tool Menu	Resize Tool	Z
+Tool Menu	Camera Tool	C
+Tool Menu	Crosshair Tool	H
+Tool Menu	MIDI Thru Tool	⇧M
+Tool Menu	Move Tool	
+Tool Menu	Gain Tool	G
+Tool Menu	Slip Tool	
+Tool Menu	Rotate Tool	
+Control Surface Install Window	Scan for Selected Models	
+Control Surface Install Window	Add Selected Models	
+# Studio (not Logic): the lead key for Logic keys with no free Linux press (keymap.rs, leadkey.rs)
+Global Commands	Control Key (Lead)	⌘˽

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Logic 13's Smart Controls Arpeggiator button (measured from the Mac's header capture): five rounded dots -->
+  <rect x="10.25" y="6.45" width="3.5" height="3.3" rx="1.2" />
+  <rect x="6.65" y="10.35" width="3.5" height="3.3" rx="1.2" />
+  <rect x="13.85" y="10.35" width="3.5" height="3.3" rx="1.2" />
+  <rect x="3.25" y="14.25" width="3.5" height="3.3" rx="1.2" />
+  <rect x="17.25" y="14.25" width="3.5" height="3.3" rx="1.2" />
+</svg>

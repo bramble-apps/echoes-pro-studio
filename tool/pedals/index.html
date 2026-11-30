@@ -1,0 +1,202 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pedal preview</title>
+<link rel="icon" href="data:,"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Yellowtail&family=Baloo+2:wght@800&family=Cinzel:wght@700;900&family=Parisienne&family=Almendra:wght@700&family=Bungee&family=Londrina+Outline&family=Saira+Stencil+One&family=Special+Elite&family=Rokkitt:wght@800&family=Anton&family=Creepster&family=Russo+One&family=Bangers&family=Racing+Sans+One&family=Syncopate:wght@700&family=Shrikhand&family=Modak&family=Fredoka:wght@700&family=Orbitron:wght@900&family=Audiowide&family=Kaushan+Script&family=Alfa+Slab+One&family=Permanent+Marker&family=Righteous&family=Unbounded:wght@800&family=Playball&family=Black+Ops+One&family=Big+Shoulders+Display:wght@800&family=Chango&family=Fjalla+One&family=Bungee+Shade&family=Share+Tech+Mono&family=Barlow:wght@700&family=Stardos+Stencil:wght@700&family=Limelight&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#0b0b0c; color:#e8e8e8; font-family:Inter,system-ui,sans-serif; padding:26px 16px 60px; min-height:100vh; box-sizing:border-box }
+  h1 { font-size:14px; font-weight:600; color:#7d7d82; margin:0 0 6px; text-align:center }
+  h2 { font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#9a9aa0; margin:34px auto 14px; max-width:1500px; border-bottom:1px solid #222226; padding-bottom:8px }
+  .row { display:flex; gap:26px 30px; flex-wrap:wrap; justify-content:center; align-items:flex-end; max-width:1500px; margin:0 auto }
+  .wrap { display:flex; flex-direction:column; align-items:center }
+  canvas.pedal { touch-action:none; display:block }
+  .name { margin-top:6px; font:800 14px Inter; letter-spacing:1px; color:#e9e9ea; text-transform:uppercase }
+  .logic { margin-top:2px; font:500 11px Inter; color:#6c6c72 }
+  .vals { margin-top:5px; font:11px/1.5 ui-monospace,monospace; color:#6f6f75; text-align:center; min-height:50px }
+</style></head>
+<body>
+<h1>Bramble pedal preview · drag knobs, faders and treadles up/down (Shift = fine, double-click = reset) · click switches and footswitches</h1>
+<div id="gallery"></div>
+<script>document.write(`<script src="parts.js?${Date.now()}"><\/script><script src="pedals.js?${Date.now()}"><\/script>`)</script>
+<script>
+// Every part is a rendered 3D model (render_pedal.py). The enclosure's artwork is printed flat
+// here, then the renderer's shading and clear-coat reflection maps are laid over it.
+const DPR=Math.max(2, window.devicePixelRatio||1), TAU=Math.PI*2, KV=-0.22;
+const BODY={ n:{W:280,H:440,im:"body"}, w:{W:452,H:372,im:"bodyw"}, r:{W:420,H:432,im:"bodyr"} };
+const KNOB={ black:{im:"knob_black",base:25,z:15.2,line:"#f2f2f2",lw:2.6,a:.3,b:.78,cap:"round"}, cream:{im:"knob_cream",base:25,z:15.2,line:"#151515",lw:3,a:.3,b:.7},
+  chrome:{im:"knob_chrome",base:25,z:15.2,line:"#0c0c0c",lw:2.8,a:.34,b:.8,cap:"round"}, silver:{im:"knob_silver",base:25,z:15.2,line:"#0c0c0c",lw:2.6,a:.1,b:.56,cap:"round"},
+  trim:{im:"knob_trim",base:12,z:9,line:"#f2f2f2",lw:2,a:.2,b:.82,cap:"round"}, chickc:{im:"chick_cream",base:19,strip:1}, chickb:{im:"chick_black",base:19,strip:1} };
+const GLOW={red:"255,50,60",green:"60,230,90",amber:"255,160,40",blue:"80,140,255",yellow:"255,220,60"};
+const ST={}, BYID={}; PEDALS.forEach(p=>BYID[p.id]=p);
+const lin=(c,x0,y0,x1,y1,s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach(([o,k])=>g.addColorStop(o,k));return g;};
+let seed=1; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+
+// ---------- rendered sprites ----------
+const IM={}; let redrawT=0;
+const redrawAll=()=>{ clearTimeout(redrawT); redrawT=setTimeout(()=>{Object.values(ST).forEach(s=>s.body=null); Object.keys(ST).forEach(draw);},30); };
+for(const n of [...Object.keys(PARTS),...Object.values(BODY).flatMap(b=>[b.im+"_shade",b.im+"_spec",b.im+"_shadow"])]){ const im=new Image(); im.onload=redrawAll; im.src=n+".png"; IM[n]=im; }
+const ok=n=>IM[n]&&IM[n].complete&&IM[n].naturalWidth;
+function sprite(c,n,x,y,k=1,f=0){ if(!ok(n))return; const [hw,hh,nf]=PARTS[n], im=IM[n], sw=im.naturalWidth/nf; c.drawImage(im,sw*f,0,sw,im.naturalHeight,x-hw*k,y-hh*k,2*hw*k,2*hh*k); }
+
+// ---------- helpers for the printed artwork (flat ink; the light comes from the render) ----------
+function rr(c,x,y,w,h,r){ c.beginPath(); c.roundRect(x,y,w,h,r); }
+function txt(c,t,x,y,o){   // o: f family, w weight, s size, max width, fill (colour or fn(size)), stroke, sw, ls, al, rot, skew, it, sh
+  c.save(); c.textAlign=o.al||"center"; c.textBaseline=o.bl||"alphabetic"; c.lineJoin="round"; if("letterSpacing" in c) c.letterSpacing=(o.ls||0)+"px";
+  let s=o.s+1; do { s-=1; c.font=`${o.it?"italic ":""}${o.w||400} ${s}px "${o.f}"`; } while(o.max&&c.measureText(t).width>o.max&&s>8);
+  c.translate(x,y); if(o.rot)c.rotate(o.rot); if(o.skew)c.transform(1,0,o.skew,1,0,0);
+  if(o.sh){ c.fillStyle=o.sh; c.fillText(t,o.shx??1.5,o.shy??2); }
+  if(o.stroke){ c.lineWidth=o.sw||4; c.strokeStyle=o.stroke; c.strokeText(t,0,0); }
+  if(o.fill!==null){ c.fillStyle=typeof o.fill==="function"?o.fill(s):o.fill; c.fillText(t,0,0); }
+  c.restore(); return s; }
+function arcText(c,t,cx,cy,R,mid,o){   // text along a circle, centred on angle mid (0 = top); o.smile: along the bottom, reading left to right
+  c.save(); c.font=`${o.w||400} ${o.s}px "${o.f}"`; c.textAlign="center"; c.textBaseline="middle"; c.lineJoin="round";
+  const ws=[...t].map(ch=>c.measureText(ch).width+(o.ls||0)), tot=ws.reduce((a,b)=>a+b,0); let a=-tot/2;
+  [...t].forEach((ch,i)=>{ const th=(a+ws[i]/2)/R; a+=ws[i]; c.save();
+    if(o.smile){ c.translate(cx+Math.sin(mid+th)*R,cy+Math.cos(mid+th)*R); c.rotate(-(mid+th)); } else { c.translate(cx+Math.sin(mid+th)*R,cy-Math.cos(mid+th)*R); c.rotate(mid+th); }
+    if(o.sh){ c.fillStyle=o.sh; c.fillText(ch,0.8,1.4); } if(o.stroke){ c.lineWidth=o.sw||3; c.strokeStyle=o.stroke; c.strokeText(ch,0,0); } c.fillStyle=o.fill; c.fillText(ch,0,0); c.restore(); });
+  c.restore(); }
+function brushed(c,x,y,w,h,a=.07,vert=false,n=0){ c.save(); rr(c,x,y,w,h,0); c.clip(); n=n||Math.round((vert?w:h)*3);
+  for(let i=0;i<n;i++){ const q=rnd(), l=.2+rnd()*.8; c.fillStyle=q>.5?`rgba(255,255,255,${a*rnd()})`:`rgba(0,0,0,${a*rnd()})`;
+    if(vert) c.fillRect(x+rnd()*w,y+rnd()*h*(1-l),.7,h*l); else c.fillRect(x+rnd()*w*(1-l),y+rnd()*h,w*l,.7); } c.restore(); }
+function hammer(c,x,y,w,h,a=.07,n=0){ n=n||Math.round(w*h/26); for(let i=0;i<n;i++){ const r=1+rnd()*3.2; c.fillStyle=rnd()>.5?`rgba(255,255,255,${a*rnd()})`:`rgba(0,0,0,${a*1.3*rnd()})`; c.beginPath(); c.ellipse(x+rnd()*w,y+rnd()*h,r,r*(.6+rnd()*.5),rnd()*3,0,TAU); c.fill(); } }
+function wear(c,W,H,n,col){ for(let i=0;i<n;i++){ const e=rnd(), t=rnd(), x=e<.25?28+rnd()*10:e<.5?W-28-rnd()*10:28+t*(W-56), y=e<.5?24+t*(H-48):e<.75?24+rnd()*9:H-22-rnd()*9; c.fillStyle=col; c.beginPath(); c.ellipse(x,y,.6+rnd()*2.6,.6+rnd()*2,rnd()*3,0,TAU); c.fill(); } }
+function ticks(c,x,y,r,n,col,dot=1.3){ c.fillStyle=col; for(let i=0;i<n;i++){ const a=-Math.PI*.75+i/(n-1)*Math.PI*1.5; c.beginPath(); c.arc(x+Math.sin(a)*r,y-Math.cos(a)*r,dot,0,TAU); c.fill(); } }
+function perim(x,y,w,h,r,step,fn){   // walk a rounded rectangle's outline
+  const segs=[[x+r,y,x+w-r,y],[x+w,y+r,x+w,y+h-r],[x+w-r,y+h,x+r,y+h],[x,y+h-r,x,y+r]], cs=[[x+w-r,y+r,-1],[x+w-r,y+h-r,0],[x+r,y+h-r,1],[x+r,y+r,2]];
+  segs.forEach(([x0,y0,x1,y1],i)=>{ const L=Math.hypot(x1-x0,y1-y0), n=Math.max(1,Math.round(L/step)); for(let j=0;j<n;j++) fn(x0+(x1-x0)*j/n,y0+(y1-y0)*j/n,Math.atan2(y1-y0,x1-x0));
+    const [cx,cy,q]=cs[i], m=Math.max(1,Math.round(r*Math.PI/2/step)); for(let j=0;j<m;j++){ const a=q*Math.PI/2+j/m*Math.PI/2; fn(cx+Math.cos(a)*r,cy+Math.sin(a)*r,a+Math.PI/2); } }); }
+function labels(c,p){
+  const L=(t,x,y,o={})=>{ c.font=`${p.lw||600} ${o.s||p.ls||12.5}px "${p.lf||"Inter"}"`; c.textAlign=o.al||"center"; c.textBaseline="middle"; if("letterSpacing" in c) c.letterSpacing=(p.lsp||0)+"px";
+    if(p.lstroke){ c.lineWidth=3; c.lineJoin="round"; c.strokeStyle=p.lstroke; c.strokeText(t,x,y); } c.fillStyle=o.c||p.ink; c.fillText(t,x,y); };
+  const U=t=>p.uc?t.toUpperCase():t;
+  for(const k of p.knobs||[]){ if(k.lab===0) continue; const up=k.up??p.up; L(U(k.lt||k.k),k.x+(k.lx||0),k.y+(k.ly??(up?-(k.r+12):(k.r+13))),{s:k.ls,c:k.lc}); }
+  for(const w of p.sw||[]){ const t=w.t, o=w.opts.map(U), s=w.ls||p.ls2||11, c0=w.lc;
+    if(w.title) L(U(w.title),w.x,w.y-(w.ty||(t==="tog"?(w.onoff?32:44):t==="togh"?30:21)));
+    if(w.nolab) continue;
+    if(t==="tog"){ if(!w.onoff){ L(o[0],w.x,w.y-31,{s,c:c0}); L(o[1],w.x,w.y+27,{s,c:c0}); } }
+    else if(t==="togh"||w.side){ L(o[0],w.x-(t==="togh"?24:27),w.y,{al:"right",s}); L(o[1],w.x+(t==="togh"?24:27),w.y,{al:"left",s}); }
+    else if(t==="slide"){ const d=o.length===3?26.5:30; o.forEach((v,i)=>L(v,w.x+(i-(o.length-1)/2)*d,w.y+20,{s})); }
+    else if(t==="rock"){ // the two words side by side under the rocker, centred as a pair with a gap between them
+      c.font=`${p.lw||600} ${s}px "${p.lf||"Inter"}"`; const w0=c.measureText(o[0]).width, w1=c.measureText(o[1]).width, gap=7, x0=w.x-(w0+gap+w1)/2;
+      L(o[0],x0,w.y+22,{s,al:"left"}); L(o[1],x0+w0+gap,w.y+22,{s,al:"left"}); } }
+  for(const b of p.buttons||[]) if(b.lab!==0) L(U(b.lt||b.k),b.x,b.y+(b.up?-24:25),{s:b.ls||12,c:b.lc});
+  for(const b of p.stomps||[]) if(b.lab) L(U(b.lt||b.k),b.x,b.y+40*(b.sc||1)+4,{s:b.ls||10.5,c:b.lc});
+  if("letterSpacing" in c) c.letterSpacing="0px";
+}
+function bodyLayer(id){
+  const s=ST[id], p=BYID[id], B=BODY[p.body||"n"]; if(s.body) return s.body; if(!(ok(B.im+"_shade")&&ok(B.im+"_spec"))) return null;
+  const cv=document.createElement("canvas"); cv.width=B.W*DPR; cv.height=B.H*DPR; const c=cv.getContext("2d"); c.setTransform(DPR,0,0,DPR,0,0);
+  c.fillStyle=lin(c,0,0,B.W*.3,B.H,[[0,p.coat[0]],[1,p.coat[1]]]); c.fillRect(0,0,B.W,B.H);
+  seed=7; c.save(); p.art&&p.art(c,p,B); c.restore(); labels(c,p);
+  // metal flake / powder grain in the paint
+  seed=9; const nf=Math.round(B.W*B.H/17.6); for(let i=0;i<nf;i++){ const a=rnd(); c.fillStyle=a>.982?`rgba(255,255,255,${p.flake??.2})`:a>.5?"rgba(255,255,255,.04)":"rgba(0,0,0,.06)"; c.fillRect(rnd()*B.W,rnd()*B.H,1,1); }
+  const sh=IM[B.im+"_shade"];
+  c.globalCompositeOperation="destination-in"; c.drawImage(sh,0,0,B.W,B.H);      // cut to the enclosure's shape
+  c.globalCompositeOperation="multiply"; c.drawImage(sh,0,0,B.W,B.H);            // the light on its faces and edges
+  c.globalCompositeOperation="screen"; c.drawImage(IM[B.im+"_spec"],0,0,B.W,B.H);   // the clear coat's reflections, over paint and print
+  c.globalCompositeOperation="destination-in"; c.drawImage(sh,0,0,B.W,B.H);
+  return s.body=cv;
+}
+
+// ---------- drawing ----------
+const slideX=(w,i)=>w.x+(i-(w.opts.length-1)/2)*(w.opts.length===3?26.5:27)/(w.opts.length===3?1:1);
+function led(c,L,on){ if(on){ c.save(); c.filter="blur(7px)"; c.fillStyle=`rgba(${GLOW[L.c]},.55)`; c.beginPath(); c.arc(L.x,L.y,11*(L.sc||1),0,TAU); c.fill(); c.restore(); } sprite(c,`led_${L.c}_${on?"on":"off"}`,L.x,L.y,L.sc||1); }
+function draw(id){
+  const p=BYID[id], s=ST[id], B=BODY[p.body||"n"], cv=document.getElementById(id), c=cv.getContext("2d");
+  c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,B.W,B.H);
+  if(ok(B.im+"_shadow")) c.drawImage(IM[B.im+"_shadow"],0,0,B.W,B.H);
+  const b=bodyLayer(id); if(b) c.drawImage(b,0,0,B.W,B.H);
+  for(const f of p.faders||[]){ sprite(c,"fslot",f.x,f.y); sprite(c,"fcap",f.x,f.y+44*(1-2*s.v[f.k])); }
+  if(p.treadle){ const t=p.treadle; sprite(c,"treadle_"+(t.s||"k"),t.x,t.y,1,Math.round(s.v[t.k]*4));
+    if(t.text){ const v=s.v[t.k]; c.save(); c.translate(t.x,t.y+KV*16); c.font=`${t.size||44}px "Alfa Slab One"`; c.textAlign="center"; c.textBaseline="middle"; c.globalAlpha=.5;
+      [...t.text].forEach((ch,i)=>{ const yy=(i-(t.text.length-1)/2)*56; c.fillStyle="rgba(255,255,255,.16)"; c.fillText(ch,0,yy+1.2); c.fillStyle="rgba(0,0,0,.85)"; c.fillText(ch,0,yy); }); c.restore(); } }
+  if(p.ledbar){ const q=p.ledbar, lit=s.on?Math.round(s.v[q.k]*q.n):0; for(let i=0;i<q.n;i++) led(c,{x:q.x,y:q.y+(q.n-1-i)*q.dy,c:q.c||"amber",sc:.62},i<lit); }
+  for(const w of p.sw||[]){ const i=s.v[w.k];
+    if(w.t==="slide"){ sprite(c,w.opts.length===3?"slot3":"slot2",w.x,w.y); sprite(c,"thumb",w.x+(i-(w.opts.length-1)/2)*(w.opts.length===3?26.5:27),w.y-1); }
+    else if(w.t==="rock") sprite(c,i?"rock_r":"rock_l",w.x,w.y);
+    else if(w.t==="togh") sprite(c,i?"tog_right":"tog_left",w.x,w.y);
+    else sprite(c,w.opts.length===3?["tog_up","tog_mid","tog_down"][i]:((w.onoff?i===1:i===0)?"tog_up":"tog_down"),w.x,w.y); }
+  if(p.led) led(c,p.led,s.on);
+  for(const L of p.leds||[]) led(c,L,s.on&&(!L.on||L.on(s.v)));
+  for(const q of p.screws||[]) sprite(c,"screw",q[0],q[1]);
+  for(const b of p.buttons||[]) sprite(c,s.v[b.k]?"btn_down":"btn_up",b.x,b.y);
+  for(const b of p.stomps||[]) sprite(c,s.press===b.k?"foot_down":"foot_up",b.x,b.y,b.sc||1);
+  const F=p.foot; if(F.t==="rock") sprite(c,s.on?"rock_r":"rock_l",F.x,F.y,F.sc||1.25); else if(F.t==="pad") sprite(c,s.press==="_foot"?"pad_down":"pad_up",F.x,F.y); else sprite(c,s.press==="_foot"?"foot_down":"foot_up",F.x,F.y,F.sc||1);
+  for(const k of p.knobs||[]){ const K=KNOB[k.s||p.knob], sc=k.r/K.base, v=s.v[k.k];
+    if(K.strip){ sprite(c,K.im,k.x,k.y,sc,Math.round(v*(PARTS[K.im][2]-1))); continue; }
+    sprite(c,K.im,k.x,k.y,sc);
+    // the pointer, printed on the knob's top face (which sits above its foot, so a little up the screen)
+    const a=-Math.PI*.75+v*Math.PI*1.5, ux=Math.sin(a), uy=-Math.cos(a), cy=k.y+KV*K.z*sc;
+    c.strokeStyle=K.line; c.lineWidth=K.lw*sc; c.lineCap=K.cap||"butt";
+    c.beginPath(); c.moveTo(k.x+ux*k.r*K.a,cy+uy*k.r*K.a); c.lineTo(k.x+ux*k.r*K.b,cy+uy*k.r*K.b); c.stroke(); }
+  const parts=[s.on?"On":"Bypassed"], nm=k=>k[0]+k.slice(1).toLowerCase();
+  for(const k of p.knobs||[]) parts.push(nm(k.k)+" "+(k.opts?k.opts[Math.round(s.v[k.k]*(k.opts.length-1))]:Math.round(s.v[k.k]*100)+"%"));
+  for(const f of p.faders||[]) parts.push(f.k+" "+((s.v[f.k]*24-12)>=0?"+":"")+(s.v[f.k]*24-12).toFixed(1));
+  if(p.treadle) parts.push(p.treadle.k+" "+Math.round(s.v[p.treadle.k]*100)+"%");
+  for(const w of p.sw||[]) parts.push(nm(w.k)+" "+w.opts[s.v[w.k]]);
+  for(const b of p.buttons||[]) parts.push(nm(b.k)+" "+(s.v[b.k]?"on":"off"));
+  for(const b of p.stomps||[]) if(!b.radio) parts.push(nm(b.k)+" "+(s.v[b.k]?"on":"off"));
+  for(const g of new Set((p.stomps||[]).filter(b=>b.radio).map(b=>b.radio))) parts.push(g+" "+s.v[g]);
+  document.getElementById(id+"-v").textContent=parts.join(" · ");
+}
+function setup(p){
+  const id=p.id, B=BODY[p.body||"n"], cv=document.getElementById(id), Z=ZOOM;
+  cv.width=B.W*DPR; cv.height=B.H*DPR; cv.style.width=B.W*Z+"px"; cv.style.height=B.H*Z+"px";
+  const s=ST[id]={on:true,press:null,v:{},body:null};
+  (p.knobs||[]).forEach(k=>s.v[k.k]=k.opts?(k.i||0)/(k.opts.length-1):k.v); (p.faders||[]).forEach(f=>s.v[f.k]=f.v??.5); if(p.treadle) s.v[p.treadle.k]=p.treadle.v??.5;
+  (p.sw||[]).forEach(w=>s.v[w.k]=w.i||0); (p.buttons||[]).forEach(b=>s.v[b.k]=!!b.on); (p.stomps||[]).forEach(b=>{ if(b.radio){ if(b.on) s.v[b.radio]=b.k; } else s.v[b.k]=false; });
+  const at=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*B.W/r.width,y:(e.clientY-r.top)*B.H/r.height};};
+  const near=(pt,x,y,d)=>Math.hypot(pt.x-x,pt.y-y)<d, inb=(pt,x,y,hx,hy)=>Math.abs(pt.x-x)<hx&&Math.abs(pt.y-y)<hy;
+  const knobAt=pt=>(p.knobs||[]).find(k=>near(pt,k.x,k.y,Math.max(12,k.r+4)));
+  const faderAt=pt=>(p.faders||[]).find(f=>inb(pt,f.x,f.y,9,56));
+  const onTreadle=pt=>p.treadle&&inb(pt,p.treadle.x,p.treadle.y-4,50,152);
+  const swAt=pt=>(p.sw||[]).find(w=>w.t==="slide"?inb(pt,w.x,w.y,w.opts.length===3?42:29,12):w.t==="rock"?inb(pt,w.x,w.y,22,14):near(pt,w.x,w.y,20));
+  const btnAt=pt=>(p.buttons||[]).find(b=>near(pt,b.x,b.y,14)), stompAt=pt=>(p.stomps||[]).find(b=>near(pt,b.x,b.y,28*(b.sc||1)));
+  const onFoot=pt=>p.foot.t==="pad"?inb(pt,p.foot.x,p.foot.y,35,26):p.foot.t==="rock"?inb(pt,p.foot.x,p.foot.y,28,18):near(pt,p.foot.x,p.foot.y,28*(p.foot.sc||1));
+  const press=k=>{ s.press=k; draw(id); setTimeout(()=>{s.press=null;draw(id);},130); };
+  let drag=null;
+  cv.addEventListener("pointerdown",e=>{
+    const pt=at(e), k=knobAt(pt), f=!k&&faderAt(pt);
+    if(k){ drag={k:k.k,opts:k.opts,y0:e.clientY,v0:s.v[k.k],span:170}; cv.setPointerCapture(e.pointerId); return; }
+    if(f){ s.v[f.k]=Math.min(1,Math.max(0,.5-(pt.y-f.y)/88)); drag={k:f.k,y0:e.clientY,v0:s.v[f.k],span:88*Z}; cv.setPointerCapture(e.pointerId); return draw(id); }
+    if(onTreadle(pt)){ drag={k:p.treadle.k,y0:e.clientY,v0:s.v[p.treadle.k],span:200}; cv.setPointerCapture(e.pointerId); return; }
+    const w=swAt(pt); if(w){ s.v[w.k]=w.t==="slide"?Math.max(0,Math.min(w.opts.length-1,Math.round((pt.x-w.x)/(w.opts.length===3?26.5:27)+(w.opts.length-1)/2))):(s.v[w.k]+1)%w.opts.length; return draw(id); }
+    const b=btnAt(pt); if(b){ s.v[b.k]=!s.v[b.k]; return draw(id); }
+    const q=stompAt(pt); if(q){ if(q.radio) s.v[q.radio]=q.k; else s.v[q.k]=!s.v[q.k]; return press(q.k); }
+    if(onFoot(pt)){ s.on=!s.on; press("_foot"); }
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(drag){ let v=Math.min(1,Math.max(0,drag.v0+(drag.y0-e.clientY)/(e.shiftKey?drag.span*4:drag.span))); if(drag.opts) v=Math.round(v*(drag.opts.length-1))/(drag.opts.length-1); s.v[drag.k]=v; return draw(id); }
+    const pt=at(e); cv.style.cursor=(knobAt(pt)||faderAt(pt)||onTreadle(pt))?"ns-resize":(swAt(pt)||btnAt(pt)||stompAt(pt)||onFoot(pt))?"pointer":"default";
+  });
+  cv.addEventListener("pointerup",()=>drag=null); cv.addEventListener("pointercancel",()=>drag=null);
+  cv.addEventListener("dblclick",e=>{ const pt=at(e), k=knobAt(pt), f=faderAt(pt); if(k){ s.v[k.k]=k.opts?(k.i||0)/(k.opts.length-1):k.v; draw(id); } else if(f){ s.v[f.k]=f.v??.5; draw(id); } });
+}
+// the gallery: #only=id,id shows just those pedals, #zoom=2 enlarges them
+const HASH=Object.fromEntries(location.hash.slice(1).split("&").filter(Boolean).map(q=>q.split("="))), ZOOM=+HASH.zoom||1, ONLY=HASH.only&&HASH.only.split(",");
+const G=document.getElementById("gallery");
+for(const cat of ["Distortion","Modulation","Delay","Filter","Pitch","Dynamics"]){
+  const list=PEDALS.filter(p=>p.cat===cat&&(!ONLY||ONLY.includes(p.id))); if(!list.length) continue;
+  const h=document.createElement("h2"); h.textContent=cat; G.appendChild(h); const row=document.createElement("div"); row.className="row"; G.appendChild(row);
+  for(const p of list){ const d=document.createElement("div"); d.className="wrap"; const B=BODY[p.body||"n"];
+    d.innerHTML=`<canvas class="pedal" id="${p.id}"></canvas><div class="name">${p.name}</div><div class="logic">Logic: ${p.logic}</div><div class="vals" id="${p.id}-v" style="width:${B.W*ZOOM}px"></div>`; row.appendChild(d); setup(p); }
+}
+redrawAll();
+// web fonts used only inside canvases are not fetched until asked for
+const fams=[...new URL(document.querySelector('link[href*=googleapis]').href).searchParams.getAll("family")].flatMap(f=>{ const [n,w]=f.split(":wght@"); return (w||"400").split(";").map(x=>`${x} 20px "${n}"`); });
+Promise.all(fams.map(f=>document.fonts.load(f).catch(()=>0))).then(()=>{ document.body.dataset.fonts="ready"; redrawAll(); if("export" in HASH) exportAll(); });
+// #export (served by bake_server.py): every pedal's enclosure (artwork, shading, clear coat) at 2x,
+// premultiplied over black as a JPEG (Studio takes the alpha from the enclosure's shade map), and
+// the wah treadles' printed word as a transparent PNG; POSTed to /save/<file>.
+async function exportAll(){
+  await document.fonts.ready;
+  await Promise.all(Object.values(IM).map(im=>im.complete?0:new Promise(r=>{im.addEventListener("load",r);im.addEventListener("error",r);})));
+  const post=(name,cv,type,q)=>new Promise(r=>cv.toBlob(b=>fetch("/save/"+name,{method:"POST",body:b}).then(r),type,q));
+  for(const p of PEDALS){ ST[p.id].body=null; const b=bodyLayer(p.id), B=BODY[p.body||"n"];
+    const cv=document.createElement("canvas"); cv.width=b.width; cv.height=b.height; const c=cv.getContext("2d");
+    c.fillStyle="#000"; c.fillRect(0,0,cv.width,cv.height); c.drawImage(b,0,0); await post(p.id+".jpg",cv,"image/jpeg",.9);
+    const t=p.treadle; if(t&&t.text){ const o=document.createElement("canvas"); o.width=B.W*DPR; o.height=B.H*DPR; const c2=o.getContext("2d"); c2.setTransform(DPR,0,0,DPR,0,0);
+      c2.translate(t.x,t.y+KV*16); c2.font=`${t.size||44}px "Alfa Slab One"`; c2.textAlign="center"; c2.textBaseline="middle"; c2.globalAlpha=.5;
+      [...t.text].forEach((ch,i)=>{ const yy=(i-(t.text.length-1)/2)*56; c2.fillStyle="rgba(255,255,255,.16)"; c2.fillText(ch,0,yy+1.2); c2.fillStyle="rgba(0,0,0,.85)"; c2.fillText(ch,0,yy); });
+      await post(p.id+"_text.png",o,"image/png"); } }
+  await fetch("/save/DONE",{method:"POST",body:"ok"}); document.body.dataset.exported="1"; }
+</script>
+</body></html>

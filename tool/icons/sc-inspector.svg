@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Logic 13's Smart Controls inspector button (measured): an outlined switch, knob left, over a filled one, knob right -->
+  <path fill-rule="evenodd" d="M9.25 6h6.5a2.75 2.75 0 0 1 0 5.5h-6.5a2.75 2.75 0 0 1 0-5.5zM9.25 7.1h6.5a1.65 1.65 0 0 1 0 3.3h-6.5a1.65 1.65 0 0 1 0-3.3z" />
+  <circle cx="9.25" cy="8.75" r="1.7" />
+  <path fill-rule="evenodd" d="M9.25 12.5h6.5a2.75 2.75 0 0 1 0 5.5h-6.5a2.75 2.75 0 0 1 0-5.5zM14.75 15.25m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z" />
+</svg>

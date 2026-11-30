@@ -1,0 +1,3627 @@
+plugin	idx	kind	param	start	nudge	display
+Monster Fuzz	-1	block	Monster Fuzz.txt	12		
+Monster Fuzz	1	slider	Roar	37	39	39.0 dB|37.0 dB
+Monster Fuzz	2	slider	Growl	14.6	16.6	16.6 dB|14.6 dB
+Monster Fuzz	3	slider	Tone	35	45	45|35
+Monster Fuzz	4	slider	Texture	23	33	33|23
+Monster Fuzz	5	slider	Grain	47	57	57|47
+Monster Fuzz	6	slider	Level	-9	-4	-4.0 dB|-9.0 dB
+Monster Fuzz	0	untied		1		
+Monster Fuzz	9	untied		-2.5838e-20		
+Monster Fuzz	10	untied		-0.164838		
+Monster Fuzz	11	untied		0		
+MultiMeter	-1	block	MultiMeter.txt	44		
+MultiMeter	3	slider	Analyzer Top	5	20	+20 dB|+5 dB
+MultiMeter	4	slider	Analyzer Range	60	80	80 dB|60 dB
+MultiMeter	9	pop-up	Levelmeter Mode	2	4	True Peak|Peak & RMS
+MultiMeter	23	pop-up	Level Return Rate	2	3	4|11.8 dB/s
+MultiMeter	24	pop-up	Analyzer Bands	11.8	4	|63 Bands (Major Second)
+MultiMeter	26	slider	Target Level	-12	-2	-2 dB|-12 dB
+MultiMeter	27	slider	Target Loudness	-14	-4	-4 LUFS|-14 LUFS
+MultiMeter	31	pop-up	Analyzer Return Rate	2	4	4|11.8 dB/s
+MultiMeter	-2	unmapped	Analyzer Bar Mode			Peak | toggle: no float changed (not stored / not pressable): Analyzer Bar Mode popup -> RMS slow 0
+MultiMeter	-2	unmapped	Level Peak Hold			on | toggle changed 2 floats [2, 8]: 2->0, 1->0
+MultiMeter	-2	unmapped	Level Hold Time			2 s | toggle: no float changed (not stored / not pressable): Level Hold Time popup -> 4 s 0
+MultiMeter	-2	unmapped	Analyzer Peak Hold			off | toggle changed 2 floats [25, 30]: 1->0, 0->1
+MultiMeter	-2	unmapped	Analyzer Hold Time			2 s | toggle: no float changed (not stored / not pressable): Analyzer Hold Time popup -> 4 s 0
+MultiMeter	0	untied		0		
+MultiMeter	1	untied		2		
+MultiMeter	2	untied		2		
+MultiMeter	5	untied		0		
+MultiMeter	6	untied		0		
+MultiMeter	7	untied		0		
+MultiMeter	8	untied		1		
+MultiMeter	10	untied		0		
+MultiMeter	11	untied		0		
+MultiMeter	12	untied		0		
+MultiMeter	13	untied		0		
+MultiMeter	14	untied		0		
+MultiMeter	15	untied		0		
+MultiMeter	16	untied		0		
+MultiMeter	17	untied		0		
+MultiMeter	18	untied		0		
+MultiMeter	19	untied		0		
+MultiMeter	20	untied		0		
+MultiMeter	21	untied		0		
+MultiMeter	22	untied		0		
+MultiMeter	25	untied		1		
+MultiMeter	28	untied		0		
+MultiMeter	29	untied		0		
+MultiMeter	30	untied		0		
+MultiMeter	32	untied		11.8		
+MultiMeter	33	untied		0		
+MultiMeter	34	untied		0		
+MultiMeter	35	untied		0		
+MultiMeter	36	untied		0		
+MultiMeter	37	untied		0		
+MultiMeter	38	untied		0		
+MultiMeter	43	untied		0		
+Multipressor	-1	block	MULTIPRESSOR-PARAM-MAP.txt	66		
+Multipressor	2	slider	Band 4 Xover Frequency 3/4	7500	13300	13300 Hz|7500 Hz
+Multipressor	7	slider	Band 4 Comp. Threshold	-12	-8.5	-8.50 dB|-12.0 dB
+Multipressor	12	toggle	Band 4 Monitor	1	0	|on
+Multipressor	13	slider	Band 3 Xover Frequency 2/3	1100	2000	2000 Hz|1100 Hz
+Multipressor	23	toggle	Band 3 Monitor	1	0	|on
+Multipressor	24	slider	Band 2 Xover Frequency 1/2	160	290	290 Hz|160 Hz
+Multipressor	34	toggle	Band 2 Monitor	1	0	|on
+Multipressor	40	slider	Band 1 Comp. Threshold	-18	-13	-13.0 dB|-18.0 dB
+Multipressor	41	slider	Band 1 Comp. Ratio	2.51111	2.95556	2.955|2.511
+Multipressor	44	slider	Band 1 Release	61	110	110.0 ms|61.0 ms
+Multipressor	45	toggle	Band 1 Monitor	1	0	|on
+Multipressor	46	slider	Master Gain	0	4	4.0|0.0
+Multipressor	48	toggle	Auto Gain	1	0	|off
+Multipressor	49	toggle	Band 4 Bypass	0	1	|off
+Multipressor	50	toggle	Band 3 Bypass	0	1	|off
+Multipressor	51	toggle	Band 2 Bypass	0	1	|off
+Multipressor	52	toggle	Band 1 Bypass	0	1	|off
+Multipressor	53	toggle	Band 4 Solo	0	1	|off
+Multipressor	54	toggle	Band 3 Solo	0	1	|off
+Multipressor	55	toggle	Band 2 Solo	0	1	|off
+Multipressor	56	toggle	Band 1 Solo	0	1	|off
+Multipressor	-2	unmapped	Lookahead			2.000 ms | slider ambiguous: [1, 46]
+Multipressor	-2	unmapped	Response			200 ms | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	-2	unmapped	Reduction			0.0 dB | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	-2	unmapped	Exp. Threshold			-50.0 dB | slider ambiguous: [5, 16, 27, 38]
+Multipressor	-2	unmapped	Band 4 Exp. Ratio			1.00 | slider ambiguous: [6, 17, 28, 39]
+Multipressor	-2	unmapped	Band 4 Comp. Ratio			2.022 | slider ambiguous: [8, 19, 30]
+Multipressor	-2	unmapped	Band 4 Make Up			0.0 dB | slider ambiguous: [9, 20, 31, 42]
+Multipressor	-2	unmapped	Band 4 Attack			2.0 ms | slider ambiguous: [10, 21, 32, 43]
+Multipressor	-2	unmapped	Band 4 Release			49.0 ms | slider ambiguous: [11, 22, 33]
+Multipressor	-2	unmapped	Band 3 Exp. Ratio			1.00 | slider ambiguous: [6, 17, 28, 39]
+Multipressor	-2	unmapped	Band 3 Comp. Threshold			-15.0 dB | slider ambiguous: [18, 29]
+Multipressor	-2	unmapped	Band 3 Comp. Ratio			2.022 | slider ambiguous: [8, 19, 30]
+Multipressor	-2	unmapped	Band 3 Make Up			0.0 dB | slider ambiguous: [9, 20, 31, 42]
+Multipressor	-2	unmapped	Band 3 Attack			2.0 ms | slider ambiguous: [10, 21, 32, 43]
+Multipressor	-2	unmapped	Band 3 Release			49.0 ms | slider ambiguous: [11, 22, 33]
+Multipressor	-2	unmapped	Band 2 Exp. Ratio			1.00 | slider ambiguous: [6, 17, 28, 39]
+Multipressor	-2	unmapped	Band 2 Comp. Threshold			-15.0 dB | slider ambiguous: [18, 29]
+Multipressor	-2	unmapped	Band 2 Comp. Ratio			2.022 | slider ambiguous: [8, 19, 30]
+Multipressor	-2	unmapped	Band 2 Make Up			0.0 dB | slider ambiguous: [9, 20, 31, 42]
+Multipressor	-2	unmapped	Band 2 Attack			2.0 ms | slider ambiguous: [10, 21, 32, 43]
+Multipressor	-2	unmapped	Band 2 Release			49.0 ms | slider ambiguous: [11, 22, 33]
+Multipressor	-2	unmapped	Band 1 Exp. Ratio			1.00 | slider ambiguous: [6, 17, 28, 39]
+Multipressor	-2	unmapped	Band 1 Make Up			0.0 dB | slider ambiguous: [9, 20, 31, 42]
+Multipressor	-2	unmapped	Band 1 Attack			2.0 ms | slider ambiguous: [10, 21, 32, 43]
+Multipressor	-2	unmapped	Band 1 Gain Reduction			0.0 dB | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	-2	unmapped	Band 2 Gain Reduction			0.0 dB | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	-2	unmapped	Band 3 Gain Reduction			0.0 dB | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	-2	unmapped	Band 4 Gain Reduction			0.0 dB | slider: no unique float (non-linear/unit?): candidates [1, 2, 3, 5, 6, 7, 8, 9]
+Multipressor	0	untied		3		
+Multipressor	1	untied		2		
+Multipressor	3	untied		50		
+Multipressor	4	untied		0		
+Multipressor	5	untied		-50		
+Multipressor	6	untied		1		
+Multipressor	8	untied		2.02222		
+Multipressor	9	untied		0		
+Multipressor	10	untied		2		
+Multipressor	11	untied		49		
+Multipressor	14	untied		100		
+Multipressor	15	untied		0		
+Multipressor	16	untied		-50		
+Multipressor	17	untied		1		
+Multipressor	18	untied		-15		
+Multipressor	19	untied		2.02222		
+Multipressor	20	untied		0		
+Multipressor	21	untied		2		
+Multipressor	22	untied		49		
+Multipressor	25	untied		100		
+Multipressor	26	untied		0		
+Multipressor	27	untied		-50		
+Multipressor	28	untied		1		
+Multipressor	29	untied		-15		
+Multipressor	30	untied		2.02222		
+Multipressor	31	untied		0		
+Multipressor	32	untied		2		
+Multipressor	33	untied		49		
+Multipressor	35	untied		51		
+Multipressor	36	untied		200		
+Multipressor	37	untied		0		
+Multipressor	38	untied		-50		
+Multipressor	39	untied		1		
+Multipressor	42	untied		0		
+Multipressor	43	untied		2		
+Multipressor	47	untied		0		
+Multipressor	57	untied		0		
+Multipressor	58	untied		0		
+Multipressor	59	untied		0		
+Multipressor	60	untied		0		
+Multipressor	61	untied		4.73833		
+Multipressor	65	untied		0		
+Noise Gate	-1	block	NOISE-GATE-PARAM-MAP.txt	20		
+Noise Gate	0	slider	Threshold	-50	-40	-40 dB|-50 dB
+Noise Gate	1	slider	Hysteresis	-3	0	0.0 dB|-3.0 dB
+Noise Gate	2	slider	Reduction	-100	-90	-90 dB|-100 dB
+Noise Gate	3	slider	Attack	3	13	13 ms|3 ms
+Noise Gate	4	slider	Hold	40	140	140 ms|40 ms
+Noise Gate	5	slider	Release	10	20.01	20.0 ms|10.0 ms
+Noise Gate	7	slider	Low Cutoff	20	37	37 Hz|20 Hz
+Noise Gate	8	slider	Lookahead	0	2	2.0 ms|0.0 ms
+Noise Gate	9	toggle	Monitor	0	1	|off
+Noise Gate	12	toggle	Filter On	0	1	|off
+Noise Gate	13	toggle	Mode	0	1	|Gate/Ducker = Gate
+Noise Gate	-2	unmapped	High Cutoff			20000 Hz | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 7, 8]
+Noise Gate	-2	unmapped	Side Chain			on | toggle: no float changed (not stored / not pressable): Side Chain press 0
+Noise Gate	-2	unmapped	Characteristics			Bandpass | pop-up (unverified):
+Noise Gate	6	untied		20000		
+Noise Gate	10	untied		1		
+Noise Gate	11	untied		0		
+Noise Gate	14	untied		-20		
+Noise Gate	17	untied		1.04228e-38		
+Noise Gate	18	untied		1.63194e-12		
+Noise Gate	19	untied		0		
+OctaFuzz	-1	block	OctaFuzz.txt	9		
+OctaFuzz	1	slider	Fuzz	28.6	29.6	29.6 dB|28.6 dB
+OctaFuzz	2	slider	Level	-5.1	-4.1	-4.1 dB|-5.1 dB
+OctaFuzz	3	slider	Tone	46	56	56|46
+OctaFuzz	0	untied		1		
+OctaFuzz	4	untied		2.76641e-30		
+OctaFuzz	7	untied		2.91569e-06		
+OctaFuzz	8	untied		0		
+Overdrive	-1	block	OVERDRIVE-PARAM-MAP.txt	10		
+Overdrive	0	slider	Drive	6	8.5	8.50 dB|6.00 dB
+Overdrive	1	slider	Tone	980	1700	1700 Hz|980 Hz
+Overdrive	2	slider	Output	-2.22045e-15	5	+5.0 dB|-0.0 dB
+Overdrive	3	toggle	Level Compensation	1	0	|on
+Overdrive	4	untied		1		
+Overdrive	5	untied		1.28457e-08		
+Overdrive	7	untied		1.29339e-23		
+Overdrive	8	untied		2.92311e-06		
+Overdrive	9	untied		0		
+Phase Distortion	-1	block	Phase Distortion.txt	12		
+Phase Distortion	0	slider	Mix	40	50	50 %|40 %
+Phase Distortion	1	slider	Intensity	60	70	70 %|60 %
+Phase Distortion	2	slider	Delay	30.3	42.2	42.2 %|30.3 %
+Phase Distortion	3	slider	Cutoff	4200	7500	7500 Hz|4200 Hz
+Phase Distortion	4	slider	Resonance	50	60	60 %|50 %
+Phase Distortion	5	toggle	Monitor	0	1	|off
+Phase Distortion	6	toggle	Phase Reverse	0	1	|off
+Phase Distortion	7	untied		9.03515e-09		
+Phase Distortion	9	untied		-8.18474e-37		
+Phase Distortion	10	untied		-0.00188015		
+Phase Distortion	11	untied		0		
+Phase Tripper	-1	block	Phase Tripper.txt	10		
+Phase Tripper	2	slider	Rate	0.14	0.2	0.200 Hz|0.140 Hz
+Phase Tripper	3	slider	Feedback	30	40	40 %|30 %
+Phase Tripper	4	slider	Depth	67	72	72.0 %|67.0 %
+Phase Tripper	-2	unmapped	Sync			off | toggle changed 2 floats [1, 2]: 0->1, 0.11->5
+Phase Tripper	0	untied		1		
+Phase Tripper	1	untied		0		
+Phase Tripper	9	untied		0		
+Phaser	-1	block	PHASER-PARAM-MAP.txt	26		
+Phaser	0	slider	Rate LFO 1	0.24	0.44	0.44 Hz|0.24 Hz
+Phaser	1	slider	Rate LFO 2	0.48	0.68	0.68 Hz|0.48 Hz
+Phaser	2	slider	LFO Mix	10	20	20 %|10 %
+Phaser	3	slider	Feedback	50	60	60 %|50 %
+Phaser	4	slider	Sweep Floor	550	1100	1100 Hz|550 Hz
+Phaser	5	slider	Sweep Ceiling	13200	20000	20000 Hz|13200 Hz
+Phaser	5	slider	LP Cutoff	13200	20000	20000 Hz|20000 Hz
+Phaser	9	slider	Output Mix	50	70	+70 %|+50 %
+Phaser	11	toggle	Warmth	0	1	|off
+Phaser	12	toggle	FB Filter	0	1	|off
+Phaser	14	slider	HP Cutoff	20	29	29 Hz|20 Hz
+Phaser	-2	unmapped	Stages			12 | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 7, 9]
+Phaser	-2	unmapped	LFO Env Follow			0 % | slider ambiguous: [7, 10]
+Phaser	-2	unmapped	Phase			+180 ° | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 7, 9]
+Phaser	-2	unmapped	Env Follow			0 % | slider ambiguous: [7, 10]
+Phaser	-2	unmapped	LFO 1 Sync			off | toggle changed 2 floats [0, 18]: 0.44->1, 0->1
+Phaser	-2	unmapped	LFO 2 Sync			off | toggle changed 2 floats [1, 19]: 0.68->0.75, 0->1
+Phaser	-2	unmapped	Sweep Mode			Squared | pop-up (unverified):
+Phaser	6	untied		12		
+Phaser	7	untied		0		
+Phaser	8	untied		180		
+Phaser	10	untied		0		
+Phaser	13	untied		20000		
+Phaser	15	untied		0		
+Phaser	16	untied		0		
+Phaser	17	untied		0		
+Phaser	18	untied		0		
+Phaser	19	untied		0		
+Phaser	20	untied		0		
+Phaser	25	untied		0		
+Phat FX	-1	block	PHAT-FX-PARAM-MAP.txt	262		
+Phat FX	1	toggle	Bandpass On	1	0	|on
+Phat FX	13	toggle	Distortion On	1	0	|on
+Phat FX	17	slider	Distortion Drive 2	0.15	0.16	16.0 %|15.0 %
+Phat FX	17	slider	Compressor Release	0.15	0.16	 160 ms|150 ms
+Phat FX	19	slider	Distortion Drive 3	0.05	0.06	6.0 %|5.0 %
+Phat FX	26	toggle	Filter On	0	1	|off
+Phat FX	37	toggle	Mod FX On	0	1	|off
+Phat FX	46	toggle	Bass Enhancer On	1	0	|on
+Phat FX	55	toggle	Compressor On	1	0	|on
+Phat FX	64	slider	Master Input Gain	0	0.6	0.6 dB|0.0 dB
+Phat FX	173	toggle	XY Pad X On	1	0	|on
+Phat FX	174	toggle	XY Pad Y On	1	0	|on
+Phat FX	178	slider	XY Pad X Depth 1	0.752	0.772	77 %|75 %
+Phat FX	194	slider	XY Pad Y Depth 1	-0.754	-0.734	-73 %|-75 %
+Phat FX	210	toggle	Envelope On	0	1	|off
+Phat FX	220	toggle	LFO 1 On	0	1	|off
+Phat FX	230	toggle	LFO 2 On	0	1	|off
+Phat FX	-2	unmapped	Bandpass Low Cutoff			20.0 Hz | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Bandpass High Cutoff			20000 Hz | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Bandpass Low Resonance			35.0 % | slider ambiguous: [4, 5]
+Phat FX	-2	unmapped	Bandpass High Resonance			35.0 % | slider ambiguous: [4, 5]
+Phat FX	-2	unmapped	Bandpass Reject Mix			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	Distortion Drive 1			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	Filter Cutoff			632.5 Hz | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Filter Resonance			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	Filter Drive			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	Filter Mix			100 % | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Mod FX Mix			50.0 % | slider ambiguous: [28, 38, 47, 48, 56]
+Phat FX	-2	unmapped	Mod FX Rate			0.40 Hz | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Bass Enhancer Amount			50.0 % | slider ambiguous: [28, 38, 47, 48, 56]
+Phat FX	-2	unmapped	Bass Enhancer Tune			90 Hz | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Compressor Amount			-6 dB | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Master Mix			100 % | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Master Output			-7.4 dB | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Bandpass Low Cutoff - X			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	Bandpass High Cutoff - Y			0.0 % | slider ambiguous: [2, 6, 15, 29, 30, 175, 176]
+Phat FX	-2	unmapped	XY Pad X Depth 2			0 % | slider ambiguous: [180, 196]
+Phat FX	-2	unmapped	XY Pad Y Depth 2			0 % | slider ambiguous: [180, 196]
+Phat FX	-2	unmapped	Envelope Attack			0.25 s | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Envelope Release			0.50 s | slider ambiguous: [28, 38, 47, 48, 56]
+Phat FX	-2	unmapped	Envelope Depth			200 % | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	LFO 1 Rate			1/4 | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	LFO 1 Depth			100 % | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	LFO 2 Rate			1/4 | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	LFO 2 Depth			100 % | slider: no unique float (non-linear/unit?): candidates [2, 4, 5, 6, 15, 17, 19, 28]
+Phat FX	-2	unmapped	Side Chain			on | toggle: no float changed (not stored / not pressable): Side Chain press 0
+Phat FX	-2	unmapped	LFO 1 Sync			on | toggle changed 2 floats [223, 224]: 1->0, 0.25->2
+Phat FX	-2	unmapped	LFO 2 Sync			on | toggle changed 2 floats [233, 234]: 1->0, 0.25->2
+Phat FX	-2	unmapped	Bandpass Type			Classic | pop-up (unverified):
+Phat FX	-2	unmapped	Distortion Type 1			Bit Crusher | pop-up (unverified):
+Phat FX	-2	unmapped	Distortion Type 2			Soft Saturation | pop-up (unverified):
+Phat FX	-2	unmapped	Distortion Type 3			Vari Drive | pop-up (unverified):
+Phat FX	-2	unmapped	Filter Type			LP 12dB Edgy | pop-up (unverified):
+Phat FX	-2	unmapped	Mod FX Mode			Soft | pop-up (unverified):
+Phat FX	-2	unmapped	Bass Enhancer Mode			Warm | pop-up (unverified):
+Phat FX	-2	unmapped	Compressor Mode			Vintage VCA | pop-up (unverified):
+Phat FX	-2	unmapped	Master Limiter			Soft Limiting | pop-up (unverified):
+Phat FX	-2	unmapped	XY Pad X Target 1			Bandpass Low Cutoff | pop-up (unverified):
+Phat FX	-2	unmapped	XY Pad X Target 2			None | pop-up (unverified):
+Phat FX	-2	unmapped	XY Pad Y Target 1			Bandpass High Cutoff | pop-up (unverified):
+Phat FX	-2	unmapped	XY Pad Y Target 2			None | pop-up (unverified):
+Phat FX	-2	unmapped	Envelope Target			Filter Cutoff | pop-up (unverified):
+Phat FX	-2	unmapped	LFO 1 Target			Filter Cutoff | pop-up (unverified):
+Phat FX	-2	unmapped	LFO 1 Shape			Sine | pop-up (unverified):
+Phat FX	-2	unmapped	LFO 2 Target			Filter Resonance | pop-up (unverified):
+Phat FX	-2	unmapped	LFO 2 Shape			Sine | pop-up (unverified):
+Phat FX	0	untied		0		
+Phat FX	2	untied		0		
+Phat FX	3	untied		1		
+Phat FX	4	untied		0.35		
+Phat FX	5	untied		0.35		
+Phat FX	6	untied		0		
+Phat FX	7	untied		0		
+Phat FX	8	untied		0		
+Phat FX	9	untied		0		
+Phat FX	10	untied		0		
+Phat FX	11	untied		0		
+Phat FX	12	untied		0		
+Phat FX	14	untied		0		
+Phat FX	15	untied		0		
+Phat FX	16	untied		8		
+Phat FX	18	untied		2		
+Phat FX	20	untied		0		
+Phat FX	21	untied		0		
+Phat FX	22	untied		0		
+Phat FX	23	untied		0		
+Phat FX	24	untied		0		
+Phat FX	25	untied		0		
+Phat FX	27	untied		1		
+Phat FX	28	untied		0.5		
+Phat FX	29	untied		0		
+Phat FX	30	untied		0		
+Phat FX	31	untied		1		
+Phat FX	32	untied		0		
+Phat FX	33	untied		0		
+Phat FX	34	untied		0		
+Phat FX	35	untied		0		
+Phat FX	36	untied		0		
+Phat FX	38	untied		0.5		
+Phat FX	39	untied		0.099		
+Phat FX	40	untied		1		
+Phat FX	41	untied		0		
+Phat FX	42	untied		0		
+Phat FX	43	untied		0		
+Phat FX	44	untied		0		
+Phat FX	45	untied		0		
+Phat FX	47	untied		0.5		
+Phat FX	48	untied		0.5		
+Phat FX	49	untied		2		
+Phat FX	50	untied		0		
+Phat FX	51	untied		0		
+Phat FX	52	untied		0		
+Phat FX	53	untied		0		
+Phat FX	54	untied		0		
+Phat FX	56	untied		0.49995		
+Phat FX	57	untied		0.492		
+Phat FX	58	untied		6		
+Phat FX	59	untied		0		
+Phat FX	60	untied		0		
+Phat FX	61	untied		0		
+Phat FX	62	untied		0		
+Phat FX	63	untied		0		
+Phat FX	65	untied		1		
+Phat FX	66	untied		0.731		
+Phat FX	67	untied		2		
+Phat FX	68	untied		0		
+Phat FX	69	untied		0		
+Phat FX	70	untied		0		
+Phat FX	71	untied		0		
+Phat FX	72	untied		0		
+Phat FX	73	untied		0		
+Phat FX	74	untied		0		
+Phat FX	75	untied		0		
+Phat FX	76	untied		0		
+Phat FX	77	untied		0		
+Phat FX	78	untied		0		
+Phat FX	79	untied		0		
+Phat FX	80	untied		0		
+Phat FX	81	untied		0		
+Phat FX	82	untied		0		
+Phat FX	83	untied		0		
+Phat FX	84	untied		0		
+Phat FX	85	untied		0		
+Phat FX	86	untied		0		
+Phat FX	87	untied		0		
+Phat FX	88	untied		0		
+Phat FX	89	untied		0		
+Phat FX	90	untied		0		
+Phat FX	91	untied		0		
+Phat FX	92	untied		0		
+Phat FX	93	untied		0		
+Phat FX	94	untied		0		
+Phat FX	95	untied		0		
+Phat FX	96	untied		0		
+Phat FX	97	untied		0		
+Phat FX	98	untied		0		
+Phat FX	99	untied		0		
+Phat FX	100	untied		0		
+Phat FX	101	untied		0		
+Phat FX	102	untied		0		
+Phat FX	103	untied		0		
+Phat FX	104	untied		0		
+Phat FX	105	untied		0		
+Phat FX	106	untied		0		
+Phat FX	107	untied		0		
+Phat FX	108	untied		0		
+Phat FX	109	untied		0		
+Phat FX	110	untied		0		
+Phat FX	111	untied		0		
+Phat FX	112	untied		0		
+Phat FX	113	untied		0		
+Phat FX	114	untied		0		
+Phat FX	115	untied		0		
+Phat FX	116	untied		0		
+Phat FX	117	untied		0		
+Phat FX	118	untied		0		
+Phat FX	119	untied		0		
+Phat FX	120	untied		0		
+Phat FX	121	untied		0		
+Phat FX	122	untied		0		
+Phat FX	123	untied		0		
+Phat FX	124	untied		0		
+Phat FX	125	untied		0		
+Phat FX	126	untied		0		
+Phat FX	127	untied		0		
+Phat FX	128	untied		0		
+Phat FX	129	untied		0		
+Phat FX	130	untied		0		
+Phat FX	131	untied		0		
+Phat FX	132	untied		0		
+Phat FX	133	untied		0		
+Phat FX	134	untied		0		
+Phat FX	135	untied		0		
+Phat FX	136	untied		0		
+Phat FX	137	untied		0		
+Phat FX	138	untied		0		
+Phat FX	139	untied		0		
+Phat FX	140	untied		0		
+Phat FX	141	untied		0		
+Phat FX	142	untied		0		
+Phat FX	143	untied		0		
+Phat FX	144	untied		0		
+Phat FX	145	untied		0		
+Phat FX	146	untied		0		
+Phat FX	147	untied		0		
+Phat FX	148	untied		0		
+Phat FX	149	untied		0		
+Phat FX	150	untied		0		
+Phat FX	151	untied		0		
+Phat FX	152	untied		0		
+Phat FX	153	untied		0		
+Phat FX	154	untied		0		
+Phat FX	155	untied		0		
+Phat FX	156	untied		0		
+Phat FX	157	untied		0		
+Phat FX	158	untied		0		
+Phat FX	159	untied		0		
+Phat FX	160	untied		0		
+Phat FX	161	untied		0		
+Phat FX	162	untied		0		
+Phat FX	163	untied		0		
+Phat FX	164	untied		0		
+Phat FX	165	untied		0		
+Phat FX	166	untied		0		
+Phat FX	167	untied		0		
+Phat FX	168	untied		0		
+Phat FX	169	untied		0		
+Phat FX	170	untied		0		
+Phat FX	171	untied		0		
+Phat FX	172	untied		0		
+Phat FX	175	untied		0		
+Phat FX	176	untied		0		
+Phat FX	177	untied		3		
+Phat FX	179	untied		73		
+Phat FX	180	untied		0		
+Phat FX	181	untied		0		
+Phat FX	182	untied		0		
+Phat FX	183	untied		0		
+Phat FX	184	untied		0		
+Phat FX	185	untied		0		
+Phat FX	186	untied		0		
+Phat FX	187	untied		0		
+Phat FX	188	untied		0		
+Phat FX	189	untied		0		
+Phat FX	190	untied		0		
+Phat FX	191	untied		0		
+Phat FX	192	untied		0		
+Phat FX	193	untied		4		
+Phat FX	195	untied		73		
+Phat FX	196	untied		0		
+Phat FX	197	untied		0		
+Phat FX	198	untied		0		
+Phat FX	199	untied		0		
+Phat FX	200	untied		0		
+Phat FX	201	untied		0		
+Phat FX	202	untied		0		
+Phat FX	203	untied		0		
+Phat FX	204	untied		0		
+Phat FX	205	untied		0		
+Phat FX	206	untied		0		
+Phat FX	207	untied		0		
+Phat FX	208	untied		0		
+Phat FX	209	untied		0		
+Phat FX	211	untied		29		
+Phat FX	212	untied		0.123		
+Phat FX	213	untied		0.245		
+Phat FX	214	untied		0.2		
+Phat FX	215	untied		12		
+Phat FX	216	untied		0		
+Phat FX	217	untied		0		
+Phat FX	218	untied		0		
+Phat FX	219	untied		0		
+Phat FX	221	untied		29		
+Phat FX	222	untied		7		
+Phat FX	223	untied		1		
+Phat FX	224	untied		0.25		
+Phat FX	225	untied		1		
+Phat FX	226	untied		0		
+Phat FX	227	untied		0		
+Phat FX	228	untied		0		
+Phat FX	229	untied		0		
+Phat FX	231	untied		30		
+Phat FX	232	untied		7		
+Phat FX	233	untied		1		
+Phat FX	234	untied		0.25		
+Phat FX	235	untied		1		
+Phat FX	236	untied		0		
+Phat FX	237	untied		0		
+Phat FX	238	untied		0		
+Phat FX	239	untied		0		
+Phat FX	240	untied		0		
+Phat FX	241	untied		0		
+Phat FX	242	untied		0		
+Phat FX	243	untied		0		
+Phat FX	244	untied		845.255		
+Phat FX	245	untied		6.16571e-44		
+Phat FX	246	untied		0		
+Phat FX	247	untied		1.4013e-45		
+Phat FX	248	untied		2.8026e-45		
+Phat FX	249	untied		4.2039e-45		
+Phat FX	250	untied		5.60519e-45		
+Phat FX	251	untied		7.00649e-45		
+Phat FX	252	untied		8.40779e-45		
+Phat FX	253	untied		9.80909e-45		
+Phat FX	254	untied		1.12104e-44		
+Phat FX	255	untied		805.067		
+Phat FX	256	untied		1.12104e-44		
+Phat FX	257	untied		1.95022e-08		
+Phat FX	261	untied		0		
+Phaze 2	-1	block	Phaze 2.txt	20		
+Phaze 2	2	slider	Phaser 1 Rate	1.5	1	1 Bar|1.5 Bars
+Phaze 2	2	slider	Phaser 2 Rate	1.5	1	1/4d|1/2
+Phaze 2	3	slider	Phaser 1 Order	9	12	12|9
+Phaze 2	4	slider	Phaser 1 Feedback	29	39	39 %|29 %
+Phaze 2	5	slider	Phaser 1 Sweep Floor	66	110	110 Hz|66 Hz
+Phaze 2	6	slider	Phaser 1 Sweep Ceiling	550	950	950 Hz|550 Hz
+Phaze 2	7	slider	Phaser 1 Tone	1	11	11|1
+Phaze 2	9	slider	Phaser 2 Order	7	12	12|7
+Phaze 2	10	slider	Phaser 2 Feedback	20	30	30 %|20 %
+Phaze 2	11	slider	Phaser 2 Sweep Floor	650	1100	1100 Hz|650 Hz
+Phaze 2	12	slider	Phaser 2 Sweep Ceiling	20000	6700	6700 Hz|20000 Hz
+Phaze 2	13	slider	Phaser 2 Tone	-1	9	9|-1
+Phaze 2	14	slider	Output Mix	55	65	65 %|55 %
+Phaze 2	-2	unmapped	Sync			on | toggle changed 3 floats [1, 2, 8]: 1->0, 2->0.25, 0.75->0.67
+Phaze 2	0	untied		1		
+Phaze 2	1	untied		1		
+Phaze 2	8	untied		0.375		
+Phaze 2	17	untied		-2.14231e-11		
+Phaze 2	18	untied		4.55104e-07		
+Phaze 2	19	untied		0		
+Pitch Correction	-1	block	PITCH-CORRECTION-PARAM-MAP.txt	67		
+Pitch Correction	5	toggle	Use C#	1	0	|Off/use = use
+Pitch Correction	6	toggle	Use D	1	0	|Off/use = use
+Pitch Correction	7	toggle	Use D#	1	0	|Off/use = use
+Pitch Correction	8	toggle	Use E	1	0	|Off/use = use
+Pitch Correction	9	toggle	Use F	1	0	|Off/use = use
+Pitch Correction	10	toggle	Use F#	1	0	|Off/use = use
+Pitch Correction	11	toggle	Use G	1	0	|Off/use = use
+Pitch Correction	12	toggle	Use G#	1	0	|Off/use = use
+Pitch Correction	13	toggle	Use A	1	0	|Off/use = use
+Pitch Correction	14	toggle	Use A#	1	0	|Off/use = use
+Pitch Correction	15	toggle	Use B	1	0	|Off/use = use
+Pitch Correction	26	slider	Detune	0	10	10 ct|0 ct
+Pitch Correction	30	slider	Response	122	200	200 ms|122 ms
+Pitch Correction	36	toggle	Bypass All	0	1	|off
+Pitch Correction	37	slider	Tolerance	10	20	20 Cent|10 Cent
+Pitch Correction	43	toggle	Global Tuning	1	0	|on
+Pitch Correction	57	toggle	Show Pitch	1	0	|Input/Output = Output
+Pitch Correction	58	toggle	Follow Song Key	0	1	|off
+Pitch Correction	60	toggle	Neural Pitch Detection	1	0	|on
+Pitch Correction	61	toggle	Follow Chord Track	0	1	|off
+Pitch Correction	-2	unmapped	Reference			0 ct | slider: no unique float (non-linear/unit?): candidates [26, 30, 37]
+Pitch Correction	-2	unmapped	Pitch Range			Normal | slider: no unique float (non-linear/unit?): candidates [26, 30, 37]
+Pitch Correction	-2	unmapped	Use C			Off/use = use | toggle changed 2 floats [4, 17]: 1->0, 1->0
+Pitch Correction	-2	unmapped	Bypass C			correct/bypass = correct | toggle changed 2 floats [4, 44]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass C#			correct/bypass = correct | toggle changed 2 floats [5, 45]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass D			correct/bypass = correct | toggle changed 2 floats [6, 46]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass D#			correct/bypass = correct | toggle changed 2 floats [7, 47]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass E			correct/bypass = correct | toggle changed 2 floats [8, 48]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass F			correct/bypass = correct | toggle changed 2 floats [9, 49]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass F#			correct/bypass = correct | toggle changed 2 floats [10, 50]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass G			correct/bypass = correct | toggle changed 2 floats [11, 51]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass G#			correct/bypass = correct | toggle changed 2 floats [12, 52]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass A			correct/bypass = correct | toggle changed 2 floats [13, 53]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass A#			correct/bypass = correct | toggle changed 2 floats [14, 54]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Bypass B			correct/bypass = correct | toggle changed 2 floats [15, 55]: 0->1, 0->1
+Pitch Correction	-2	unmapped	Root Note			None | pop-up (unverified):
+Pitch Correction	-2	unmapped	Scale/Chord Type			Chromatic Scale | pop-up (unverified):
+Pitch Correction	0	untied		0		
+Pitch Correction	1	untied		0		
+Pitch Correction	2	untied		0		
+Pitch Correction	3	untied		0		
+Pitch Correction	4	untied		1		
+Pitch Correction	16	untied		0		
+Pitch Correction	17	untied		1		
+Pitch Correction	18	untied		0		
+Pitch Correction	19	untied		0		
+Pitch Correction	20	untied		0		
+Pitch Correction	21	untied		0		
+Pitch Correction	22	untied		0		
+Pitch Correction	23	untied		0		
+Pitch Correction	24	untied		0		
+Pitch Correction	25	untied		0		
+Pitch Correction	27	untied		0		
+Pitch Correction	28	untied		0		
+Pitch Correction	29	untied		0		
+Pitch Correction	31	untied		0		
+Pitch Correction	32	untied		0		
+Pitch Correction	33	untied		0		
+Pitch Correction	34	untied		0		
+Pitch Correction	35	untied		0		
+Pitch Correction	38	untied		0		
+Pitch Correction	39	untied		0		
+Pitch Correction	40	untied		0		
+Pitch Correction	41	untied		0		
+Pitch Correction	42	untied		0		
+Pitch Correction	44	untied		0		
+Pitch Correction	45	untied		0		
+Pitch Correction	46	untied		0		
+Pitch Correction	47	untied		0		
+Pitch Correction	48	untied		0		
+Pitch Correction	49	untied		0		
+Pitch Correction	50	untied		0		
+Pitch Correction	51	untied		0		
+Pitch Correction	52	untied		0		
+Pitch Correction	53	untied		0		
+Pitch Correction	54	untied		0		
+Pitch Correction	55	untied		0		
+Pitch Correction	56	untied		0		
+Pitch Correction	59	untied		0		
+Pitch Correction	65	untied		-3.87145e-17		
+Pitch Correction	66	untied		0		
+Pitch Shifter	-1	block	PITCH-SHIFTER-PARAM-MAP.txt	17		
+Pitch Shifter	0	slider	Mix	25	35	35 %|25 %
+Pitch Shifter	1	slider	Semitones	7	12	12|7
+Pitch Shifter	2	slider	Cents	0	10	10|0
+Pitch Shifter	2	slider	Delay	0	10	10.0 ms|10.0 ms
+Pitch Shifter	11	toggle	Latency Compensation	0	1	|off
+Pitch Shifter	-2	unmapped	Crossfade			1 % | slider: no unique float (non-linear/unit?): candidates [0, 1, 2]
+Pitch Shifter	-2	unmapped	Mode			Vocals | pop-up (unverified):
+Pitch Shifter	3	untied		0		
+Pitch Shifter	4	untied		0		
+Pitch Shifter	5	untied		10		
+Pitch Shifter	6	untied		1		
+Pitch Shifter	7	untied		0		
+Pitch Shifter	8	untied		0		
+Pitch Shifter	9	untied		0		
+Pitch Shifter	10	untied		2		
+Pitch Shifter	12	untied		-2.60201e+06		
+Pitch Shifter	15	untied		2.87676e-13		
+Pitch Shifter	16	untied		0		
+Quantec Room Simulator	-1	block	Quantec Room Simulator.txt	707		
+Quantec Room Simulator	0	order	Dry Level			|0 dB
+Quantec Room Simulator	1	slider	Reverb Level	-6	0	 0 dB|-6 dB
+Quantec Room Simulator	2	order	Reverb Delay			|1 ms
+Quantec Room Simulator	3	slider	Reverb Time	2	6.3	6.30 s|2.0 s
+Quantec Room Simulator	4	slider	Reverb Low x	10	0.1	0.10 x|10.00 x
+Quantec Room Simulator	5	slider	Reverb High x	0.63	0.1	0.10 x|0.63 x
+Quantec Room Simulator	6	order	Room Size			|10^4 m³
+Quantec Room Simulator	8	toggle	Freeze	0	1	|off
+Quantec Room Simulator	9	toggle	Clear	0	1	|off
+Quantec Room Simulator	11	order	1st Reflection Delay			|1 ms
+Quantec Room Simulator	12	slider	1st Reflection Level	-100	-21	-21 dB|Mute
+Quantec Room Simulator	13	slider	1st Reflection Spread	0	10	10 ms|0 ms
+Quantec Room Simulator	17	toggle	Enhance	0	1	|off
+Quantec Room Simulator	122	toggle	1st Phase Reverse	0	1	|off
+Quantec Room Simulator	-2	unmapped	Add			Off | slider: no unique float:
+Quantec Room Simulator	-2	unmapped	AD/DA Drive			0.0 dB | slider: no unique float:
+Quantec Room Simulator	-2	unmapped	Model			Quantec QRS | toggle: no float changed (not stored / not pressable): Model popup -> Quantec YardStick 0
+Quantec Room Simulator	-2	unmapped	AD/DA Converters			off | toggle: no float changed (not stored / not pressable): no label AD/DA Converters
+Quantec Room Simulator	7	untied		100		
+Quantec Room Simulator	10	untied		0		
+Quantec Room Simulator	14	untied		20000		
+Quantec Room Simulator	15	untied		160		
+Quantec Room Simulator	16	untied		4		
+Quantec Room Simulator	18	untied		3		
+Quantec Room Simulator	19	untied		0		
+Quantec Room Simulator	20	untied		0		
+Quantec Room Simulator	21	untied		100		
+Quantec Room Simulator	22	untied		0		
+Quantec Room Simulator	23	untied		20		
+Quantec Room Simulator	24	untied		0		
+Quantec Room Simulator	25	untied		0		
+Quantec Room Simulator	26	untied		0		
+Quantec Room Simulator	27	untied		3		
+Quantec Room Simulator	28	untied		0		
+Quantec Room Simulator	29	untied		0		
+Quantec Room Simulator	30	untied		0		
+Quantec Room Simulator	31	untied		0		
+Quantec Room Simulator	32	untied		0		
+Quantec Room Simulator	33	untied		0		
+Quantec Room Simulator	34	untied		0		
+Quantec Room Simulator	35	untied		0		
+Quantec Room Simulator	36	untied		0		
+Quantec Room Simulator	37	untied		0		
+Quantec Room Simulator	38	untied		0		
+Quantec Room Simulator	39	untied		0		
+Quantec Room Simulator	40	untied		0		
+Quantec Room Simulator	41	untied		0		
+Quantec Room Simulator	42	untied		0		
+Quantec Room Simulator	43	untied		0		
+Quantec Room Simulator	44	untied		0		
+Quantec Room Simulator	45	untied		0		
+Quantec Room Simulator	46	untied		0		
+Quantec Room Simulator	47	untied		0		
+Quantec Room Simulator	48	untied		0		
+Quantec Room Simulator	49	untied		0		
+Quantec Room Simulator	50	untied		0		
+Quantec Room Simulator	51	untied		0		
+Quantec Room Simulator	52	untied		0		
+Quantec Room Simulator	53	untied		0		
+Quantec Room Simulator	54	untied		0		
+Quantec Room Simulator	55	untied		0		
+Quantec Room Simulator	56	untied		0		
+Quantec Room Simulator	57	untied		0		
+Quantec Room Simulator	58	untied		0		
+Quantec Room Simulator	59	untied		0		
+Quantec Room Simulator	60	untied		0		
+Quantec Room Simulator	61	untied		0		
+Quantec Room Simulator	62	untied		0		
+Quantec Room Simulator	63	untied		0		
+Quantec Room Simulator	64	untied		0		
+Quantec Room Simulator	65	untied		0		
+Quantec Room Simulator	66	untied		0		
+Quantec Room Simulator	67	untied		0		
+Quantec Room Simulator	68	untied		0		
+Quantec Room Simulator	69	untied		0		
+Quantec Room Simulator	70	untied		0		
+Quantec Room Simulator	71	untied		0		
+Quantec Room Simulator	72	untied		0		
+Quantec Room Simulator	73	untied		0		
+Quantec Room Simulator	74	untied		0		
+Quantec Room Simulator	75	untied		0		
+Quantec Room Simulator	76	untied		0		
+Quantec Room Simulator	77	untied		0		
+Quantec Room Simulator	78	untied		0		
+Quantec Room Simulator	79	untied		0		
+Quantec Room Simulator	80	untied		0		
+Quantec Room Simulator	81	untied		0		
+Quantec Room Simulator	82	untied		0		
+Quantec Room Simulator	83	untied		0		
+Quantec Room Simulator	84	untied		0		
+Quantec Room Simulator	85	untied		0		
+Quantec Room Simulator	86	untied		0		
+Quantec Room Simulator	87	untied		0		
+Quantec Room Simulator	88	untied		0		
+Quantec Room Simulator	89	untied		0		
+Quantec Room Simulator	90	untied		0		
+Quantec Room Simulator	91	untied		0		
+Quantec Room Simulator	92	untied		0		
+Quantec Room Simulator	93	untied		0		
+Quantec Room Simulator	94	untied		0		
+Quantec Room Simulator	95	untied		0		
+Quantec Room Simulator	96	untied		0		
+Quantec Room Simulator	97	untied		0		
+Quantec Room Simulator	98	untied		0		
+Quantec Room Simulator	99	untied		0		
+Quantec Room Simulator	100	untied		0		
+Quantec Room Simulator	101	untied		0		
+Quantec Room Simulator	102	untied		0		
+Quantec Room Simulator	103	untied		0		
+Quantec Room Simulator	104	untied		0		
+Quantec Room Simulator	105	untied		0		
+Quantec Room Simulator	106	untied		0		
+Quantec Room Simulator	107	untied		0		
+Quantec Room Simulator	108	untied		0		
+Quantec Room Simulator	109	untied		0		
+Quantec Room Simulator	110	untied		0		
+Quantec Room Simulator	111	untied		0		
+Quantec Room Simulator	112	untied		0		
+Quantec Room Simulator	113	untied		0		
+Quantec Room Simulator	114	untied		0		
+Quantec Room Simulator	115	untied		0		
+Quantec Room Simulator	116	untied		0		
+Quantec Room Simulator	117	untied		0		
+Quantec Room Simulator	118	untied		0		
+Quantec Room Simulator	119	untied		0		
+Quantec Room Simulator	120	untied		0		
+Quantec Room Simulator	121	untied		0		
+Quantec Room Simulator	123	untied		0		
+Quantec Room Simulator	124	untied		0		
+Quantec Room Simulator	125	untied		0		
+Quantec Room Simulator	126	untied		0		
+Quantec Room Simulator	127	untied		0		
+Quantec Room Simulator	128	untied		1		
+Quantec Room Simulator	129	untied		0		
+Quantec Room Simulator	130	untied		6		
+Quantec Room Simulator	131	untied		0		
+Quantec Room Simulator	132	untied		19		
+Quantec Room Simulator	133	untied		0		
+Quantec Room Simulator	134	untied		7		
+Quantec Room Simulator	135	untied		0		
+Quantec Room Simulator	136	untied		6		
+Quantec Room Simulator	137	untied		0		
+Quantec Room Simulator	138	untied		0		
+Quantec Room Simulator	139	untied		0		
+Quantec Room Simulator	140	untied		0		
+Quantec Room Simulator	141	untied		0		
+Quantec Room Simulator	142	untied		0		
+Quantec Room Simulator	143	untied		0		
+Quantec Room Simulator	144	untied		0		
+Quantec Room Simulator	145	untied		0		
+Quantec Room Simulator	146	untied		0		
+Quantec Room Simulator	147	untied		0		
+Quantec Room Simulator	148	untied		0		
+Quantec Room Simulator	149	untied		0		
+Quantec Room Simulator	150	untied		0		
+Quantec Room Simulator	151	untied		0		
+Quantec Room Simulator	152	untied		0		
+Quantec Room Simulator	153	untied		0		
+Quantec Room Simulator	154	untied		0		
+Quantec Room Simulator	155	untied		0		
+Quantec Room Simulator	156	untied		0		
+Quantec Room Simulator	157	untied		0		
+Quantec Room Simulator	158	untied		0		
+Quantec Room Simulator	159	untied		0		
+Quantec Room Simulator	160	untied		0		
+Quantec Room Simulator	161	untied		0		
+Quantec Room Simulator	162	untied		0		
+Quantec Room Simulator	163	untied		0		
+Quantec Room Simulator	164	untied		0		
+Quantec Room Simulator	165	untied		0		
+Quantec Room Simulator	166	untied		0		
+Quantec Room Simulator	167	untied		0		
+Quantec Room Simulator	168	untied		0		
+Quantec Room Simulator	169	untied		0		
+Quantec Room Simulator	170	untied		0		
+Quantec Room Simulator	171	untied		0		
+Quantec Room Simulator	172	untied		0		
+Quantec Room Simulator	173	untied		0		
+Quantec Room Simulator	174	untied		0		
+Quantec Room Simulator	175	untied		0		
+Quantec Room Simulator	176	untied		0		
+Quantec Room Simulator	177	untied		0		
+Quantec Room Simulator	178	untied		0		
+Quantec Room Simulator	179	untied		0		
+Quantec Room Simulator	180	untied		0		
+Quantec Room Simulator	181	untied		0		
+Quantec Room Simulator	182	untied		0		
+Quantec Room Simulator	183	untied		0		
+Quantec Room Simulator	184	untied		0		
+Quantec Room Simulator	185	untied		0		
+Quantec Room Simulator	186	untied		0		
+Quantec Room Simulator	187	untied		0		
+Quantec Room Simulator	188	untied		0		
+Quantec Room Simulator	189	untied		0		
+Quantec Room Simulator	190	untied		0		
+Quantec Room Simulator	191	untied		0		
+Quantec Room Simulator	192	untied		0		
+Quantec Room Simulator	193	untied		0		
+Quantec Room Simulator	194	untied		0		
+Quantec Room Simulator	195	untied		0		
+Quantec Room Simulator	196	untied		0		
+Quantec Room Simulator	197	untied		0		
+Quantec Room Simulator	198	untied		0		
+Quantec Room Simulator	199	untied		0		
+Quantec Room Simulator	200	untied		0		
+Quantec Room Simulator	201	untied		0		
+Quantec Room Simulator	202	untied		0		
+Quantec Room Simulator	203	untied		0		
+Quantec Room Simulator	204	untied		0		
+Quantec Room Simulator	205	untied		0		
+Quantec Room Simulator	206	untied		0		
+Quantec Room Simulator	207	untied		0		
+Quantec Room Simulator	208	untied		0		
+Quantec Room Simulator	209	untied		0		
+Quantec Room Simulator	210	untied		0		
+Quantec Room Simulator	211	untied		0		
+Quantec Room Simulator	212	untied		0		
+Quantec Room Simulator	213	untied		0		
+Quantec Room Simulator	214	untied		0		
+Quantec Room Simulator	215	untied		0		
+Quantec Room Simulator	216	untied		0		
+Quantec Room Simulator	217	untied		0		
+Quantec Room Simulator	218	untied		0		
+Quantec Room Simulator	219	untied		0		
+Quantec Room Simulator	220	untied		0		
+Quantec Room Simulator	221	untied		0		
+Quantec Room Simulator	222	untied		0		
+Quantec Room Simulator	223	untied		0		
+Quantec Room Simulator	224	untied		0		
+Quantec Room Simulator	225	untied		0		
+Quantec Room Simulator	226	untied		0		
+Quantec Room Simulator	227	untied		0		
+Quantec Room Simulator	228	untied		0		
+Quantec Room Simulator	229	untied		0		
+Quantec Room Simulator	230	untied		0		
+Quantec Room Simulator	231	untied		0		
+Quantec Room Simulator	232	untied		0		
+Quantec Room Simulator	233	untied		0		
+Quantec Room Simulator	234	untied		0		
+Quantec Room Simulator	235	untied		0		
+Quantec Room Simulator	236	untied		0		
+Quantec Room Simulator	237	untied		0		
+Quantec Room Simulator	238	untied		0		
+Quantec Room Simulator	239	untied		0		
+Quantec Room Simulator	240	untied		0		
+Quantec Room Simulator	241	untied		0		
+Quantec Room Simulator	242	untied		0		
+Quantec Room Simulator	243	untied		0		
+Quantec Room Simulator	244	untied		0		
+Quantec Room Simulator	245	untied		0		
+Quantec Room Simulator	246	untied		0		
+Quantec Room Simulator	247	untied		0		
+Quantec Room Simulator	248	untied		0		
+Quantec Room Simulator	249	untied		0		
+Quantec Room Simulator	250	untied		0		
+Quantec Room Simulator	251	untied		0		
+Quantec Room Simulator	252	untied		0		
+Quantec Room Simulator	253	untied		0		
+Quantec Room Simulator	254	untied		0		
+Quantec Room Simulator	255	untied		0		
+Quantec Room Simulator	256	untied		0		
+Quantec Room Simulator	257	untied		0		
+Quantec Room Simulator	258	untied		0		
+Quantec Room Simulator	259	untied		0		
+Quantec Room Simulator	260	untied		0		
+Quantec Room Simulator	261	untied		0		
+Quantec Room Simulator	262	untied		0		
+Quantec Room Simulator	263	untied		0		
+Quantec Room Simulator	264	untied		0		
+Quantec Room Simulator	265	untied		0		
+Quantec Room Simulator	266	untied		0		
+Quantec Room Simulator	267	untied		0		
+Quantec Room Simulator	268	untied		0		
+Quantec Room Simulator	269	untied		0		
+Quantec Room Simulator	270	untied		0		
+Quantec Room Simulator	271	untied		0		
+Quantec Room Simulator	272	untied		0		
+Quantec Room Simulator	273	untied		0		
+Quantec Room Simulator	274	untied		0		
+Quantec Room Simulator	275	untied		0		
+Quantec Room Simulator	276	untied		0		
+Quantec Room Simulator	277	untied		0		
+Quantec Room Simulator	278	untied		0		
+Quantec Room Simulator	279	untied		0		
+Quantec Room Simulator	280	untied		0		
+Quantec Room Simulator	281	untied		0		
+Quantec Room Simulator	282	untied		0		
+Quantec Room Simulator	283	untied		0		
+Quantec Room Simulator	284	untied		0		
+Quantec Room Simulator	285	untied		0		
+Quantec Room Simulator	286	untied		0		
+Quantec Room Simulator	287	untied		0		
+Quantec Room Simulator	288	untied		0		
+Quantec Room Simulator	289	untied		0		
+Quantec Room Simulator	290	untied		0		
+Quantec Room Simulator	291	untied		0		
+Quantec Room Simulator	292	untied		0		
+Quantec Room Simulator	293	untied		0		
+Quantec Room Simulator	294	untied		0		
+Quantec Room Simulator	295	untied		0		
+Quantec Room Simulator	296	untied		0		
+Quantec Room Simulator	297	untied		0		
+Quantec Room Simulator	298	untied		0		
+Quantec Room Simulator	299	untied		0		
+Quantec Room Simulator	300	untied		0		
+Quantec Room Simulator	301	untied		0		
+Quantec Room Simulator	302	untied		0		
+Quantec Room Simulator	303	untied		0		
+Quantec Room Simulator	304	untied		0		
+Quantec Room Simulator	305	untied		0		
+Quantec Room Simulator	306	untied		0		
+Quantec Room Simulator	307	untied		0		
+Quantec Room Simulator	308	untied		0		
+Quantec Room Simulator	309	untied		0		
+Quantec Room Simulator	310	untied		0		
+Quantec Room Simulator	311	untied		0		
+Quantec Room Simulator	312	untied		0		
+Quantec Room Simulator	313	untied		0		
+Quantec Room Simulator	314	untied		0		
+Quantec Room Simulator	315	untied		0		
+Quantec Room Simulator	316	untied		0		
+Quantec Room Simulator	317	untied		0		
+Quantec Room Simulator	318	untied		0		
+Quantec Room Simulator	319	untied		0		
+Quantec Room Simulator	320	untied		0		
+Quantec Room Simulator	321	untied		0		
+Quantec Room Simulator	322	untied		0		
+Quantec Room Simulator	323	untied		0		
+Quantec Room Simulator	324	untied		0		
+Quantec Room Simulator	325	untied		0		
+Quantec Room Simulator	326	untied		0		
+Quantec Room Simulator	327	untied		0		
+Quantec Room Simulator	328	untied		0		
+Quantec Room Simulator	329	untied		0		
+Quantec Room Simulator	330	untied		0		
+Quantec Room Simulator	331	untied		0		
+Quantec Room Simulator	332	untied		0		
+Quantec Room Simulator	333	untied		0		
+Quantec Room Simulator	334	untied		0		
+Quantec Room Simulator	335	untied		0		
+Quantec Room Simulator	336	untied		0		
+Quantec Room Simulator	337	untied		0		
+Quantec Room Simulator	338	untied		0		
+Quantec Room Simulator	339	untied		0		
+Quantec Room Simulator	340	untied		0		
+Quantec Room Simulator	341	untied		0		
+Quantec Room Simulator	342	untied		0		
+Quantec Room Simulator	343	untied		0		
+Quantec Room Simulator	344	untied		0		
+Quantec Room Simulator	345	untied		0		
+Quantec Room Simulator	346	untied		0		
+Quantec Room Simulator	347	untied		0		
+Quantec Room Simulator	348	untied		0		
+Quantec Room Simulator	349	untied		0		
+Quantec Room Simulator	350	untied		0		
+Quantec Room Simulator	351	untied		0		
+Quantec Room Simulator	352	untied		0		
+Quantec Room Simulator	353	untied		0		
+Quantec Room Simulator	354	untied		0		
+Quantec Room Simulator	355	untied		0		
+Quantec Room Simulator	356	untied		0		
+Quantec Room Simulator	357	untied		0		
+Quantec Room Simulator	358	untied		0		
+Quantec Room Simulator	359	untied		0		
+Quantec Room Simulator	360	untied		0		
+Quantec Room Simulator	361	untied		0		
+Quantec Room Simulator	362	untied		0		
+Quantec Room Simulator	363	untied		0		
+Quantec Room Simulator	364	untied		0		
+Quantec Room Simulator	365	untied		0		
+Quantec Room Simulator	366	untied		0		
+Quantec Room Simulator	367	untied		0		
+Quantec Room Simulator	368	untied		0		
+Quantec Room Simulator	369	untied		0		
+Quantec Room Simulator	370	untied		0		
+Quantec Room Simulator	371	untied		0		
+Quantec Room Simulator	372	untied		0		
+Quantec Room Simulator	373	untied		0		
+Quantec Room Simulator	374	untied		0		
+Quantec Room Simulator	375	untied		0		
+Quantec Room Simulator	376	untied		0		
+Quantec Room Simulator	377	untied		0		
+Quantec Room Simulator	378	untied		0		
+Quantec Room Simulator	379	untied		0		
+Quantec Room Simulator	380	untied		0		
+Quantec Room Simulator	381	untied		0		
+Quantec Room Simulator	382	untied		0		
+Quantec Room Simulator	383	untied		0		
+Quantec Room Simulator	384	untied		0		
+Quantec Room Simulator	385	untied		0		
+Quantec Room Simulator	386	untied		0		
+Quantec Room Simulator	387	untied		0		
+Quantec Room Simulator	388	untied		0		
+Quantec Room Simulator	389	untied		0		
+Quantec Room Simulator	390	untied		0		
+Quantec Room Simulator	391	untied		0		
+Quantec Room Simulator	392	untied		0		
+Quantec Room Simulator	393	untied		0		
+Quantec Room Simulator	394	untied		0		
+Quantec Room Simulator	395	untied		0		
+Quantec Room Simulator	396	untied		0		
+Quantec Room Simulator	397	untied		0		
+Quantec Room Simulator	398	untied		0		
+Quantec Room Simulator	399	untied		0		
+Quantec Room Simulator	400	untied		0		
+Quantec Room Simulator	401	untied		0		
+Quantec Room Simulator	402	untied		0		
+Quantec Room Simulator	403	untied		0		
+Quantec Room Simulator	404	untied		0		
+Quantec Room Simulator	405	untied		0		
+Quantec Room Simulator	406	untied		0		
+Quantec Room Simulator	407	untied		0		
+Quantec Room Simulator	408	untied		0		
+Quantec Room Simulator	409	untied		0		
+Quantec Room Simulator	410	untied		0		
+Quantec Room Simulator	411	untied		0		
+Quantec Room Simulator	412	untied		0		
+Quantec Room Simulator	413	untied		0		
+Quantec Room Simulator	414	untied		0		
+Quantec Room Simulator	415	untied		0		
+Quantec Room Simulator	416	untied		0		
+Quantec Room Simulator	417	untied		0		
+Quantec Room Simulator	418	untied		0		
+Quantec Room Simulator	419	untied		0		
+Quantec Room Simulator	420	untied		0		
+Quantec Room Simulator	421	untied		0		
+Quantec Room Simulator	422	untied		0		
+Quantec Room Simulator	423	untied		0		
+Quantec Room Simulator	424	untied		0		
+Quantec Room Simulator	425	untied		0		
+Quantec Room Simulator	426	untied		0		
+Quantec Room Simulator	427	untied		0		
+Quantec Room Simulator	428	untied		0		
+Quantec Room Simulator	429	untied		0		
+Quantec Room Simulator	430	untied		0		
+Quantec Room Simulator	431	untied		0		
+Quantec Room Simulator	432	untied		0		
+Quantec Room Simulator	433	untied		0		
+Quantec Room Simulator	434	untied		0		
+Quantec Room Simulator	435	untied		0		
+Quantec Room Simulator	436	untied		0		
+Quantec Room Simulator	437	untied		0		
+Quantec Room Simulator	438	untied		0		
+Quantec Room Simulator	439	untied		0		
+Quantec Room Simulator	440	untied		0		
+Quantec Room Simulator	441	untied		0		
+Quantec Room Simulator	442	untied		0		
+Quantec Room Simulator	443	untied		0		
+Quantec Room Simulator	444	untied		0		
+Quantec Room Simulator	445	untied		0		
+Quantec Room Simulator	447	untied		3.57331e-43		
+Quantec Room Simulator	448	untied		0		
+Quantec Room Simulator	449	untied		0		
+Quantec Room Simulator	450	untied		0		
+Quantec Room Simulator	451	untied		0		
+Quantec Room Simulator	452	untied		0		
+Quantec Room Simulator	453	untied		0		
+Quantec Room Simulator	454	untied		0		
+Quantec Room Simulator	455	untied		0		
+Quantec Room Simulator	456	untied		0		
+Quantec Room Simulator	457	untied		0		
+Quantec Room Simulator	458	untied		0		
+Quantec Room Simulator	459	untied		0		
+Quantec Room Simulator	460	untied		0		
+Quantec Room Simulator	461	untied		0		
+Quantec Room Simulator	462	untied		0		
+Quantec Room Simulator	463	untied		0		
+Quantec Room Simulator	464	untied		0		
+Quantec Room Simulator	465	untied		0		
+Quantec Room Simulator	466	untied		0		
+Quantec Room Simulator	467	untied		0		
+Quantec Room Simulator	468	untied		0		
+Quantec Room Simulator	469	untied		0		
+Quantec Room Simulator	470	untied		0		
+Quantec Room Simulator	471	untied		0		
+Quantec Room Simulator	472	untied		0		
+Quantec Room Simulator	473	untied		0		
+Quantec Room Simulator	474	untied		0		
+Quantec Room Simulator	475	untied		0		
+Quantec Room Simulator	476	untied		0		
+Quantec Room Simulator	477	untied		0		
+Quantec Room Simulator	478	untied		0		
+Quantec Room Simulator	479	untied		0		
+Quantec Room Simulator	480	untied		0		
+Quantec Room Simulator	481	untied		0		
+Quantec Room Simulator	482	untied		0		
+Quantec Room Simulator	483	untied		0		
+Quantec Room Simulator	484	untied		0		
+Quantec Room Simulator	485	untied		0		
+Quantec Room Simulator	486	untied		0		
+Quantec Room Simulator	487	untied		0		
+Quantec Room Simulator	488	untied		0		
+Quantec Room Simulator	489	untied		0		
+Quantec Room Simulator	490	untied		0		
+Quantec Room Simulator	491	untied		0		
+Quantec Room Simulator	492	untied		0		
+Quantec Room Simulator	493	untied		0		
+Quantec Room Simulator	494	untied		0		
+Quantec Room Simulator	495	untied		0		
+Quantec Room Simulator	496	untied		0		
+Quantec Room Simulator	497	untied		0		
+Quantec Room Simulator	498	untied		0		
+Quantec Room Simulator	499	untied		0		
+Quantec Room Simulator	500	untied		0		
+Quantec Room Simulator	501	untied		0		
+Quantec Room Simulator	502	untied		0		
+Quantec Room Simulator	503	untied		0		
+Quantec Room Simulator	504	untied		0		
+Quantec Room Simulator	505	untied		0		
+Quantec Room Simulator	506	untied		0		
+Quantec Room Simulator	507	untied		0		
+Quantec Room Simulator	508	untied		0		
+Quantec Room Simulator	509	untied		0		
+Quantec Room Simulator	510	untied		0		
+Quantec Room Simulator	511	untied		0		
+Rawk! Distortion	-1	block	Rawk! Distortion.txt	9		
+Rawk! Distortion	1	slider	Crunch	32	37	37.0 dB|32.0 dB
+Rawk! Distortion	2	slider	Tone	38	48	48|38
+Rawk! Distortion	3	slider	Level	2	3	3.0 dB|2.0 dB
+Rawk! Distortion	0	untied		1		
+Rawk! Distortion	4	untied		1.62989e-21		
+Rawk! Distortion	6	untied		2.35713e-33		
+Rawk! Distortion	7	untied		9.76578e-17		
+Rawk! Distortion	8	untied		0		
+Remix FX	-1	block	REMIX-FX-PARAM-MAP.txt	4159		
+Remix FX	103	toggle	Downsampler Mode	0	8.82818e-44	|Classic/Extreme = Classic
+Remix FX	1052	toggle	Reset	0	8.82818e-44	|off
+Remix FX	1057	slider	Orbit Rate	2	2.00002	2 Bars|2 Bars
+Remix FX	-2	unmapped	Filter Drive			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Motion X			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Motion Y			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Filter Cutoff			-1.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Filter Resonance			0.05 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Filter On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Wobble Rate			4 Bars | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Wobble Depth			0.91 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Wobble On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Orbit Depth			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Orbit On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Repeater Rate			1/1 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Repeater Mix			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Repeater On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverb Time			1.000 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverb Mix			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverb On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Delay Rate			1/4. | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Delay Feedback			0.00 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Delay On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Gater Rate			1/8 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Gater On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Downsampler Frequency			81 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Downsampler On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverse Rate			1/8 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverse On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Scratcher Rate			0.85 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Scratcher On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Tape Stop Speed			1/4 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Tape Stop On/Off			Off | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverse Note Value L			1/8 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Reverse Note Value R			1/16 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Scratch Note Value L			1/8 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Scratch Note Value R			1/4 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Tape Stop Note Value L			1/1 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Tape Stop Note Value R			1/4 | slider: no unique float (non-linear/unit?): candidates [53, 54, 55, 56, 60, 61, 62, 63]
+Remix FX	-2	unmapped	Filter Mode			SVF/Phat = SVF | toggle changed 2 floats [103, 104]: 8.82818e-44->-8.82818e-44, -0->-8.82818e-44
+Remix FX	-2	unmapped	Gater Noise			on | toggle changed 2 floats [104, 105]: -8.82818e-44->8.82818e-44, 8.82818e-44->0
+Remix FX	-2	unmapped	Pad L Lock			off | toggle changed 3 floats [36, 1052, 1054]: 0->3.58732e-43, 8.82818e-44->0, -1.08547e-29->-1.08548e-29
+Remix FX	-2	unmapped	Pad R Lock			off | toggle changed 3 floats [43, 1058, 1059]: 6.38946e-39->3.62888e-38, 8.96831e-44->-8.96831e-44, -1.08547e-29->-1.08548e-29
+Remix FX	-2	unmapped	Pad L MotionEnable			off | toggle changed 12 floats [3, 20, 37, 53, 54, 55]: 0->9.18355e-41, 2.19892e-41->1.13825e-40, 6.86973e-41->1.60533e-40, 1.51996e+14->1.07375e+08
+Remix FX	-2	unmapped	Pad R MotionEnable			off | toggle changed 9 floats [11, 28, 45, 80, 81, 1073]: -2.32241e-27->-2.32241e-27, -2.32241e-27->-2.32241e-27, -2.32241e-27->-2.32241e-27, -1.07375e+08->7.46296e-36
+Remix FX	-2	unmapped	Reverb Tone			Medium | pop-up (unverified):
+Remix FX	-2	unmapped	Orbit Mode			Phaser & Flanger | pop-up (unverified):
+Remix FX	-2	unmapped	Beat Ratio			normal | pop-up (unverified):
+Remix FX	-2	unmapped	FX L			Filter | pop-up (unverified):
+Remix FX	-2	unmapped	FX R			Repeater | pop-up (unverified):
+Remix FX	-2	unmapped	Repeater Note Grid			♩ | pop-up (unverified):
+Remix FX	-2	unmapped	Wobble Note Grid			♩ | pop-up (unverified):
+Remix FX	-2	unmapped	Delay Note Grid			♩ | pop-up (unverified):
+Remix FX	-2	unmapped	Gater Note Grid			♩ | pop-up (unverified):
+Remix FX	0	untied		3.58732e-43		
+Remix FX	1	untied		2.15239e-42		
+Remix FX	2	untied		3.58732e-43		
+Remix FX	3	untied		0		
+Remix FX	4	untied		3.62888e-38		
+Remix FX	5	untied		-1		
+Remix FX	6	untied		-2.32241e-27		
+Remix FX	7	untied		9.66896e-44		
+Remix FX	8	untied		6.86973e-41		
+Remix FX	9	untied		3.62888e-38		
+Remix FX	10	untied		0		
+Remix FX	11	untied		-2.32241e-27		
+Remix FX	12	untied		9.66896e-44		
+Remix FX	13	untied		6.86973e-41		
+Remix FX	14	untied		6.38946e-39		
+Remix FX	15	untied		-1		
+Remix FX	16	untied		-2.32241e-27		
+Remix FX	17	untied		4.55422e-43		
+Remix FX	18	untied		2.15239e-42		
+Remix FX	20	untied		2.19892e-41		
+Remix FX	21	untied		3.62888e-38		
+Remix FX	22	untied		-1		
+Remix FX	23	untied		-2.32241e-27		
+Remix FX	24	untied		9.66896e-44		
+Remix FX	25	untied		6.86973e-41		
+Remix FX	26	untied		3.62888e-38		
+Remix FX	27	untied		0		
+Remix FX	28	untied		-2.32241e-27		
+Remix FX	29	untied		9.66896e-44		
+Remix FX	30	untied		6.86973e-41		
+Remix FX	31	untied		6.38946e-39		
+Remix FX	32	untied		-1		
+Remix FX	33	untied		-2.32241e-27		
+Remix FX	34	untied		4.55422e-43		
+Remix FX	35	untied		2.15239e-42		
+Remix FX	36	untied		0		
+Remix FX	37	untied		6.86973e-41		
+Remix FX	38	untied		6.38946e-39		
+Remix FX	39	untied		-1		
+Remix FX	40	untied		-2.32241e-27		
+Remix FX	41	untied		9.66896e-44		
+Remix FX	42	untied		6.86973e-41		
+Remix FX	43	untied		6.38946e-39		
+Remix FX	44	untied		-1		
+Remix FX	45	untied		-2.32241e-27		
+Remix FX	46	untied		9.66896e-44		
+Remix FX	47	untied		6.86973e-41		
+Remix FX	48	untied		6.38946e-39		
+Remix FX	49	untied		-1		
+Remix FX	50	untied		-2.32241e-27		
+Remix FX	51	untied		9.66896e-44		
+Remix FX	52	untied		0		
+Remix FX	53	untied		-0		
+Remix FX	55	untied		8.54792e-44		
+Remix FX	56	untied		2.52435e-29		
+Remix FX	57	untied		-9.10844e-44		
+Remix FX	58	untied		8.82818e-44		
+Remix FX	59	untied		-1.58821e-23		
+Remix FX	60	untied		7.46296e-36		
+Remix FX	61	untied		8.82818e-44		
+Remix FX	63	untied		-8.68805e-44		
+Remix FX	64	untied		2.00002		
+Remix FX	65	untied		8.96831e-44		
+Remix FX	66	untied		4.17231e-08		
+Remix FX	67	untied		8.82818e-44		
+Remix FX	68	untied		2.52435e-29		
+Remix FX	69	untied		9.10844e-44		
+Remix FX	70	untied		0		
+Remix FX	71	untied		8.82818e-44		
+Remix FX	72	untied		0		
+Remix FX	73	untied		0		
+Remix FX	74	untied		0		
+Remix FX	75	untied		0		
+Remix FX	76	untied		0		
+Remix FX	77	untied		1.5882e-23		
+Remix FX	78	untied		3.03169e-13		
+Remix FX	79	untied		8.96831e-44		
+Remix FX	80	untied		0		
+Remix FX	81	untied		-0		
+Remix FX	82	untied		8.82818e-44		
+Remix FX	83	untied		-0		
+Remix FX	84	untied		8.96831e-44		
+Remix FX	85	untied		0		
+Remix FX	86	untied		-0		
+Remix FX	87	untied		8.82818e-44		
+Remix FX	89	untied		4.17233e-08		
+Remix FX	90	untied		8.82818e-44		
+Remix FX	92	untied		8.82818e-44		
+Remix FX	93	untied		-0		
+Remix FX	94	untied		-8.82818e-44		
+Remix FX	95	untied		9.10844e-44		
+Remix FX	96	untied		-1.73472e-18		
+Remix FX	97	untied		9.24857e-44		
+Remix FX	98	untied		-0		
+Remix FX	100	untied		-8.82818e-44		
+Remix FX	101	untied		8.96831e-44		
+Remix FX	102	untied		0		
+Remix FX	104	untied		-0		
+Remix FX	105	untied		8.82818e-44		
+Remix FX	106	untied		0		
+Remix FX	107	untied		0		
+Remix FX	108	untied		0		
+Remix FX	109	untied		0		
+Remix FX	110	untied		0		
+Remix FX	111	untied		-0		
+Remix FX	112	untied		8.82818e-44		
+Remix FX	113	untied		0		
+Remix FX	114	untied		0		
+Remix FX	115	untied		0		
+Remix FX	116	untied		0		
+Remix FX	117	untied		0		
+Remix FX	118	untied		0		
+Remix FX	119	untied		0		
+Remix FX	120	untied		0		
+Remix FX	121	untied		0		
+Remix FX	122	untied		0		
+Remix FX	123	untied		0		
+Remix FX	124	untied		0		
+Remix FX	125	untied		0		
+Remix FX	126	untied		0		
+Remix FX	127	untied		0		
+Remix FX	128	untied		0		
+Remix FX	129	untied		0		
+Remix FX	130	untied		0		
+Remix FX	131	untied		0		
+Remix FX	132	untied		0		
+Remix FX	133	untied		0		
+Remix FX	134	untied		0		
+Remix FX	135	untied		0		
+Remix FX	136	untied		0		
+Remix FX	137	untied		0		
+Remix FX	138	untied		0		
+Remix FX	139	untied		0		
+Remix FX	140	untied		0		
+Remix FX	141	untied		0		
+Remix FX	142	untied		0		
+Remix FX	143	untied		0		
+Remix FX	144	untied		0		
+Remix FX	145	untied		0		
+Remix FX	146	untied		0		
+Remix FX	147	untied		0		
+Remix FX	148	untied		0		
+Remix FX	149	untied		0		
+Remix FX	150	untied		0		
+Remix FX	151	untied		0		
+Remix FX	152	untied		0		
+Remix FX	153	untied		0		
+Remix FX	154	untied		0		
+Remix FX	155	untied		0		
+Remix FX	156	untied		0		
+Remix FX	157	untied		0		
+Remix FX	158	untied		0		
+Remix FX	159	untied		0		
+Remix FX	160	untied		0		
+Remix FX	161	untied		0		
+Remix FX	162	untied		0		
+Remix FX	163	untied		0		
+Remix FX	164	untied		0		
+Remix FX	165	untied		0		
+Remix FX	166	untied		0		
+Remix FX	167	untied		0		
+Remix FX	168	untied		0		
+Remix FX	169	untied		0		
+Remix FX	170	untied		0		
+Remix FX	171	untied		0		
+Remix FX	172	untied		0		
+Remix FX	173	untied		0		
+Remix FX	174	untied		0		
+Remix FX	175	untied		0		
+Remix FX	176	untied		0		
+Remix FX	177	untied		0		
+Remix FX	178	untied		0		
+Remix FX	179	untied		0		
+Remix FX	180	untied		0		
+Remix FX	181	untied		0		
+Remix FX	182	untied		0		
+Remix FX	183	untied		0		
+Remix FX	184	untied		0		
+Remix FX	185	untied		0		
+Remix FX	186	untied		0		
+Remix FX	187	untied		0		
+Remix FX	188	untied		0		
+Remix FX	189	untied		0		
+Remix FX	190	untied		0		
+Remix FX	191	untied		0		
+Remix FX	192	untied		0		
+Remix FX	193	untied		0		
+Remix FX	194	untied		0		
+Remix FX	195	untied		0		
+Remix FX	196	untied		0		
+Remix FX	197	untied		0		
+Remix FX	198	untied		0		
+Remix FX	199	untied		0		
+Remix FX	200	untied		0		
+Remix FX	201	untied		0		
+Remix FX	202	untied		0		
+Remix FX	203	untied		0		
+Remix FX	204	untied		0		
+Remix FX	205	untied		0		
+Remix FX	206	untied		0		
+Remix FX	207	untied		0		
+Remix FX	208	untied		0		
+Remix FX	209	untied		0		
+Remix FX	210	untied		0		
+Remix FX	211	untied		0		
+Remix FX	212	untied		0		
+Remix FX	213	untied		0		
+Remix FX	214	untied		0		
+Remix FX	215	untied		0		
+Remix FX	216	untied		0		
+Remix FX	217	untied		0		
+Remix FX	218	untied		0		
+Remix FX	219	untied		0		
+Remix FX	220	untied		0		
+Remix FX	221	untied		0		
+Remix FX	222	untied		0		
+Remix FX	223	untied		0		
+Remix FX	224	untied		0		
+Remix FX	225	untied		0		
+Remix FX	226	untied		0		
+Remix FX	227	untied		0		
+Remix FX	228	untied		0		
+Remix FX	229	untied		0		
+Remix FX	230	untied		0		
+Remix FX	231	untied		0		
+Remix FX	232	untied		0		
+Remix FX	233	untied		0		
+Remix FX	234	untied		0		
+Remix FX	235	untied		0		
+Remix FX	236	untied		0		
+Remix FX	237	untied		0		
+Remix FX	238	untied		0		
+Remix FX	239	untied		0		
+Remix FX	240	untied		0		
+Remix FX	241	untied		0		
+Remix FX	242	untied		0		
+Remix FX	243	untied		0		
+Remix FX	244	untied		0		
+Remix FX	245	untied		0		
+Remix FX	246	untied		0		
+Remix FX	247	untied		0		
+Remix FX	248	untied		0		
+Remix FX	249	untied		0		
+Remix FX	250	untied		0		
+Remix FX	251	untied		0		
+Remix FX	252	untied		0		
+Remix FX	253	untied		0		
+Remix FX	254	untied		0		
+Remix FX	255	untied		0		
+Remix FX	256	untied		0		
+Remix FX	257	untied		0		
+Remix FX	258	untied		0		
+Remix FX	259	untied		0		
+Remix FX	260	untied		0		
+Remix FX	261	untied		0		
+Remix FX	262	untied		0		
+Remix FX	263	untied		0		
+Remix FX	264	untied		0		
+Remix FX	265	untied		0		
+Remix FX	266	untied		0		
+Remix FX	267	untied		0		
+Remix FX	268	untied		0		
+Remix FX	269	untied		0		
+Remix FX	270	untied		0		
+Remix FX	271	untied		0		
+Remix FX	272	untied		0		
+Remix FX	273	untied		0		
+Remix FX	274	untied		0		
+Remix FX	275	untied		0		
+Remix FX	276	untied		0		
+Remix FX	277	untied		0		
+Remix FX	278	untied		0		
+Remix FX	279	untied		0		
+Remix FX	280	untied		0		
+Remix FX	281	untied		0		
+Remix FX	282	untied		0		
+Remix FX	283	untied		0		
+Remix FX	284	untied		0		
+Remix FX	285	untied		0		
+Remix FX	286	untied		0		
+Remix FX	287	untied		0		
+Remix FX	288	untied		0		
+Remix FX	289	untied		0		
+Remix FX	290	untied		0		
+Remix FX	291	untied		0		
+Remix FX	292	untied		0		
+Remix FX	293	untied		0		
+Remix FX	294	untied		0		
+Remix FX	295	untied		0		
+Remix FX	296	untied		0		
+Remix FX	297	untied		0		
+Remix FX	298	untied		0		
+Remix FX	299	untied		0		
+Remix FX	300	untied		0		
+Remix FX	301	untied		0		
+Remix FX	302	untied		0		
+Remix FX	303	untied		0		
+Remix FX	304	untied		0		
+Remix FX	305	untied		0		
+Remix FX	306	untied		0		
+Remix FX	307	untied		0		
+Remix FX	308	untied		0		
+Remix FX	309	untied		0		
+Remix FX	310	untied		0		
+Remix FX	311	untied		0		
+Remix FX	312	untied		0		
+Remix FX	313	untied		0		
+Remix FX	314	untied		0		
+Remix FX	315	untied		0		
+Remix FX	316	untied		0		
+Remix FX	317	untied		0		
+Remix FX	318	untied		0		
+Remix FX	319	untied		0		
+Remix FX	320	untied		0		
+Remix FX	321	untied		0		
+Remix FX	322	untied		0		
+Remix FX	323	untied		0		
+Remix FX	324	untied		0		
+Remix FX	325	untied		0		
+Remix FX	326	untied		0		
+Remix FX	327	untied		0		
+Remix FX	328	untied		0		
+Remix FX	329	untied		0		
+Remix FX	330	untied		0		
+Remix FX	331	untied		0		
+Remix FX	332	untied		0		
+Remix FX	333	untied		0		
+Remix FX	334	untied		0		
+Remix FX	335	untied		0		
+Remix FX	336	untied		0		
+Remix FX	337	untied		0		
+Remix FX	338	untied		0		
+Remix FX	339	untied		0		
+Remix FX	340	untied		0		
+Remix FX	341	untied		0		
+Remix FX	342	untied		0		
+Remix FX	343	untied		0		
+Remix FX	344	untied		0		
+Remix FX	345	untied		0		
+Remix FX	346	untied		0		
+Remix FX	347	untied		0		
+Remix FX	348	untied		0		
+Remix FX	349	untied		0		
+Remix FX	350	untied		0		
+Remix FX	351	untied		0		
+Remix FX	352	untied		0		
+Remix FX	353	untied		0		
+Remix FX	354	untied		0		
+Remix FX	355	untied		0		
+Remix FX	356	untied		0		
+Remix FX	357	untied		0		
+Remix FX	358	untied		0		
+Remix FX	359	untied		0		
+Remix FX	360	untied		0		
+Remix FX	361	untied		0		
+Remix FX	362	untied		0		
+Remix FX	363	untied		0		
+Remix FX	364	untied		0		
+Remix FX	365	untied		0		
+Remix FX	366	untied		0		
+Remix FX	367	untied		0		
+Remix FX	368	untied		0		
+Remix FX	369	untied		0		
+Remix FX	370	untied		0		
+Remix FX	371	untied		0		
+Remix FX	372	untied		0		
+Remix FX	373	untied		0		
+Remix FX	374	untied		0		
+Remix FX	375	untied		0		
+Remix FX	376	untied		0		
+Remix FX	377	untied		0		
+Remix FX	378	untied		0		
+Remix FX	379	untied		0		
+Remix FX	380	untied		0		
+Remix FX	381	untied		0		
+Remix FX	382	untied		0		
+Remix FX	383	untied		0		
+Remix FX	384	untied		0		
+Remix FX	385	untied		0		
+Remix FX	386	untied		0		
+Remix FX	387	untied		0		
+Remix FX	388	untied		0		
+Remix FX	389	untied		0		
+Remix FX	390	untied		0		
+Remix FX	391	untied		0		
+Remix FX	392	untied		0		
+Remix FX	393	untied		0		
+Remix FX	394	untied		0		
+Remix FX	395	untied		0		
+Remix FX	396	untied		0		
+Remix FX	397	untied		0		
+Remix FX	398	untied		0		
+Remix FX	399	untied		0		
+Remix FX	400	untied		0		
+Remix FX	401	untied		0		
+Remix FX	402	untied		0		
+Remix FX	403	untied		0		
+Remix FX	404	untied		0		
+Remix FX	405	untied		0		
+Remix FX	406	untied		0		
+Remix FX	407	untied		0		
+Remix FX	408	untied		0		
+Remix FX	409	untied		0		
+Remix FX	410	untied		0		
+Remix FX	411	untied		0		
+Remix FX	412	untied		0		
+Remix FX	413	untied		0		
+Remix FX	414	untied		0		
+Remix FX	415	untied		0		
+Remix FX	416	untied		0		
+Remix FX	417	untied		0		
+Remix FX	418	untied		0		
+Remix FX	419	untied		0		
+Remix FX	420	untied		0		
+Remix FX	421	untied		0		
+Remix FX	422	untied		0		
+Remix FX	423	untied		0		
+Remix FX	424	untied		0		
+Remix FX	425	untied		0		
+Remix FX	426	untied		0		
+Remix FX	427	untied		0		
+Remix FX	428	untied		0		
+Remix FX	429	untied		0		
+Remix FX	430	untied		0		
+Remix FX	431	untied		0		
+Remix FX	432	untied		0		
+Remix FX	433	untied		0		
+Remix FX	434	untied		0		
+Remix FX	435	untied		0		
+Remix FX	436	untied		0		
+Remix FX	437	untied		0		
+Remix FX	438	untied		0		
+Remix FX	439	untied		0		
+Remix FX	440	untied		0		
+Remix FX	441	untied		0		
+Remix FX	442	untied		0		
+Remix FX	443	untied		0		
+Remix FX	444	untied		0		
+Remix FX	445	untied		0		
+Remix FX	446	untied		0		
+Remix FX	447	untied		0		
+Remix FX	448	untied		0		
+Remix FX	449	untied		0		
+Remix FX	450	untied		0		
+Remix FX	451	untied		0		
+Remix FX	452	untied		0		
+Remix FX	453	untied		0		
+Remix FX	454	untied		0		
+Remix FX	455	untied		0		
+Remix FX	456	untied		0		
+Remix FX	457	untied		0		
+Remix FX	458	untied		0		
+Remix FX	459	untied		0		
+Remix FX	460	untied		0		
+Remix FX	461	untied		0		
+Remix FX	462	untied		0		
+Remix FX	463	untied		0		
+Remix FX	464	untied		0		
+Remix FX	465	untied		0		
+Remix FX	466	untied		0		
+Remix FX	467	untied		0		
+Remix FX	468	untied		0		
+Remix FX	469	untied		0		
+Remix FX	470	untied		0		
+Remix FX	471	untied		0		
+Remix FX	472	untied		0		
+Remix FX	473	untied		0		
+Remix FX	474	untied		0		
+Remix FX	475	untied		0		
+Remix FX	476	untied		0		
+Remix FX	477	untied		0		
+Remix FX	478	untied		0		
+Remix FX	479	untied		0		
+Remix FX	480	untied		0		
+Remix FX	481	untied		0		
+Remix FX	482	untied		0		
+Remix FX	483	untied		0		
+Remix FX	484	untied		0		
+Remix FX	485	untied		0		
+Remix FX	486	untied		0		
+Remix FX	487	untied		0		
+Remix FX	488	untied		0		
+Remix FX	489	untied		0		
+Remix FX	490	untied		0		
+Remix FX	491	untied		0		
+Remix FX	492	untied		0		
+Remix FX	493	untied		0		
+Remix FX	494	untied		0		
+Remix FX	495	untied		0		
+Remix FX	496	untied		0		
+Remix FX	497	untied		0		
+Remix FX	498	untied		0		
+Remix FX	499	untied		0		
+Remix FX	500	untied		0		
+Remix FX	501	untied		0		
+Remix FX	502	untied		0		
+Remix FX	503	untied		0		
+Remix FX	504	untied		0		
+Remix FX	505	untied		0		
+Remix FX	506	untied		0		
+Remix FX	507	untied		0		
+Remix FX	508	untied		0		
+Remix FX	509	untied		0		
+Remix FX	510	untied		0		
+Remix FX	511	untied		0		
+Retro Chorus	-1	block	Retro Chorus.txt	9		
+Retro Chorus	2	slider	Rate	5.4	7.5	7.50 Hz|5.40 Hz
+Retro Chorus	3	slider	Depth	67	77	77 %|67 %
+Retro Chorus	-2	unmapped	Sync			off | toggle changed 2 floats [1, 2]: 0->1, 3.9->0.125
+Retro Chorus	0	untied		1		
+Retro Chorus	1	untied		0		
+Retro Chorus	4	untied		-4.00012e+06		
+Retro Chorus	6	untied		3.95496e-20		
+Retro Chorus	8	untied		0		
+Ringshifter	-1	block	RINGSHIFTER-PARAM-MAP.txt	36		
+Ringshifter	4	slider	Env->Osc Modulation	0	0.02	0.020|0.000
+Ringshifter	5	slider	LFO->Osc Modulation	0.244	0.264	0.264|0.244
+Ringshifter	8	slider	Feedback	0.63	0.73	0.73|0.63
+Ringshifter	9	slider	Stereo Width	0.8	0.9	0.90|0.80
+Ringshifter	11	slider	Dry/Wet	0.62	0.72	0.72|0.62
+Ringshifter	15	toggle	Envelope Follower Follower On	0	1	|off
+Ringshifter	16	slider	Envelope Follower Sensitivity	-5.55112e-16	5	5.0 dB|-0.0 dB
+Ringshifter	20	toggle	LFO On	1	0	|on
+Ringshifter	26	slider	Delay Amount	0	0.1	0.10|0.00
+Ringshifter	28	slider	Delay Time	0	2.22	2.22 ms|0.00 ms
+Ringshifter	29	slider	Delay Low Cut	20	40	40 Hz|20 Hz
+Ringshifter	30	slider	Delay High Cut	10000	20000	20000 Hz|10000 Hz
+Ringshifter	-2	unmapped	Frequency			-0.096 Hz | slider: no unique float (non-linear/unit?): candidates [1, 4, 5, 8, 9, 11, 12, 13]
+Ringshifter	-2	unmapped	Env->Dry/Wet Modulation			0.00 | slider ambiguous: [12, 13, 23]
+Ringshifter	-2	unmapped	LFO->Dry/Wet Modulation			0.00 | slider ambiguous: [12, 13, 23]
+Ringshifter	-2	unmapped	Envelope Follower Attack			0.10 ms | slider ambiguous: [17, 18]
+Ringshifter	-2	unmapped	Envelope Follower Release			0.10 ms | slider ambiguous: [17, 18]
+Ringshifter	-2	unmapped	LFO Rate			2 Bars | slider: no unique float (non-linear/unit?): candidates [1, 4, 5, 8, 9, 11, 12, 13]
+Ringshifter	-2	unmapped	LFO Symmetry			0.00 | slider ambiguous: [12, 13, 23]
+Ringshifter	-2	unmapped	LFO Smooth			1.00 | slider: no unique float (non-linear/unit?): candidates [1, 4, 5, 8, 9, 11, 12, 13]
+Ringshifter	-2	unmapped	Side Chain			on | toggle: no float changed (not stored / not pressable): Side Chain press 0
+Ringshifter	-2	unmapped	LFO Sync			on | toggle changed 2 floats [21, 22]: 1->0, 0.75->0.66
+Ringshifter	-2	unmapped	Delay Sync			off | toggle changed 2 floats [27, 28]: 0->1, 2.22->0.0104167
+Ringshifter	-2	unmapped	Freq. Shift Mode			Exponential | pop-up (unverified):
+Ringshifter	-2	unmapped	Operating Mode			Frequency Shift Dual | pop-up (unverified):
+Ringshifter	0	untied		0		
+Ringshifter	1	untied		-0.074		
+Ringshifter	2	untied		0		
+Ringshifter	3	untied		1		
+Ringshifter	6	untied		0		
+Ringshifter	7	untied		3		
+Ringshifter	10	untied		0		
+Ringshifter	12	untied		0		
+Ringshifter	13	untied		0		
+Ringshifter	14	untied		0		
+Ringshifter	17	untied		0.1		
+Ringshifter	18	untied		0.1		
+Ringshifter	19	untied		0		
+Ringshifter	21	untied		1		
+Ringshifter	22	untied		2		
+Ringshifter	23	untied		0		
+Ringshifter	24	untied		1		
+Ringshifter	25	untied		0		
+Ringshifter	27	untied		0		
+Ringshifter	31	untied		-83.6631		
+Ringshifter	34	untied		-1.43459e-06		
+Ringshifter	35	untied		0		
+Robo Flanger	-1	block	ROBO-FLANGER-PARAM-MAP.txt	11		
+Robo Flanger	2	slider	Rate	0.37	0.91	0.910 Hz|0.370 Hz
+Robo Flanger	3	slider	Depth	28.5	33.5	33.5 %|28.5 %
+Robo Flanger	4	slider	Feedback	32	51	51.0 %|32.0 %
+Robo Flanger	5	slider	Manual	7.4	8.4	8.4 ms|7.4 ms
+Robo Flanger	-2	unmapped	Sync			off | toggle changed 2 floats [1, 2]: 0->1, 0.91->0.5
+Robo Flanger	0	untied		1		
+Robo Flanger	1	untied		0		
+Robo Flanger	10	untied		0		
+Roswell Ringer	-1	block	Roswell Ringer.txt	11		
+Roswell Ringer	1	toggle	Type	1	0	|Linear/Exp = Exp
+Roswell Ringer	2	slider	Freq Coarse	-48	-38	-38|-48
+Roswell Ringer	3	slider	Freq Fine	-0.2	-0.1	-0.10|-0.20
+Roswell Ringer	4	slider	Feedback	48	58	58 %|48 %
+Roswell Ringer	5	slider	Mix	100	80	80 %|100 %
+Roswell Ringer	0	untied		1		
+Roswell Ringer	6	untied		2.4351e-13		
+Roswell Ringer	8	untied		-5.57323e-24		
+Roswell Ringer	9	untied		9.71688e-18		
+Roswell Ringer	10	untied		0		
+Roto Phase	-1	block	Roto Phase.txt	10		
+Roto Phase	2	slider	Rate	2.1	3.2	3.20 Hz|2.10 Hz
+Roto Phase	3	slider	Intensity	49	59	59|49
+Roto Phase	4	toggle	Type	1	0	|Vintage/Modern = Vintage
+Roto Phase	-2	unmapped	Sync			off | toggle changed 2 floats [1, 2]: 0->1, 1.3->0.375
+Roto Phase	0	untied		1		
+Roto Phase	1	untied		0		
+Roto Phase	5	untied		1.35403e-08		
+Roto Phase	7	untied		-2.89356e-13		
+Roto Phase	8	untied		-1.52585e-11		
+Roto Phase	9	untied		0		
+Rotor Cabinet	-1	block	ROTOR-CABINET-PARAM-MAP.txt	23		
+Rotor Cabinet	4	slider	Rotor Fast Rate	6.2	6.7	6.70|6.20
+Rotor Cabinet	5	slider	Acc/Dec Scale	1	1.5	1.50|1.00
+Rotor Cabinet	8	toggle	Mic Position	0	1	|Front/Rear = Front
+Rotor Cabinet	13	slider	Balance	50	40	40 %|50 %
+Rotor Cabinet	-2	unmapped	Horn Deflector			On | slider: no unique float (non-linear/unit?): candidates [4, 5, 10, 12, 13]
+Rotor Cabinet	-2	unmapped	Mic Distance			0.60 | slider: no unique float (non-linear/unit?): candidates [4, 5, 10, 12, 13]
+Rotor Cabinet	-2	unmapped	Mic Angle			120 | slider: no unique float (non-linear/unit?): candidates [4, 5, 10, 12, 13]
+Rotor Cabinet	-2	unmapped	Horn Stereo Width			1.20 | slider ambiguous: [10, 12]
+Rotor Cabinet	-2	unmapped	Drum Stereo Width			1.20 | slider ambiguous: [10, 12]
+Rotor Cabinet	-2	unmapped	Rotor Speed			Fast | pop-up (unverified):
+Rotor Cabinet	-2	unmapped	Cabinet			Real Cabinet | pop-up (unverified):
+Rotor Cabinet	-2	unmapped	Motor Control			Normal | pop-up (unverified):
+Rotor Cabinet	-2	unmapped	Horn Mic			Dynamic | pop-up (unverified):
+Rotor Cabinet	-2	unmapped	Drum Mic			Dynamic | pop-up (unverified):
+Rotor Cabinet	0	untied		2		
+Rotor Cabinet	1	untied		20		
+Rotor Cabinet	2	untied		0		
+Rotor Cabinet	3	untied		0		
+Rotor Cabinet	6	untied		0.6		
+Rotor Cabinet	7	untied		120		
+Rotor Cabinet	9	untied		0		
+Rotor Cabinet	10	untied		1.2		
+Rotor Cabinet	11	untied		0		
+Rotor Cabinet	12	untied		1.2		
+Rotor Cabinet	14	untied		0		
+Rotor Cabinet	15	untied		0		
+Rotor Cabinet	16	untied		0		
+Rotor Cabinet	17	untied		0		
+Rotor Cabinet	18	untied		-3.15201e-11		
+Rotor Cabinet	21	untied		0.00188095		
+Rotor Cabinet	22	untied		0		
+Sample Delay	-1	block	SAMPLE-DELAY-PARAM-MAP.txt	11		
+Sample Delay	3	toggle	Unit	0	1	|Samples/ms = Samples
+Sample Delay	-2	unmapped	Delay			0 samples | slider ambiguous: [0, 1]
+Sample Delay	0	untied		0		
+Sample Delay	1	untied		0		
+Sample Delay	2	untied		0		
+Sample Delay	4	untied		0		
+Sample Delay	5	untied		0		
+Sample Delay	6	untied		-1.90633e-36		
+Sample Delay	9	untied		7.1844e-13		
+Sample Delay	10	untied		0		
+Scanner Vibrato	-1	block	SCANNER-VIBRATO-PARAM-MAP.txt	10		
+Scanner Vibrato	1	slider	Depth	0	0.2	0.20|0.00
+Scanner Vibrato	2	slider	Rate	6.85	7.35	7.35|6.85
+Scanner Vibrato	-2	unmapped	Type			C3 | pop-up (unverified):
+Scanner Vibrato	0	untied		6		
+Scanner Vibrato	3	untied		0		
+Scanner Vibrato	4	untied		0		
+Scanner Vibrato	5	untied		6.85696e-34		
+Scanner Vibrato	8	untied		-1.99372e-16		
+Scanner Vibrato	9	untied		0		
+SilverVerb	-1	block	SilverVerb.txt	18		
+SilverVerb	3	slider	Room Size	70	90	90|70
+SilverVerb	4	slider	High Cut	6000	7300	7300 Hz|6000 Hz
+SilverVerb	5	slider	Low Cut	410	660	660 Hz|410 Hz
+SilverVerb	6	order	Density/Time			|100 %
+SilverVerb	7	slider	Modulation Rate	0.65	1.3	1.30 Hz|0.65 Hz
+SilverVerb	8	slider	Modulation Intensity	0.51	0.61	0.61|0.51
+SilverVerb	9	slider	Modulation Phase	60	160	160 °|60 °
+SilverVerb	10	slider	Dry	90	100	100 %|90 %
+SilverVerb	11	slider	Wet	35	45	45 %|35 %
+SilverVerb	12	toggle	Modulation On/Off	1	0	|on
+SilverVerb	-2	unmapped	Predelay			20 ms | slider ambiguous [1, 2]:
+SilverVerb	-2	unmapped	Reflectivity			20 % | slider ambiguous [1, 2]:
+SilverVerb	0	untied		30		
+SilverVerb	1	untied		30		
+SilverVerb	2	untied		30		
+SilverVerb	15	untied		-14.8585		
+SilverVerb	16	untied		1.97636e-25		
+SilverVerb	17	untied		0		
+Single Band EQ	-1	block	Single Band EQ.txt	11		
+Single Band EQ	0	toggle	Slope	0	1	|24 dB/Oct
+Single Band EQ	1	slider	Frequency	1000	1160	1160 Hz|1000 Hz
+Single Band EQ	4	slider	Q-Factor	0.71	1.2	1.20|0.71
+Single Band EQ	-2	unmapped	EQ Mode			Low Cut | toggle: no float changed (not stored / not pressable): EQ Mode popup -> Low Shelf 0
+Single Band EQ	2	untied		4		
+Single Band EQ	3	untied		0		
+Single Band EQ	5	untied		0.71		
+Single Band EQ	6	untied		-1.53702e-09		
+Single Band EQ	8	untied		-1.25185e-37		
+Single Band EQ	10	untied		0		
+Space Designer	-1	block	SPACE-DESIGNER-PARAM-MAP.txt	2590		
+Space Designer	20	slider	Output Wet	-10	-8	-8.0 dB|-10.0 dB
+Space Designer	23	toggle	Latency Compensation	0	1	|off
+Space Designer	-2	unmapped	Output Dry			0.0 dB | slider: no unique float (non-linear/unit?): candidates [20, 21, 22, 29, 30, 31, 32, 33]
+Space Designer	-2	unmapped	Predelay			8 ms | slider ambiguous: [21, 30]
+Space Designer	-2	unmapped	Length			1.30 s | slider: no unique float (non-linear/unit?): candidates [20, 21, 22, 29, 30, 31, 32, 33]
+Space Designer	0	untied		2.19734e-09		
+Space Designer	3	untied		1.40715e-19		
+Space Designer	5	untied		844.725		
+Space Designer	6	untied		2.95184e-41		
+Space Designer	7	untied		0		
+Space Designer	8	untied		0		
+Space Designer	9	untied		0		
+Space Designer	10	untied		0		
+Space Designer	11	untied		0		
+Space Designer	12	untied		0		
+Space Designer	13	untied		0		
+Space Designer	14	untied		0		
+Space Designer	15	untied		0		
+Space Designer	16	untied		0		
+Space Designer	17	untied		0		
+Space Designer	18	untied		0		
+Space Designer	19	untied		0		
+Space Designer	21	untied		8		
+Space Designer	22	untied		71		
+Space Designer	24	untied		1		
+Space Designer	25	untied		1		
+Space Designer	26	untied		0		
+Space Designer	27	untied		0		
+Space Designer	28	untied		100		
+Space Designer	29	untied		0.059		
+Space Designer	30	untied		0.011		
+Space Designer	31	untied		0.58		
+Space Designer	32	untied		0.448		
+Space Designer	33	untied		0.89		
+Space Designer	34	untied		1		
+Space Designer	35	untied		0.647		
+Space Designer	36	untied		0.825		
+Space Designer	37	untied		0.819		
+Space Designer	38	untied		0.337		
+Space Designer	39	untied		30		
+Space Designer	40	untied		100		
+Space Designer	41	untied		0.219		
+Space Designer	42	untied		0.025		
+Space Designer	43	untied		0.71		
+Space Designer	44	untied		0.075		
+Space Designer	45	untied		0.64		
+Space Designer	46	untied		100		
+Space Designer	47	untied		1		
+Space Designer	48	untied		0.4		
+Space Designer	49	untied		0.4		
+Space Designer	50	untied		0.6		
+Space Designer	51	untied		0.35		
+Space Designer	52	untied		100		
+Space Designer	53	untied		0		
+Space Designer	54	untied		0		
+Space Designer	55	untied		2		
+Space Designer	56	untied		0.6		
+Space Designer	57	untied		0		
+Space Designer	58	untied		200		
+Space Designer	59	untied		230		
+Space Designer	60	untied		0.38		
+Space Designer	61	untied		0		
+Space Designer	62	untied		1		
+Space Designer	63	untied		88		
+Space Designer	64	untied		100		
+Space Designer	65	untied		2		
+Space Designer	66	untied		1		
+Space Designer	67	untied		0		
+Space Designer	68	untied		0.5		
+Space Designer	69	untied		0		
+Space Designer	70	untied		0		
+Space Designer	71	untied		0		
+Space Designer	72	untied		0		
+Space Designer	73	untied		0		
+Space Designer	74	untied		1.4013e-45		
+Space Designer	75	untied		0		
+Space Designer	76	untied		0		
+Space Designer	77	untied		-10		
+Space Designer	78	untied		11		
+Space Designer	79	untied		3		
+Space Designer	80	untied		0		
+Space Designer	81	untied		1		
+Space Designer	82	untied		1		
+Space Designer	83	untied		0		
+Space Designer	84	untied		0		
+Space Designer	85	untied		10		
+Space Designer	86	untied		0		
+Space Designer	87	untied		0		
+Space Designer	88	untied		0.3		
+Space Designer	89	untied		0		
+Space Designer	90	untied		0.7		
+Space Designer	91	untied		1		
+Space Designer	92	untied		0.4		
+Space Designer	93	untied		0.6		
+Space Designer	94	untied		0.6		
+Space Designer	95	untied		0.4		
+Space Designer	96	untied		0		
+Space Designer	97	untied		75		
+Space Designer	98	untied		0.1		
+Space Designer	99	untied		0.025		
+Space Designer	100	untied		0.71		
+Space Designer	101	untied		0.075		
+Space Designer	102	untied		0.64		
+Space Designer	103	untied		60		
+Space Designer	104	untied		1		
+Space Designer	105	untied		0.4		
+Space Designer	106	untied		0.4		
+Space Designer	107	untied		0.6		
+Space Designer	108	untied		0.35		
+Space Designer	109	untied		35		
+Space Designer	110	untied		1		
+Space Designer	111	untied		0		
+Space Designer	112	untied		2		
+Space Designer	113	untied		0.6		
+Space Designer	114	untied		0		
+Space Designer	115	untied		200		
+Space Designer	116	untied		710		
+Space Designer	117	untied		1		
+Space Designer	118	untied		1		
+Space Designer	119	untied		1		
+Space Designer	120	untied		88		
+Space Designer	121	untied		100		
+Space Designer	122	untied		2		
+Space Designer	123	untied		1		
+Space Designer	124	untied		0		
+Space Designer	125	untied		0.5		
+Space Designer	126	untied		0		
+Space Designer	127	untied		0		
+Space Designer	128	untied		0		
+Space Designer	129	untied		0		
+Space Designer	130	untied		0		
+Space Designer	131	untied		0		
+Space Designer	132	untied		0		
+Space Designer	133	untied		0		
+Space Designer	134	untied		0		
+Space Designer	135	untied		0		
+Space Designer	136	untied		0		
+Space Designer	137	untied		0		
+Space Designer	138	untied		0		
+Space Designer	139	untied		0		
+Space Designer	140	untied		0		
+Space Designer	141	untied		0		
+Space Designer	142	untied		0		
+Space Designer	143	untied		0		
+Space Designer	144	untied		0		
+Space Designer	145	untied		0		
+Space Designer	146	untied		0		
+Space Designer	147	untied		0		
+Space Designer	148	untied		0		
+Space Designer	149	untied		0		
+Space Designer	150	untied		0		
+Space Designer	151	untied		0		
+Space Designer	152	untied		0		
+Space Designer	153	untied		0		
+Space Designer	154	untied		0		
+Space Designer	155	untied		0		
+Space Designer	156	untied		0		
+Space Designer	157	untied		0		
+Space Designer	158	untied		0		
+Space Designer	159	untied		0		
+Space Designer	160	untied		0		
+Space Designer	161	untied		0		
+Space Designer	162	untied		0		
+Space Designer	163	untied		0		
+Space Designer	164	untied		0		
+Space Designer	165	untied		0		
+Space Designer	166	untied		0		
+Space Designer	167	untied		0		
+Space Designer	168	untied		0		
+Space Designer	169	untied		0		
+Space Designer	170	untied		0		
+Space Designer	171	untied		0		
+Space Designer	172	untied		0		
+Space Designer	173	untied		0		
+Space Designer	174	untied		0		
+Space Designer	175	untied		0		
+Space Designer	176	untied		0		
+Space Designer	177	untied		0		
+Space Designer	178	untied		0		
+Space Designer	179	untied		0		
+Space Designer	180	untied		0		
+Space Designer	181	untied		0		
+Space Designer	182	untied		0		
+Space Designer	183	untied		0		
+Space Designer	184	untied		0		
+Space Designer	185	untied		0		
+Space Designer	186	untied		0		
+Space Designer	187	untied		0		
+Space Designer	188	untied		0		
+Space Designer	189	untied		0		
+Space Designer	190	untied		0		
+Space Designer	191	untied		0		
+Space Designer	192	untied		0		
+Space Designer	193	untied		0		
+Space Designer	194	untied		0		
+Space Designer	195	untied		0		
+Space Designer	196	untied		0		
+Space Designer	197	untied		0		
+Space Designer	198	untied		0		
+Space Designer	199	untied		0		
+Space Designer	200	untied		0		
+Space Designer	201	untied		0		
+Space Designer	202	untied		0		
+Space Designer	203	untied		0		
+Space Designer	204	untied		0		
+Space Designer	205	untied		0		
+Space Designer	206	untied		0		
+Space Designer	207	untied		0		
+Space Designer	208	untied		0		
+Space Designer	209	untied		0		
+Space Designer	210	untied		0		
+Space Designer	211	untied		0		
+Space Designer	212	untied		0		
+Space Designer	213	untied		0		
+Space Designer	214	untied		0		
+Space Designer	215	untied		0		
+Space Designer	216	untied		0		
+Space Designer	217	untied		0		
+Space Designer	218	untied		0		
+Space Designer	219	untied		0		
+Space Designer	220	untied		0		
+Space Designer	221	untied		0		
+Space Designer	222	untied		0		
+Space Designer	223	untied		0		
+Space Designer	224	untied		0		
+Space Designer	225	untied		0		
+Space Designer	226	untied		0		
+Space Designer	227	untied		0		
+Space Designer	228	untied		0		
+Space Designer	229	untied		0		
+Space Designer	230	untied		0		
+Space Designer	231	untied		0		
+Space Designer	232	untied		0		
+Space Designer	233	untied		0		
+Space Designer	234	untied		0		
+Space Designer	235	untied		0		
+Space Designer	236	untied		0		
+Space Designer	237	untied		0		
+Space Designer	238	untied		0		
+Space Designer	239	untied		0		
+Space Designer	240	untied		0		
+Space Designer	241	untied		0		
+Space Designer	242	untied		0		
+Space Designer	243	untied		0		
+Space Designer	244	untied		0		
+Space Designer	245	untied		0		
+Space Designer	246	untied		0		
+Space Designer	247	untied		0		
+Space Designer	248	untied		0		
+Space Designer	249	untied		0		
+Space Designer	250	untied		0		
+Space Designer	251	untied		0		
+Space Designer	252	untied		0		
+Space Designer	253	untied		0		
+Space Designer	254	untied		0		
+Space Designer	255	untied		0		
+Space Designer	256	untied		0		
+Space Designer	257	untied		0		
+Space Designer	258	untied		0		
+Space Designer	259	untied		0		
+Space Designer	260	untied		0		
+Space Designer	261	untied		0		
+Space Designer	262	untied		0		
+Space Designer	263	untied		0		
+Space Designer	264	untied		0		
+Space Designer	265	untied		0		
+Space Designer	266	untied		0		
+Space Designer	267	untied		0		
+Space Designer	268	untied		0		
+Space Designer	269	untied		0		
+Space Designer	270	untied		0		
+Space Designer	271	untied		0		
+Space Designer	272	untied		0		
+Space Designer	273	untied		0		
+Space Designer	274	untied		0		
+Space Designer	275	untied		0		
+Space Designer	276	untied		0		
+Space Designer	277	untied		0		
+Space Designer	278	untied		0		
+Space Designer	279	untied		0		
+Space Designer	280	untied		0		
+Space Designer	281	untied		0		
+Space Designer	282	untied		0		
+Space Designer	283	untied		0		
+Space Designer	284	untied		0		
+Space Designer	285	untied		0		
+Space Designer	286	untied		0		
+Space Designer	287	untied		0		
+Space Designer	288	untied		0		
+Space Designer	289	untied		0		
+Space Designer	290	untied		0		
+Space Designer	291	untied		0		
+Space Designer	292	untied		0		
+Space Designer	293	untied		0		
+Space Designer	294	untied		0		
+Space Designer	295	untied		0		
+Space Designer	296	untied		0		
+Space Designer	297	untied		0		
+Space Designer	298	untied		0		
+Space Designer	299	untied		0		
+Space Designer	300	untied		0		
+Space Designer	301	untied		0		
+Space Designer	302	untied		0		
+Space Designer	303	untied		0		
+Space Designer	304	untied		0		
+Space Designer	305	untied		0		
+Space Designer	306	untied		0		
+Space Designer	307	untied		0		
+Space Designer	308	untied		0		
+Space Designer	309	untied		0		
+Space Designer	310	untied		0		
+Space Designer	311	untied		0		
+Space Designer	312	untied		0		
+Space Designer	313	untied		0		
+Space Designer	314	untied		0		
+Space Designer	315	untied		0		
+Space Designer	316	untied		0		
+Space Designer	317	untied		0		
+Space Designer	318	untied		0		
+Space Designer	319	untied		0		
+Space Designer	320	untied		0		
+Space Designer	321	untied		0		
+Space Designer	322	untied		0		
+Space Designer	323	untied		0		
+Space Designer	324	untied		0		
+Space Designer	325	untied		0		
+Space Designer	326	untied		0		
+Space Designer	327	untied		0		
+Space Designer	328	untied		0		
+Space Designer	329	untied		0		
+Space Designer	330	untied		0		
+Space Designer	331	untied		0		
+Space Designer	332	untied		0		
+Space Designer	333	untied		0		
+Space Designer	334	untied		0		
+Space Designer	335	untied		0		
+Space Designer	336	untied		0		
+Space Designer	337	untied		0		
+Space Designer	338	untied		0		
+Space Designer	339	untied		0		
+Space Designer	340	untied		0		
+Space Designer	341	untied		0		
+Space Designer	342	untied		0		
+Space Designer	343	untied		0		
+Space Designer	344	untied		0		
+Space Designer	345	untied		0		
+Space Designer	346	untied		0		
+Space Designer	347	untied		0		
+Space Designer	348	untied		0		
+Space Designer	349	untied		0		
+Space Designer	350	untied		0		
+Space Designer	351	untied		0		
+Space Designer	352	untied		0		
+Space Designer	353	untied		0		
+Space Designer	354	untied		0		
+Space Designer	355	untied		0		
+Space Designer	356	untied		0		
+Space Designer	357	untied		0		
+Space Designer	358	untied		0		
+Space Designer	359	untied		0		
+Space Designer	360	untied		0		
+Space Designer	361	untied		0		
+Space Designer	362	untied		0		
+Space Designer	363	untied		0		
+Space Designer	364	untied		0		
+Space Designer	365	untied		0		
+Space Designer	366	untied		0		
+Space Designer	367	untied		0		
+Space Designer	368	untied		0		
+Space Designer	369	untied		0		
+Space Designer	370	untied		0		
+Space Designer	371	untied		0		
+Space Designer	372	untied		0		
+Space Designer	373	untied		0		
+Space Designer	374	untied		0		
+Space Designer	375	untied		0		
+Space Designer	376	untied		0		
+Space Designer	377	untied		0		
+Space Designer	378	untied		0		
+Space Designer	379	untied		0		
+Space Designer	380	untied		0		
+Space Designer	381	untied		0		
+Space Designer	382	untied		0		
+Space Designer	383	untied		0		
+Space Designer	384	untied		0		
+Space Designer	385	untied		0		
+Space Designer	386	untied		1.69417e-42		
+Space Designer	393	untied		2.0683e-10		
+Space Designer	404	untied		6.38286e-10		
+Space Designer	406	untied		1.94313e-19		
+Space Designer	408	untied		6.38286e-10		
+Space Designer	410	untied		2.21396e-10		
+Space Designer	413	untied		5.56486e-16		
+Space Designer	416	untied		7.55679e-39		
+Space Designer	417	untied		0		
+Space Designer	418	untied		0		
+Space Designer	419	untied		0		
+Space Designer	420	untied		0		
+Space Designer	421	untied		0		
+Space Designer	422	untied		0		
+Space Designer	423	untied		0		
+Space Designer	424	untied		0		
+Space Designer	425	untied		0		
+Space Designer	426	untied		0		
+Space Designer	427	untied		0		
+Space Designer	428	untied		0		
+Space Designer	429	untied		0		
+Space Designer	430	untied		0		
+Space Designer	431	untied		0		
+Space Designer	432	untied		0		
+Space Designer	433	untied		0		
+Space Designer	434	untied		0		
+Space Designer	435	untied		0		
+Space Designer	436	untied		0		
+Space Designer	437	untied		0		
+Space Designer	438	untied		0		
+Space Designer	439	untied		0		
+Space Designer	440	untied		0		
+Space Designer	441	untied		0		
+Space Designer	442	untied		0		
+Space Designer	443	untied		0		
+Space Designer	444	untied		0		
+Space Designer	445	untied		0		
+Space Designer	446	untied		0		
+Space Designer	447	untied		0		
+Space Designer	448	untied		0		
+Space Designer	449	untied		0		
+Space Designer	450	untied		0		
+Space Designer	451	untied		1		
+Space Designer	452	untied		1		
+Space Designer	453	untied		0		
+Space Designer	454	untied		0		
+Space Designer	455	untied		0		
+Space Designer	456	untied		0		
+Space Designer	457	untied		490		
+Space Designer	458	untied		0.74		
+Space Designer	459	untied		0		
+Space Designer	460	untied		2000		
+Space Designer	461	untied		0.74		
+Space Designer	462	untied		0		
+Space Designer	463	untied		5000		
+Space Designer	464	untied		100		
+Space Designer	465	untied		0		
+Space Designer	466	untied		0		
+Space Designer	467	untied		0.5		
+Space Designer	468	untied		0		
+Space Designer	469	untied		0		
+Space Designer	470	untied		2		
+Space Designer	471	untied		0		
+Space Designer	472	untied		1		
+Space Designer	473	untied		1		
+Space Designer	474	untied		0		
+Space Designer	475	untied		0		
+Space Designer	476	untied		0		
+Space Designer	477	untied		0		
+Space Designer	478	untied		490		
+Space Designer	479	untied		0.74		
+Space Designer	480	untied		0		
+Space Designer	481	untied		2000		
+Space Designer	482	untied		0.74		
+Space Designer	483	untied		0		
+Space Designer	484	untied		5000		
+Space Designer	485	untied		100		
+Space Designer	486	untied		0		
+Space Designer	487	untied		0		
+Space Designer	488	untied		0.5		
+Space Designer	489	untied		0		
+Space Designer	490	untied		0		
+Space Designer	491	untied		2		
+Space Designer	492	untied		0		
+Space Designer	493	untied		0		
+Space Designer	494	untied		0		
+Space Designer	495	untied		0		
+Space Designer	496	untied		0		
+Space Designer	497	untied		0		
+Space Designer	498	untied		0		
+Space Designer	499	untied		0		
+Space Designer	500	untied		0		
+Space Designer	501	untied		0		
+Space Designer	502	untied		0		
+Space Designer	503	untied		0		
+Space Designer	504	untied		0		
+Space Designer	505	untied		0		
+Space Designer	506	untied		0		
+Space Designer	507	untied		0		
+Space Designer	508	untied		0		
+Space Designer	509	untied		0		
+Space Designer	510	untied		0		
+Space Designer	511	untied		0		
+Spectral Gate	-1	block	SPECTRAL-GATE-PARAM-MAP.txt	17		
+Spectral Gate	0	slider	Threshold	-30	-20	-20 dB|-30 dB
+Spectral Gate	2	slider	Sub Energy	-20	-15	-15.0 dB|-20.0 dB
+Spectral Gate	3	slider	Super Energy	0	5	+5.0 dB|0.0 dB
+Spectral Gate	4	slider	Speed	0.49916	0.658824	0.658 Hz|0.499 Hz
+Spectral Gate	5	slider	Center Frequency	20	36	36 Hz|20 Hz
+Spectral Gate	11	slider	Gain	0	10	+10 dB|0 dB
+Spectral Gate	-2	unmapped	Bandwidth			20000 Hz | slider: no unique float (non-linear/unit?): candidates [0, 2, 3, 4, 5, 7, 8, 9]
+Spectral Gate	-2	unmapped	CF Modulation			0.0 % | slider ambiguous: [7, 8]
+Spectral Gate	-2	unmapped	BW Modulation			0.0 % | slider ambiguous: [7, 8]
+Spectral Gate	-2	unmapped	Low Level			-100.0 dB | slider ambiguous: [9, 10]
+Spectral Gate	-2	unmapped	High Level			-100.0 dB | slider ambiguous: [9, 10]
+Spectral Gate	1	untied		0		
+Spectral Gate	6	untied		20000		
+Spectral Gate	7	untied		0		
+Spectral Gate	8	untied		0		
+Spectral Gate	9	untied		-100		
+Spectral Gate	10	untied		-100		
+Spectral Gate	15	untied		3419.74		
+Spectral Gate	16	untied		0		
+Spin Box	-1	block	Spin Box.txt	15		
+Spin Box	1	pop-up	Cabinet	2	0	Single|Proline
+Spin Box	2	slider	Response	1.35	1.85	1.85|1.35
+Spin Box	3	slider	Drive	7.1	8.1	8.1 dB|7.1 dB
+Spin Box	5	slider	Fast Rate	6	6.5	6.50|6.00
+Spin Box	-2	unmapped	Speed			Fast | toggle: no float changed (not stored / not pressable): Speed popup -> Slow 0
+Spin Box	-2	unmapped	Bright			off | toggle changed 2 floats [4, 6]: 2->3, 0->1
+Spin Box	0	untied		1		
+Spin Box	4	untied		2		
+Spin Box	6	untied		0		
+Spin Box	7	untied		0		
+Spin Box	8	untied		0		
+Spin Box	9	untied		0		
+Spin Box	12	untied		-1.3909e-30		
+Spin Box	13	untied		-4.94945e-18		
+Spin Box	14	untied		0		
+Spreader	-1	block	Spreader.txt	9		
+Spreader	0	slider	LFO Intensity	20	30	30 %|20 %
+Spreader	1	slider	LFO Rate	1	1.23457	1.235 Hz|1.000 Hz
+Spreader	2	slider	Channel Delay	0	10	10 Samples|0 Samples
+Spreader	3	slider	Mix	100	80	80 %|100 %
+Spreader	6	untied		-1.03866e-12		
+Spreader	8	untied		0		
+Spring Box	-1	block	Spring Box.txt	10		
+Spring Box	1	pop-up	Time	0	1	Long|Medium
+Spring Box	3	slider	Tone	0	10	10|0
+Spring Box	4	slider	Mix	38	48	48|38
+Spring Box	-2	unmapped	Style			Boutique | toggle: no float changed (not stored / not pressable): Style popup -> Simple 0
+Spring Box	0	untied		1		
+Spring Box	2	untied		1		
+Spring Box	5	untied		103.264		
+Spring Box	8	untied		-7.1847e-38		
+Spring Box	9	untied		0		
+Squash Compressor	-1	block	Squash Compressor.txt	9		
+Squash Compressor	1	slider	Sustain	-16.5	-21.5	-21.5 dB|-16.5 dB
+Squash Compressor	2	slider	Level	4	9	9.0 dB|4.0 dB
+Squash Compressor	3	toggle	Attack	1	0	|Fast/Slow = Slow
+Squash Compressor	0	untied		1		
+Squash Compressor	7	untied		9.66038		
+Squash Compressor	8	untied		0		
+Step FX	-1	block	STEP-FX-PARAM-MAP.txt	29101		
+Step FX	3	toggle	Filter On	1	0	|on
+Step FX	6	slider	Filter Resonance	0.3	0.31	31.0 %|30.0 %
+Step FX	14	toggle	Distortion On	0	1	|off
+Step FX	22	toggle	Mod FX On	0	1	|off
+Step FX	33	toggle	Delay On	1	0	|on
+Step FX	34	slider	Delay Feedback	0.339	0.349	34.9 %|33.9 %
+Step FX	46	toggle	Reverb On	1	0	|on
+Step FX	48	slider	Reverb Mix	0.25	0.26	26.0 %|25.0 %
+Step FX	55	slider	Master Input Gain	0	0.6	0.6 dB|0.0 dB
+Step FX	162	toggle	XY Pad X On	1	0	|on
+Step FX	163	toggle	XY Pad Y On	1	0	|on
+Step FX	164	slider	Step Mod 1 Depth - X	0.144	0.154	15.4 %|14.4 %
+Step FX	165	slider	Reverb Mix - Y	0.154	0.164	16.4 %|15.4 %
+Step FX	183	slider	XY Pad Y Depth 1	0.624	0.644	64 %|62 %
+Step FX	201	toggle	Step Mod 1 On	1	0	|on
+Step FX	207	slider	Step Mod 1 Attack	0.124	0.134	13.4 %|12.4 %
+Step FX	209	slider	Step Mod 1 Hold	0.2	0.21	21.0 %|20.0 %
+Step FX	210	slider	Step Mod 1 Release	0.669	0.656	65.6 %|66.9 %
+Step FX	210	slider	Step Mod 1 Value 5	0.669	0.656	65.3 %|65.3 %
+Step FX	215	slider	Step Mod 1 Num Steps	16	26	26 steps|16 steps
+Step FX	217	slider	Step Mod 1 Value 2	0.677	0.687	68.7 %|67.7 %
+Step FX	217	slider	Step Mod 3 Length 10	0.677	0.687	69.1 %|100 %
+Step FX	217	slider	Step Mod 3 Length 16	0.677	0.687	69.1 %|100 %
+Step FX	218	slider	Step Mod 1 Value 3	0.449	0.459	45.9 %|44.9 %
+Step FX	218	slider	Step Mod 1 Value 11	0.449	0.459	46.2 %|46.2 %
+Step FX	218	slider	Step Mod 1 Value 16	0.449	0.459	45.7 %|45.7 %
+Step FX	728	toggle	Step Mod 1 Tie 1	0	1	|off
+Step FX	729	toggle	Step Mod 1 Tie 2	0	1	|off
+Step FX	730	toggle	Step Mod 1 Tie 3	0	1	|off
+Step FX	731	toggle	Step Mod 1 Tie 4	1	0	|on
+Step FX	732	toggle	Step Mod 1 Tie 5	0	1	|off
+Step FX	733	toggle	Step Mod 1 Tie 6	0	1	|off
+Step FX	734	toggle	Step Mod 1 Tie 7	0	1	|off
+Step FX	735	toggle	Step Mod 1 Tie 8	0	1	|off
+Step FX	736	toggle	Step Mod 1 Tie 9	1	0	|on
+Step FX	737	toggle	Step Mod 1 Tie 10	0	1	|off
+Step FX	738	toggle	Step Mod 1 Tie 11	0	1	|off
+Step FX	739	toggle	Step Mod 1 Tie 12	0	1	|off
+Step FX	740	toggle	Step Mod 1 Tie 13	0	1	|off
+Step FX	741	toggle	Step Mod 1 Tie 14	0	1	|off
+Step FX	742	toggle	Step Mod 1 Tie 15	0	1	|off
+Step FX	743	toggle	Step Mod 1 Tie 16	0	1	|off
+Step FX	744	toggle	Step Mod 1 Tie 17	0	1	|off
+Step FX	745	toggle	Step Mod 1 Tie 18	0	1	|off
+Step FX	746	toggle	Step Mod 1 Tie 19	0	1	|off
+Step FX	747	toggle	Step Mod 1 Tie 20	0	1	|off
+Step FX	748	toggle	Step Mod 1 Tie 21	0	1	|off
+Step FX	749	toggle	Step Mod 1 Tie 22	0	1	|off
+Step FX	750	toggle	Step Mod 1 Tie 23	0	1	|off
+Step FX	751	toggle	Step Mod 1 Tie 24	0	1	|off
+Step FX	752	toggle	Step Mod 1 Tie 25	0	1	|off
+Step FX	753	toggle	Step Mod 1 Tie 26	0	1	|off
+Step FX	1752	toggle	Step Mod 1 Rest 1	0	1	|off
+Step FX	1753	toggle	Step Mod 1 Rest 2	0	1	|off
+Step FX	1754	toggle	Step Mod 1 Rest 3	0	1	|off
+Step FX	1755	toggle	Step Mod 1 Rest 4	0	1	|off
+Step FX	1756	toggle	Step Mod 1 Rest 5	0	1	|off
+Step FX	1757	toggle	Step Mod 1 Rest 6	0	1	|off
+Step FX	1758	toggle	Step Mod 1 Rest 7	0	1	|off
+Step FX	1759	toggle	Step Mod 1 Rest 8	0	1	|off
+Step FX	1760	toggle	Step Mod 1 Rest 9	0	1	|off
+Step FX	1761	toggle	Step Mod 1 Rest 10	0	1	|off
+Step FX	1762	toggle	Step Mod 1 Rest 11	0	1	|off
+Step FX	1763	toggle	Step Mod 1 Rest 12	0	1	|off
+Step FX	1764	toggle	Step Mod 1 Rest 13	0	1	|off
+Step FX	1765	toggle	Step Mod 1 Rest 14	0	1	|off
+Step FX	1766	toggle	Step Mod 1 Rest 15	0	1	|off
+Step FX	1767	toggle	Step Mod 1 Rest 16	0	1	|off
+Step FX	1768	toggle	Step Mod 1 Rest 17	0	1	|off
+Step FX	1769	toggle	Step Mod 1 Rest 18	0	1	|off
+Step FX	1770	toggle	Step Mod 1 Rest 19	0	1	|off
+Step FX	1771	toggle	Step Mod 1 Rest 20	0	1	|off
+Step FX	1772	toggle	Step Mod 1 Rest 21	0	1	|off
+Step FX	1773	toggle	Step Mod 1 Rest 22	0	1	|off
+Step FX	1774	toggle	Step Mod 1 Rest 23	0	1	|off
+Step FX	1775	toggle	Step Mod 1 Rest 24	0	1	|off
+Step FX	1776	toggle	Step Mod 1 Rest 25	0	1	|off
+Step FX	1777	toggle	Step Mod 1 Rest 26	0	1	|off
+Step FX	3801	toggle	Step Mod 2 On	0	1	|off
+Step FX	4328	toggle	Step Mod 2 Tie 1	0	1	|off
+Step FX	4329	toggle	Step Mod 2 Tie 2	0	1	|off
+Step FX	4330	toggle	Step Mod 2 Tie 3	0	1	|off
+Step FX	4331	toggle	Step Mod 2 Tie 4	0	1	|off
+Step FX	4332	toggle	Step Mod 2 Tie 5	0	1	|off
+Step FX	4333	toggle	Step Mod 2 Tie 6	0	1	|off
+Step FX	4334	toggle	Step Mod 2 Tie 7	0	1	|off
+Step FX	4335	toggle	Step Mod 2 Tie 8	0	1	|off
+Step FX	4336	toggle	Step Mod 2 Tie 9	0	1	|off
+Step FX	4337	toggle	Step Mod 2 Tie 10	0	1	|off
+Step FX	4338	toggle	Step Mod 2 Tie 11	0	1	|off
+Step FX	4339	toggle	Step Mod 2 Tie 12	0	1	|off
+Step FX	4340	toggle	Step Mod 2 Tie 13	0	1	|off
+Step FX	4341	toggle	Step Mod 2 Tie 14	0	1	|off
+Step FX	4342	toggle	Step Mod 2 Tie 15	0	1	|off
+Step FX	4343	toggle	Step Mod 2 Tie 16	0	1	|off
+Step FX	5352	toggle	Step Mod 2 Rest 1	0	1	|off
+Step FX	5353	toggle	Step Mod 2 Rest 2	0	1	|off
+Step FX	5354	toggle	Step Mod 2 Rest 3	0	1	|off
+Step FX	5355	toggle	Step Mod 2 Rest 4	0	1	|off
+Step FX	5356	toggle	Step Mod 2 Rest 5	0	1	|off
+Step FX	5357	toggle	Step Mod 2 Rest 6	0	1	|off
+Step FX	5358	toggle	Step Mod 2 Rest 7	0	1	|off
+Step FX	5359	toggle	Step Mod 2 Rest 8	0	1	|off
+Step FX	5360	toggle	Step Mod 2 Rest 9	0	1	|off
+Step FX	5361	toggle	Step Mod 2 Rest 10	0	1	|off
+Step FX	5362	toggle	Step Mod 2 Rest 11	0	1	|off
+Step FX	5363	toggle	Step Mod 2 Rest 12	0	1	|off
+Step FX	5364	toggle	Step Mod 2 Rest 13	0	1	|off
+Step FX	5365	toggle	Step Mod 2 Rest 14	0	1	|off
+Step FX	5366	toggle	Step Mod 2 Rest 15	0	1	|off
+Step FX	5367	toggle	Step Mod 2 Rest 16	0	1	|off
+Step FX	7401	toggle	Step Mod 3 On	1	0	|on
+Step FX	7928	toggle	Step Mod 3 Tie 1	1	0	|on
+Step FX	7929	toggle	Step Mod 3 Tie 2	1	0	|on
+Step FX	7930	toggle	Step Mod 3 Tie 3	1	0	|on
+Step FX	7931	toggle	Step Mod 3 Tie 4	1	0	|on
+Step FX	7932	toggle	Step Mod 3 Tie 5	1	0	|on
+Step FX	7933	toggle	Step Mod 3 Tie 6	1	0	|on
+Step FX	7934	toggle	Step Mod 3 Tie 7	1	0	|on
+Step FX	7935	toggle	Step Mod 3 Tie 8	1	0	|on
+Step FX	7936	toggle	Step Mod 3 Tie 9	1	0	|on
+Step FX	7937	toggle	Step Mod 3 Tie 10	1	0	|on
+Step FX	7938	toggle	Step Mod 3 Tie 11	1	0	|on
+Step FX	7939	toggle	Step Mod 3 Tie 12	1	0	|on
+Step FX	7940	toggle	Step Mod 3 Tie 13	1	0	|on
+Step FX	7941	toggle	Step Mod 3 Tie 14	1	0	|on
+Step FX	7942	toggle	Step Mod 3 Tie 15	1	0	|on
+Step FX	7943	toggle	Step Mod 3 Tie 16	1	0	|on
+Step FX	8952	toggle	Step Mod 3 Rest 1	0	1	|off
+Step FX	8953	toggle	Step Mod 3 Rest 2	0	1	|off
+Step FX	8954	toggle	Step Mod 3 Rest 3	0	1	|off
+Step FX	8955	toggle	Step Mod 3 Rest 4	0	1	|off
+Step FX	8956	toggle	Step Mod 3 Rest 5	0	1	|off
+Step FX	8957	toggle	Step Mod 3 Rest 6	0	1	|off
+Step FX	8958	toggle	Step Mod 3 Rest 7	0	1	|off
+Step FX	8959	toggle	Step Mod 3 Rest 8	0	1	|off
+Step FX	8960	toggle	Step Mod 3 Rest 9	0	1	|off
+Step FX	8961	toggle	Step Mod 3 Rest 10	0	1	|off
+Step FX	8962	toggle	Step Mod 3 Rest 11	0	1	|off
+Step FX	8963	toggle	Step Mod 3 Rest 12	0	1	|off
+Step FX	8964	toggle	Step Mod 3 Rest 13	0	1	|off
+Step FX	8965	toggle	Step Mod 3 Rest 14	0	1	|off
+Step FX	8966	toggle	Step Mod 3 Rest 15	0	1	|off
+Step FX	8967	toggle	Step Mod 3 Rest 16	0	1	|off
+Step FX	-2	unmapped	Filter Cutoff			1937 Hz | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Filter Mix			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Distortion Exciter			0.0 % | slider ambiguous: [15, 16, 26, 206, 208, 211]
+Step FX	-2	unmapped	Distortion Dirt			0.0 % | slider ambiguous: [15, 16, 26, 206, 208, 211]
+Step FX	-2	unmapped	Mod FX Delay			15.1 ms | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Mod FX Rate			0.40 Hz | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Mod FX Depth			50.0 % | slider ambiguous: [23, 25, 27, 36]
+Step FX	-2	unmapped	Mod FX Feedback			0.0 % | slider ambiguous: [15, 16, 26, 206, 208, 211]
+Step FX	-2	unmapped	Mod FX Mix			50.0 % | slider ambiguous: [23, 25, 27, 36]
+Step FX	-2	unmapped	Delay Cutoff			6223 Hz | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Delay Mix			50.0 % | slider ambiguous: [23, 25, 27, 36]
+Step FX	-2	unmapped	Delay L Rate			1/4 | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Delay R Rate			1/8d | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Reverb Time			1250 ms | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Master Mix			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Master Output			1.5 dB | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	XY Pad X Depth 1			40 % | slider ambiguous: [167, 203]
+Step FX	-2	unmapped	XY Pad X Depth 2			0 % | slider ambiguous: [169, 185]
+Step FX	-2	unmapped	XY Pad Y Depth 2			0 % | slider ambiguous: [169, 185]
+Step FX	-2	unmapped	Step Mod 1 Depth			39.8 % | slider ambiguous: [167, 203]
+Step FX	-2	unmapped	Step Mod 1 Swing			50.0 % | slider ambiguous: [23, 25, 27, 36]
+Step FX	-2	unmapped	Step Mod 1 Attack Curve			0.00 | slider ambiguous: [15, 16, 26, 206, 208, 211]
+Step FX	-2	unmapped	Step Mod 1 Release Curve			0.00 | slider ambiguous: [15, 16, 26, 206, 208, 211]
+Step FX	-2	unmapped	Step Mod 1 Value 1			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 4			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 6			44.2 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 7			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 8			47.1 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 9			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 10			62.4 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 12			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 13			62.7 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 14			41.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Value 15			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 1			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 2			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 3			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 4			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 5			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 6			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 7			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 8			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 9			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 10			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 11			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 12			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 13			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 14			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 15			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 1 Length 16			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Depth			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Swing			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Attack			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Attack Curve			0.00 | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Hold			0.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Release			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Release Curve			0.00 | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Num Steps			16 steps | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 1			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 2			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 3			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 4			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 5			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 6			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 7			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 8			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 9			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 10			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 11			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 12			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 13			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 14			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 15			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Value 16			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 1			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 2			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 3			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 4			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 5			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 6			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 7			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 8			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 9			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 10			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 11			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 12			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 13			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 14			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 15			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 2 Length 16			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Depth			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Swing			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Attack			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Attack Curve			0.00 | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Hold			0.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Release			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Release Curve			0.00 | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Num Steps			16 steps | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 1			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 2			69.1 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 3			85.4 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 4			96.2 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 5			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 6			96.2 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 7			85.4 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 8			69.1 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 9			50.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 10			30.9 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 11			14.6 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 12			3.8 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 13			0.0 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 14			3.8 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 15			14.6 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Value 16			30.9 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 1			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 2			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 3			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 4			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 5			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 6			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 7			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 8			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 9			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 11			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 12			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 13			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 14			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Step Mod 3 Length 15			100 % | slider: no unique float (non-linear/unit?): candidates [5, 6, 15, 16, 23, 24, 25, 26]
+Step FX	-2	unmapped	Delay Sync			on | toggle changed 3 floats [37, 38, 39]: 1->0, 0.25->500, 0.1875->370
+Step FX	-2	unmapped	Filter Type			LP 24dB Edgy | pop-up (unverified):
+Step FX	-2	unmapped	Delay Mode			LP+LoCut | pop-up (unverified):
+Step FX	-2	unmapped	Reverb Mode			Hall | pop-up (unverified):
+Step FX	-2	unmapped	XY Pad X Target 1			Step Mod 1 Depth | pop-up (unverified):
+Step FX	-2	unmapped	XY Pad X Target 2			None | pop-up (unverified):
+Step FX	-2	unmapped	XY Pad Y Target 1			Reverb Mix | pop-up (unverified):
+Step FX	-2	unmapped	XY Pad Y Target 2			None | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 1 Target			Reverb Mix | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 1 Rate			1/16 | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 2 Target			Gate Mix | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 2 Rate			1/16 | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 3 Target			Pan | pop-up (unverified):
+Step FX	-2	unmapped	Step Mod 3 Rate			1/16 | pop-up (unverified):
+Step FX	0	untied		0		
+Step FX	1	untied		0		
+Step FX	2	untied		0		
+Step FX	4	untied		7		
+Step FX	5	untied		0.662		
+Step FX	7	untied		1		
+Step FX	8	untied		0		
+Step FX	9	untied		0		
+Step FX	10	untied		0		
+Step FX	11	untied		0		
+Step FX	12	untied		0		
+Step FX	13	untied		0		
+Step FX	15	untied		0		
+Step FX	16	untied		0		
+Step FX	17	untied		0		
+Step FX	18	untied		0		
+Step FX	19	untied		0		
+Step FX	20	untied		0		
+Step FX	21	untied		0		
+Step FX	23	untied		0.5		
+Step FX	24	untied		0.1		
+Step FX	25	untied		0.5		
+Step FX	26	untied		0		
+Step FX	27	untied		0.5		
+Step FX	28	untied		0		
+Step FX	29	untied		0		
+Step FX	30	untied		0		
+Step FX	31	untied		0		
+Step FX	32	untied		0		
+Step FX	35	untied		0.831		
+Step FX	36	untied		0.5		
+Step FX	37	untied		1		
+Step FX	38	untied		0.25		
+Step FX	39	untied		0.1875		
+Step FX	40	untied		3		
+Step FX	41	untied		0		
+Step FX	42	untied		0		
+Step FX	43	untied		0		
+Step FX	44	untied		0		
+Step FX	45	untied		0		
+Step FX	47	untied		0.164		
+Step FX	49	untied		2		
+Step FX	50	untied		0		
+Step FX	51	untied		0		
+Step FX	52	untied		0		
+Step FX	53	untied		0		
+Step FX	54	untied		0		
+Step FX	56	untied		1		
+Step FX	57	untied		0.82		
+Step FX	58	untied		0		
+Step FX	59	untied		0		
+Step FX	60	untied		0		
+Step FX	61	untied		0		
+Step FX	62	untied		0		
+Step FX	63	untied		0		
+Step FX	64	untied		0		
+Step FX	65	untied		0		
+Step FX	66	untied		0		
+Step FX	67	untied		0		
+Step FX	68	untied		0		
+Step FX	69	untied		0		
+Step FX	70	untied		0		
+Step FX	71	untied		0		
+Step FX	72	untied		0		
+Step FX	73	untied		0		
+Step FX	74	untied		0		
+Step FX	75	untied		0		
+Step FX	76	untied		0		
+Step FX	77	untied		0		
+Step FX	78	untied		0		
+Step FX	79	untied		0		
+Step FX	80	untied		0		
+Step FX	81	untied		0		
+Step FX	82	untied		0		
+Step FX	83	untied		0		
+Step FX	84	untied		0		
+Step FX	85	untied		0		
+Step FX	86	untied		0		
+Step FX	87	untied		0		
+Step FX	88	untied		0		
+Step FX	89	untied		0		
+Step FX	90	untied		0		
+Step FX	91	untied		0		
+Step FX	92	untied		0		
+Step FX	93	untied		0		
+Step FX	94	untied		0		
+Step FX	95	untied		0		
+Step FX	96	untied		0		
+Step FX	97	untied		0		
+Step FX	98	untied		0		
+Step FX	99	untied		0		
+Step FX	100	untied		0		
+Step FX	101	untied		0		
+Step FX	102	untied		0		
+Step FX	103	untied		0		
+Step FX	104	untied		0		
+Step FX	105	untied		0		
+Step FX	106	untied		0		
+Step FX	107	untied		0		
+Step FX	108	untied		0		
+Step FX	109	untied		0		
+Step FX	110	untied		0		
+Step FX	111	untied		0		
+Step FX	112	untied		0		
+Step FX	113	untied		0		
+Step FX	114	untied		0		
+Step FX	115	untied		0		
+Step FX	116	untied		0		
+Step FX	117	untied		0		
+Step FX	118	untied		0		
+Step FX	119	untied		0		
+Step FX	120	untied		0		
+Step FX	121	untied		0		
+Step FX	122	untied		0		
+Step FX	123	untied		0		
+Step FX	124	untied		0		
+Step FX	125	untied		0		
+Step FX	126	untied		0		
+Step FX	127	untied		0		
+Step FX	128	untied		0		
+Step FX	129	untied		0		
+Step FX	130	untied		0		
+Step FX	131	untied		0		
+Step FX	132	untied		0		
+Step FX	133	untied		0		
+Step FX	134	untied		0		
+Step FX	135	untied		0		
+Step FX	136	untied		0		
+Step FX	137	untied		0		
+Step FX	138	untied		0		
+Step FX	139	untied		0		
+Step FX	140	untied		0		
+Step FX	141	untied		0		
+Step FX	142	untied		0		
+Step FX	143	untied		0		
+Step FX	144	untied		0		
+Step FX	145	untied		0		
+Step FX	146	untied		0		
+Step FX	147	untied		0		
+Step FX	148	untied		0		
+Step FX	149	untied		0		
+Step FX	150	untied		0		
+Step FX	151	untied		0		
+Step FX	152	untied		0		
+Step FX	153	untied		0		
+Step FX	154	untied		0		
+Step FX	155	untied		0		
+Step FX	156	untied		0		
+Step FX	157	untied		0		
+Step FX	158	untied		0		
+Step FX	159	untied		0		
+Step FX	160	untied		0		
+Step FX	161	untied		0		
+Step FX	166	untied		204		
+Step FX	167	untied		0.4		
+Step FX	168	untied		62		
+Step FX	169	untied		0		
+Step FX	170	untied		0		
+Step FX	171	untied		0		
+Step FX	172	untied		0		
+Step FX	173	untied		0		
+Step FX	174	untied		0		
+Step FX	175	untied		0		
+Step FX	176	untied		0		
+Step FX	177	untied		0		
+Step FX	178	untied		0		
+Step FX	179	untied		0		
+Step FX	180	untied		0		
+Step FX	181	untied		0		
+Step FX	182	untied		49		
+Step FX	184	untied		62		
+Step FX	185	untied		0		
+Step FX	186	untied		0		
+Step FX	187	untied		0		
+Step FX	188	untied		0		
+Step FX	189	untied		0		
+Step FX	190	untied		0		
+Step FX	191	untied		0		
+Step FX	192	untied		0		
+Step FX	193	untied		0		
+Step FX	194	untied		0		
+Step FX	195	untied		0		
+Step FX	196	untied		0		
+Step FX	197	untied		0		
+Step FX	198	untied		0		
+Step FX	199	untied		0		
+Step FX	200	untied		0		
+Step FX	202	untied		49		
+Step FX	203	untied		0.398		
+Step FX	204	untied		0		
+Step FX	205	untied		1.016		
+Step FX	206	untied		0		
+Step FX	208	untied		0		
+Step FX	211	untied		0		
+Step FX	212	untied		0		
+Step FX	213	untied		0		
+Step FX	214	untied		0		
+Step FX	216	untied		1		
+Step FX	219	untied		1		
+Step FX	220	untied		0.653		
+Step FX	221	untied		0.442		
+Step FX	222	untied		1		
+Step FX	223	untied		0.471		
+Step FX	224	untied		1		
+Step FX	225	untied		0.624		
+Step FX	226	untied		0.462		
+Step FX	227	untied		1		
+Step FX	228	untied		0.627		
+Step FX	229	untied		0.41		
+Step FX	230	untied		1		
+Step FX	231	untied		0.457		
+Step FX	232	untied		1		
+Step FX	233	untied		1		
+Step FX	234	untied		1		
+Step FX	235	untied		1		
+Step FX	236	untied		1		
+Step FX	237	untied		1		
+Step FX	238	untied		1		
+Step FX	239	untied		1		
+Step FX	240	untied		1		
+Step FX	241	untied		1		
+Step FX	242	untied		1		
+Step FX	243	untied		1		
+Step FX	244	untied		1		
+Step FX	245	untied		1		
+Step FX	246	untied		1		
+Step FX	247	untied		1		
+Step FX	248	untied		1		
+Step FX	249	untied		1		
+Step FX	250	untied		1		
+Step FX	251	untied		1		
+Step FX	252	untied		1		
+Step FX	253	untied		1		
+Step FX	254	untied		1		
+Step FX	255	untied		1		
+Step FX	256	untied		1		
+Step FX	257	untied		1		
+Step FX	258	untied		1		
+Step FX	259	untied		1		
+Step FX	260	untied		1		
+Step FX	261	untied		1		
+Step FX	262	untied		1		
+Step FX	263	untied		1		
+Step FX	264	untied		1		
+Step FX	265	untied		1		
+Step FX	266	untied		1		
+Step FX	267	untied		1		
+Step FX	268	untied		1		
+Step FX	269	untied		1		
+Step FX	270	untied		1		
+Step FX	271	untied		1		
+Step FX	272	untied		1		
+Step FX	273	untied		1		
+Step FX	274	untied		1		
+Step FX	275	untied		1		
+Step FX	276	untied		1		
+Step FX	277	untied		1		
+Step FX	278	untied		1		
+Step FX	279	untied		1		
+Step FX	280	untied		1		
+Step FX	281	untied		1		
+Step FX	282	untied		1		
+Step FX	283	untied		1		
+Step FX	284	untied		1		
+Step FX	285	untied		1		
+Step FX	286	untied		1		
+Step FX	287	untied		1		
+Step FX	288	untied		1		
+Step FX	289	untied		1		
+Step FX	290	untied		1		
+Step FX	291	untied		1		
+Step FX	292	untied		1		
+Step FX	293	untied		1		
+Step FX	294	untied		1		
+Step FX	295	untied		1		
+Step FX	296	untied		1		
+Step FX	297	untied		1		
+Step FX	298	untied		1		
+Step FX	299	untied		1		
+Step FX	300	untied		1		
+Step FX	301	untied		1		
+Step FX	302	untied		1		
+Step FX	303	untied		1		
+Step FX	304	untied		1		
+Step FX	305	untied		1		
+Step FX	306	untied		1		
+Step FX	307	untied		1		
+Step FX	308	untied		1		
+Step FX	309	untied		1		
+Step FX	310	untied		1		
+Step FX	311	untied		1		
+Step FX	312	untied		1		
+Step FX	313	untied		1		
+Step FX	314	untied		1		
+Step FX	315	untied		1		
+Step FX	316	untied		1		
+Step FX	317	untied		1		
+Step FX	318	untied		1		
+Step FX	319	untied		1		
+Step FX	320	untied		1		
+Step FX	321	untied		1		
+Step FX	322	untied		1		
+Step FX	323	untied		1		
+Step FX	324	untied		1		
+Step FX	325	untied		1		
+Step FX	326	untied		1		
+Step FX	327	untied		1		
+Step FX	328	untied		1		
+Step FX	329	untied		1		
+Step FX	330	untied		1		
+Step FX	331	untied		1		
+Step FX	332	untied		1		
+Step FX	333	untied		1		
+Step FX	334	untied		1		
+Step FX	335	untied		1		
+Step FX	336	untied		1		
+Step FX	337	untied		1		
+Step FX	338	untied		1		
+Step FX	339	untied		1		
+Step FX	340	untied		1		
+Step FX	341	untied		1		
+Step FX	342	untied		1		
+Step FX	343	untied		1		
+Step FX	344	untied		0		
+Step FX	345	untied		0		
+Step FX	346	untied		0		
+Step FX	347	untied		0		
+Step FX	348	untied		0		
+Step FX	349	untied		0		
+Step FX	350	untied		0		
+Step FX	351	untied		0		
+Step FX	352	untied		0		
+Step FX	353	untied		0		
+Step FX	354	untied		0		
+Step FX	355	untied		0		
+Step FX	356	untied		0		
+Step FX	357	untied		0		
+Step FX	358	untied		0		
+Step FX	359	untied		0		
+Step FX	360	untied		0		
+Step FX	361	untied		0		
+Step FX	362	untied		0		
+Step FX	363	untied		0		
+Step FX	364	untied		0		
+Step FX	365	untied		0		
+Step FX	366	untied		0		
+Step FX	367	untied		0		
+Step FX	368	untied		0		
+Step FX	369	untied		0		
+Step FX	370	untied		0		
+Step FX	371	untied		0		
+Step FX	372	untied		0		
+Step FX	373	untied		0		
+Step FX	374	untied		0		
+Step FX	375	untied		0		
+Step FX	376	untied		0		
+Step FX	377	untied		0		
+Step FX	378	untied		0		
+Step FX	379	untied		0		
+Step FX	380	untied		0		
+Step FX	381	untied		0		
+Step FX	382	untied		0		
+Step FX	383	untied		0		
+Step FX	384	untied		0		
+Step FX	385	untied		0		
+Step FX	386	untied		0		
+Step FX	387	untied		0		
+Step FX	388	untied		0		
+Step FX	389	untied		0		
+Step FX	390	untied		0		
+Step FX	391	untied		0		
+Step FX	392	untied		0		
+Step FX	393	untied		0		
+Step FX	394	untied		0		
+Step FX	395	untied		0		
+Step FX	396	untied		0		
+Step FX	397	untied		0		
+Step FX	398	untied		0		
+Step FX	399	untied		0		
+Step FX	400	untied		0		
+Step FX	401	untied		0		
+Step FX	402	untied		0		
+Step FX	403	untied		0		
+Step FX	404	untied		0		
+Step FX	405	untied		0		
+Step FX	406	untied		0		
+Step FX	407	untied		0		
+Step FX	408	untied		0		
+Step FX	409	untied		0		
+Step FX	410	untied		0		
+Step FX	411	untied		0		
+Step FX	412	untied		0		
+Step FX	413	untied		0		
+Step FX	414	untied		0		
+Step FX	415	untied		0		
+Step FX	416	untied		0		
+Step FX	417	untied		0		
+Step FX	418	untied		0		
+Step FX	419	untied		0		
+Step FX	420	untied		0		
+Step FX	421	untied		0		
+Step FX	422	untied		0		
+Step FX	423	untied		0		
+Step FX	424	untied		0		
+Step FX	425	untied		0		
+Step FX	426	untied		0		
+Step FX	427	untied		0		
+Step FX	428	untied		0		
+Step FX	429	untied		0		
+Step FX	430	untied		0		
+Step FX	431	untied		0		
+Step FX	432	untied		0		
+Step FX	433	untied		0		
+Step FX	434	untied		0		
+Step FX	435	untied		0		
+Step FX	436	untied		0		
+Step FX	437	untied		0		
+Step FX	438	untied		0		
+Step FX	439	untied		0		
+Step FX	440	untied		0		
+Step FX	441	untied		0		
+Step FX	442	untied		0		
+Step FX	443	untied		0		
+Step FX	444	untied		0		
+Step FX	445	untied		0		
+Step FX	446	untied		0		
+Step FX	447	untied		0		
+Step FX	448	untied		0		
+Step FX	449	untied		0		
+Step FX	450	untied		0		
+Step FX	451	untied		0		
+Step FX	452	untied		0		
+Step FX	453	untied		0		
+Step FX	454	untied		0		
+Step FX	455	untied		0		
+Step FX	456	untied		0		
+Step FX	457	untied		0		
+Step FX	458	untied		0		
+Step FX	459	untied		0		
+Step FX	460	untied		0		
+Step FX	461	untied		0		
+Step FX	462	untied		0		
+Step FX	463	untied		0		
+Step FX	464	untied		0		
+Step FX	465	untied		0		
+Step FX	466	untied		0		
+Step FX	467	untied		0		
+Step FX	468	untied		0		
+Step FX	469	untied		0		
+Step FX	470	untied		0		
+Step FX	471	untied		0		
+Step FX	472	untied		0		
+Step FX	473	untied		0		
+Step FX	474	untied		0		
+Step FX	475	untied		0		
+Step FX	476	untied		0		
+Step FX	477	untied		0		
+Step FX	478	untied		0		
+Step FX	479	untied		0		
+Step FX	480	untied		0		
+Step FX	481	untied		0		
+Step FX	482	untied		0		
+Step FX	483	untied		0		
+Step FX	484	untied		0		
+Step FX	485	untied		0		
+Step FX	486	untied		0		
+Step FX	487	untied		0		
+Step FX	488	untied		0		
+Step FX	489	untied		0		
+Step FX	490	untied		0		
+Step FX	491	untied		0		
+Step FX	492	untied		0		
+Step FX	493	untied		0		
+Step FX	494	untied		0		
+Step FX	495	untied		0		
+Step FX	496	untied		0		
+Step FX	497	untied		0		
+Step FX	498	untied		0		
+Step FX	499	untied		0		
+Step FX	500	untied		0		
+Step FX	501	untied		0		
+Step FX	502	untied		0		
+Step FX	503	untied		0		
+Step FX	504	untied		0		
+Step FX	505	untied		0		
+Step FX	506	untied		0		
+Step FX	507	untied		0		
+Step FX	508	untied		0		
+Step FX	509	untied		0		
+Step FX	510	untied		0		
+Step FX	511	untied		0		
+Stereo Delay	-1	block	STEREO-DELAY-PARAM-MAP.txt	32		
+Stereo Delay	2	slider	Left Delay Time	500	535	535 ms|500 ms
+Stereo Delay	3	slider	Right Delay Time	250	266	266 ms|250 ms
+Stereo Delay	10	toggle	Beat Sync	1	0	|on
+Stereo Delay	17	toggle	Left Feedback Phase	1	-1	|Normal/Inv = Normal
+Stereo Delay	18	toggle	Right Feedback Phase	1	-1	|Normal/Inv = Normal
+Stereo Delay	19	toggle	Crossfeed L->R Phase	1	-1	|Normal/Inv = Normal
+Stereo Delay	20	toggle	Crossfeed R->L Phase	1	-1	|Normal/Inv = Normal
+Stereo Delay	26	toggle	Stereo Link	0	1	|off
+Stereo Delay	-2	unmapped	Left Mix			30 % | slider ambiguous: [0, 1]
+Stereo Delay	-2	unmapped	Right Mix			30 % | slider ambiguous: [0, 1]
+Stereo Delay	-2	unmapped	Left Feedback			35 % | slider ambiguous: [4, 5]
+Stereo Delay	-2	unmapped	Right Feedback			35 % | slider ambiguous: [4, 5]
+Stereo Delay	-2	unmapped	Crossfeed L->R			0 % | slider ambiguous: [6, 7]
+Stereo Delay	-2	unmapped	Crossfeed R->L			0 % | slider ambiguous: [6, 7]
+Stereo Delay	-2	unmapped	Left Deviation			0.00 % | slider ambiguous: [12, 14]
+Stereo Delay	-2	unmapped	Right Deviation			0.00 % | slider ambiguous: [12, 14]
+Stereo Delay	-2	unmapped	Left High Cut			20000 Hz | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Stereo Delay	-2	unmapped	Left Low Cut			20 Hz | slider ambiguous: [23, 25]
+Stereo Delay	-2	unmapped	Right High Cut			20000 Hz | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Stereo Delay	-2	unmapped	Right Low Cut			20 Hz | slider ambiguous: [23, 25]
+Stereo Delay	-2	unmapped	Left Sync Time			0.25 | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Stereo Delay	-2	unmapped	Right Sync Time			0.12 | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Stereo Delay	-2	unmapped	Left Note			1/4 | pop-up (unverified):
+Stereo Delay	-2	unmapped	Right Note			1/8 | pop-up (unverified):
+Stereo Delay	-2	unmapped	Left Input			Left | pop-up (unverified):
+Stereo Delay	-2	unmapped	Right Input			Right | pop-up (unverified):
+Stereo Delay	-2	unmapped	Routing Preset			Straight | pop-up (unverified):
+Stereo Delay	0	untied		30		
+Stereo Delay	1	untied		30		
+Stereo Delay	4	untied		35		
+Stereo Delay	5	untied		35		
+Stereo Delay	6	untied		0		
+Stereo Delay	7	untied		0		
+Stereo Delay	8	untied		0		
+Stereo Delay	9	untied		0		
+Stereo Delay	11	untied		4		
+Stereo Delay	12	untied		4.44089e-16		
+Stereo Delay	13	untied		8		
+Stereo Delay	14	untied		4.44089e-16		
+Stereo Delay	15	untied		1		
+Stereo Delay	16	untied		2		
+Stereo Delay	21	untied		0		
+Stereo Delay	22	untied		20000		
+Stereo Delay	23	untied		20		
+Stereo Delay	24	untied		20000		
+Stereo Delay	25	untied		20		
+Stereo Delay	31	untied		0		
+Stereo Spread	-1	block	STEREO-SPREAD-PARAM-MAP.txt	10		
+Stereo Spread	0	slider	Lower Frequency	20	40	40 Hz|20 Hz
+Stereo Spread	-2	unmapped	Upper Frequency			20000 Hz | slider: no unique float (non-linear/unit?): candidates [0]
+Stereo Spread	-2	unmapped	Order			12 | slider: no unique float (non-linear/unit?): candidates [0]
+Stereo Spread	-2	unmapped	Lower Intensity			100 % | slider: no unique float (non-linear/unit?): candidates [0]
+Stereo Spread	-2	unmapped	Upper Intensity			100 % | slider: no unique float (non-linear/unit?): candidates [0]
+Stereo Spread	1	untied		20000		
+Stereo Spread	2	untied		12		
+Stereo Spread	3	untied		100		
+Stereo Spread	4	untied		100		
+Stereo Spread	5	untied		-9.88152e-22		
+Stereo Spread	7	untied		1.29987e-12		
+Stereo Spread	9	untied		0		
+SubBass	-1	block	SubBass.txt	14		
+SubBass	0	slider	Dry	100	80	80 %|100 %
+SubBass	1	slider	Freq Mix	57	67	67|57
+SubBass	4	slider	Center High	130	180	180 Hz|130 Hz
+SubBass	5	slider	Bandwidth High	0.26	2	2.00 Oct|0.26 Oct
+SubBass	6	slider	Center Low	100	140	140 Hz|100 Hz
+SubBass	7	slider	Bandwidth Low	0.33	2	2.00 Oct|0.33 Oct
+SubBass	8	slider	Wet	110	162	162.0 %|110.0 %
+SubBass	-2	unmapped	Ratio High			2 | slider ambiguous [2, 3]:
+SubBass	-2	unmapped	Ratio Low			2 | slider ambiguous [2, 3]:
+SubBass	2	untied		8		
+SubBass	3	untied		8		
+SubBass	12	untied		-155.191		
+SubBass	13	untied		0		
+Tape Delay	-1	block	TAPE-DELAY-PARAM-MAP.txt	30		
+Tape Delay	3	slider	Feedback	61	71	71 %|61 %
+Tape Delay	4	slider	High Cut	1500	2600	2600 Hz|1500 Hz
+Tape Delay	5	slider	Low Cut	520	920	920 Hz|520 Hz
+Tape Delay	6	toggle	Tempo Sync	1	0	|Free/Sync = Sync
+Tape Delay	8	slider	Deviation	4.44089e-16	3.33333	+3.33 %|0.00 %
+Tape Delay	9	slider	Smoothing	40	140	140 ms|40 ms
+Tape Delay	10	slider	Flutter Rate	1.6	2.6	2.6 Hz|1.6 Hz
+Tape Delay	11	slider	Flutter Intensity	13	23	23 %|13 %
+Tape Delay	12	slider	LFO Rate	0.38	0.58	0.58 Hz|0.38 Hz
+Tape Delay	13	slider	LFO Intensity	50	60	60 %|50 %
+Tape Delay	14	toggle	Freeze	0	1	|off
+Tape Delay	19	slider	Dry	90	100	100 %|90 %
+Tape Delay	20	slider	Wet	30	40	40 %|30 %
+Tape Delay	21	slider	Clip Threshold	-5.4	-3.4	-3.4 dB|-5.4 dB
+Tape Delay	22	slider	Delay Time	666.62	516.693	516.7 ms|666.6 ms
+Tape Delay	24	toggle	Tape Head Mode	0	1	|Clean/Diffuse = Clean
+Tape Delay	-2	unmapped	Sync Time			0.25 | slider: no unique float (non-linear/unit?): candidates [3, 4, 5, 8, 9, 10, 11, 12]
+Tape Delay	-2	unmapped	Note			1/4 | pop-up (unverified):
+Tape Delay	0	untied		0		
+Tape Delay	1	untied		0		
+Tape Delay	2	untied		0		
+Tape Delay	7	untied		4		
+Tape Delay	15	untied		120		
+Tape Delay	16	untied		0		
+Tape Delay	17	untied		0		
+Tape Delay	18	untied		0		
+Tape Delay	23	untied		0		
+Tape Delay	25	untied		2.25378e-19		
+Tape Delay	29	untied		0		
+Test Oscillator	-1	block	TEST-OSCILLATOR-PARAM-MAP.txt	18		
+Test Oscillator	2	slider	Frequency	1000	1500	1500.0 Hz|1000.0 Hz
+Test Oscillator	4	slider	Sweep Time	10	15	15.0 s|10.0 s
+Test Oscillator	5	slider	Sweep Start Freq	20	36	36 Hz|20 Hz
+Test Oscillator	6	slider	Sweep End Freq	20000	6300	6300 Hz|20000 Hz
+Test Oscillator	7	toggle	Sweep Trigger	0	1	|off
+Test Oscillator	8	pop-up	Sweep Mode	0	1	Logarithmic|Linear
+Test Oscillator	9	slider	Level	-12	-2	-2 dB|-12 dB
+Test Oscillator	-2	unmapped	AntiAlias			On | slider: no unique float:
+Test Oscillator	-2	unmapped	Decorrelated Noise			Off | slider: no unique float:
+Test Oscillator	-2	unmapped	Waveform			Sine | toggle: no float changed (not stored / not pressable): Waveform popup -> White Noise 0
+Test Oscillator	-2	unmapped	Sweep On/Off			off | toggle changed 2 floats [0, 3]: 0->1, 0->1
+Test Oscillator	-2	unmapped	Sweep Repeat			Single | toggle: no float changed (not stored / not pressable): Sweep Repeat popup -> Continuous 0
+Test Oscillator	-2	unmapped	Dim			off | toggle changed 2 floats [10, 11]: 0->1, 0->1
+Test Oscillator	0	untied		0		
+Test Oscillator	1	untied		1		
+Test Oscillator	3	untied		0		
+Test Oscillator	10	untied		0		
+Test Oscillator	11	untied		0		
+Test Oscillator	12	untied		0		
+Test Oscillator	15	untied		-6.22333e-28		
+Test Oscillator	16	untied		8.59803e-39		
+Test Oscillator	17	untied		0		
+The Vibe	-1	block	The Vibe.txt	10		
+The Vibe	2	slider	Rate	1.7	2.7	2.70 Hz|1.70 Hz
+The Vibe	3	slider	Depth	100	80	80 %|100 %
+The Vibe	-2	unmapped	Sync			off | toggle changed 2 floats [1, 2]: 0->1, 0.7->0.75
+The Vibe	-2	unmapped	Type			V2 | toggle: no float changed (not stored / not pressable): Type popup -> C2 0
+The Vibe	0	untied		1		
+The Vibe	1	untied		0		
+The Vibe	4	untied		3		
+The Vibe	5	untied		-1.12387e-14		
+The Vibe	8	untied		56466.1		
+The Vibe	9	untied		0		
+Tie Dye Delay	-1	block	Tie Dye Delay.txt	13		
+Tie Dye Delay	3	slider	Feedback	81	90.5	90.5 %|81.0 %
+Tie Dye Delay	4	slider	Mix	20	25	25.0 %|20.0 %
+Tie Dye Delay	5	slider	Tone	65	75	75|65
+Tie Dye Delay	6	toggle	Type	1	0	|Dark/Bright = Bright
+Tie Dye Delay	7	toggle	Input Listen	0	1	|off
+Tie Dye Delay	-2	unmapped	Time			1/8d | slider: no unique float:
+Tie Dye Delay	-2	unmapped	Sync			on | toggle changed 2 floats [1, 2]: 1->0, 0.125->250
+Tie Dye Delay	0	untied		1		
+Tie Dye Delay	1	untied		1		
+Tie Dye Delay	2	untied		0.333333		
+Tie Dye Delay	8	untied		9.93059e-29		
+Tie Dye Delay	11	untied		25993.2		
+Tie Dye Delay	12	untied		0		
+Total Tremolo	-1	block	TOTAL-TREMOLO-PARAM-MAP.txt	17		
+Total Tremolo	3	slider	Depth	80	90	90 %|80 %
+Total Tremolo	4	slider	Wave	8	18	18|8
+Total Tremolo	5	slider	Smoothing	30	40	40|30
+Total Tremolo	6	slider	Volume	3	4	4.00 dB|3.00 dB
+Total Tremolo	7	toggle	Speed Up	0	1	|off
+Total Tremolo	8	toggle	Slow Down	0	1	|off
+Total Tremolo	-2	unmapped	Rate			1/4t | slider: no unique float (non-linear/unit?): candidates [2, 3, 4, 5, 6]
+Total Tremolo	-2	unmapped	Sync			on | toggle changed 2 floats [1, 2]: 1->0, 0.09375->5.3
+Total Tremolo	-2	unmapped	Speed			Double | pop-up (unverified):
+Total Tremolo	0	untied		1		
+Total Tremolo	1	untied		1		
+Total Tremolo	2	untied		0.166667		
+Total Tremolo	9	untied		2		
+Total Tremolo	10	untied		0		
+Total Tremolo	11	untied		1		
+Total Tremolo	14	untied		3478.54		
+Total Tremolo	16	untied		0		
+Trem-O-Tone	-1	block	Trem-O-Tone.txt	10		
+Trem-O-Tone	3	slider	Depth	100	80	80 %|100 %
+Trem-O-Tone	4	slider	Level	2	3	3.0 dB|2.0 dB
+Trem-O-Tone	4	slider	Rate	3	1	1/8d|1/8t
+Trem-O-Tone	-2	unmapped	Sync			on | toggle changed 2 floats [1, 2]: 1->0, 0.1875->2.7
+Trem-O-Tone	0	untied		1		
+Trem-O-Tone	1	untied		1		
+Trem-O-Tone	2	untied		0.0833333		
+Trem-O-Tone	5	untied		5.72175e-11		
+Trem-O-Tone	7	untied		1.42965e-33		
+Trem-O-Tone	9	untied		0		
+Tremolo	-1	block	TREMOLO-PARAM-MAP.txt	14		
+Tremolo	2	slider	Symmetry	50	60	60 %|50 %
+Tremolo	6	slider	Depth	0	100	100 %|100 %
+Tremolo	6	slider	Smoothing	0	100	100 %|100 %
+Tremolo	6	slider	Offset	0	100	100 °|0 °
+Tremolo	-2	unmapped	Rate			1/4 | slider: no unique float (non-linear/unit?): candidates [1, 2, 6]
+Tremolo	-2	unmapped	Stereophase			180 ° | slider: no unique float (non-linear/unit?): candidates [1, 2, 6]
+Tremolo	-2	unmapped	Sync			on | toggle changed 2 floats [1, 8]: -12->2.67, 1->0
+Tremolo	0	untied		100		
+Tremolo	1	untied		-14		
+Tremolo	3	untied		100		
+Tremolo	4	untied		180		
+Tremolo	5	untied		0		
+Tremolo	7	untied		0		
+Tremolo	8	untied		1		
+Tremolo	9	untied		-6.11387e-24		
+Tremolo	11	untied		-1.4506e-19		
+Tremolo	12	untied		-7.76283e-09		
+Tremolo	13	untied		0		
+Tru-Tape Delay	-1	block	TRU-TAPE-DELAY-PARAM-MAP.txt	15		
+Tru-Tape Delay	3	slider	Feedback	68	78	78.0 %|68.0 %
+Tru-Tape Delay	4	slider	Mix	19.5	24.5	24.5 %|19.5 %
+Tru-Tape Delay	5	slider	Hi Cut	1600	1800	1800 Hz|1600 Hz
+Tru-Tape Delay	6	slider	Lo Cut	170	220	220 Hz|170 Hz
+Tru-Tape Delay	7	slider	Dirt	82	92	92|82
+Tru-Tape Delay	8	slider	Flutter	80	90	90|80
+Tru-Tape Delay	9	toggle	Mode	0	1	|Normal/Reverse = Normal
+Tru-Tape Delay	-2	unmapped	Time			1/4 | slider: no unique float (non-linear/unit?): candidates [2, 3, 4, 5, 6, 7, 8]
+Tru-Tape Delay	-2	unmapped	Sync			on | toggle changed 2 floats [1, 2]: 1->0, 0.375->750
+Tru-Tape Delay	0	untied		1		
+Tru-Tape Delay	1	untied		1		
+Tru-Tape Delay	2	untied		0.25		
+Tru-Tape Delay	10	untied		-1.64386e-07		
+Tru-Tape Delay	14	untied		0		
+Tube Burner	-1	block	Tube Burner.txt	16		
+Tube Burner	1	slider	Drive	22.7	23.7	23.7 dB|22.7 dB
+Tube Burner	2	slider	Low	-3.7	-2.7	-2.7 dB|-3.7 dB
+Tube Burner	3	slider	Mid Freq	530	595	595.0 Hz|530.0 Hz
+Tube Burner	4	slider	Mid Gain	3.2	4.2	4.2 dB|3.2 dB
+Tube Burner	5	slider	High	-5.7	-4.7	-4.7 dB|-5.7 dB
+Tube Burner	6	slider	Tone	4721.56	4968.44	4968.4 Hz|4721.6 Hz
+Tube Burner	7	slider	Bias	0.05	0	0.0|0.1
+Tube Burner	8	slider	Squash	10	15	15.0|10.0
+Tube Burner	9	toggle	Fat	1	0	|on
+Tube Burner	10	slider	Output	-6	-5	-5.0 dB|-6.0 dB
+Tube Burner	0	untied		1		
+Tube Burner	14	untied		2.50748e-13		
+Tube Burner	15	untied		0		
+Tuner	-1	block	Tuner.txt	10		
+Tuner	0	slider	Reference	440	441	441.0 Hz|440.0 Hz
+Tuner	3	toggle	Output Mute	0	1	|off
+Tuner	-2	unmapped	Deviation			0 cents | slider: no unique float:
+Tuner	-2	unmapped	Note			None | slider: no unique float:
+Tuner	1	untied		0		
+Tuner	2	untied		0		
+Tuner	4	untied		0		
+Tuner	9	untied		0		
+Vintage Console EQ	-1	block	VINTAGE-CONSOLE-EQ-PARAM-MAP.txt	20		
+Vintage Console EQ	2	slider	Mid Freq	3.2	3.73333	3.733 kHz|3.200 kHz
+Vintage Console EQ	4	slider	Low Freq	110	137.5	137.500 Hz|110.000 Hz
+Vintage Console EQ	5	slider	Low Cut	50	80	80 Hz|50 Hz
+Vintage Console EQ	6	toggle	High Frequency On	1	0	|on
+Vintage Console EQ	7	toggle	Mid Frequency On	1	0	|on
+Vintage Console EQ	8	toggle	Low Frequency On	1	0	|on
+Vintage Console EQ	9	toggle	High Pass On	0	1	|off
+Vintage Console EQ	10	toggle	Phase	0	1	|Natural/Linear = Natural
+Vintage Console EQ	12	slider	Drive	4	5	5.0|4.0
+Vintage Console EQ	13	toggle	EQ	1	0	|on
+Vintage Console EQ	14	slider	Volume	0	1	+1.0 dB|0.0 dB
+Vintage Console EQ	-2	unmapped	High Gain			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 12, 14]
+Vintage Console EQ	-2	unmapped	Mid Gain			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 12, 14]
+Vintage Console EQ	-2	unmapped	Low Gain			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 12, 14]
+Vintage Console EQ	-2	unmapped	Output Mode			Smooth (Console EQ) | pop-up (unverified):
+Vintage Console EQ	0	untied		0		
+Vintage Console EQ	1	untied		0		
+Vintage Console EQ	3	untied		0		
+Vintage Console EQ	11	untied		2		
+Vintage Console EQ	17	untied		4.66442e-33		
+Vintage Console EQ	19	untied		0		
+Vintage Drive	-1	block	Vintage Drive.txt	10		
+Vintage Drive	1	slider	Drive	30	31	31.0 dB|30.0 dB
+Vintage Drive	2	slider	Tone	2000	2400	2400 Hz|2000 Hz
+Vintage Drive	3	slider	Level	-1	3.3	+3.3 dB|-1.0 dB
+Vintage Drive	4	toggle	Fat	1	0	|on
+Vintage Drive	0	untied		1		
+Vintage Drive	5	untied		3.07291e-37		
+Vintage Drive	7	untied		9.61242e+06		
+Vintage Drive	9	untied		0		
+Vintage Graphic EQ	-1	block	VINTAGE-GRAPHIC-EQ-PARAM-MAP.txt	21		
+Vintage Graphic EQ	10	toggle	Phase	0	1	|Natural/Linear = Natural
+Vintage Graphic EQ	11	slider	Detune	0	10	+10|0
+Vintage Graphic EQ	13	slider	Drive	5	6	6.0|5.0
+Vintage Graphic EQ	14	toggle	In	1	0	|on
+Vintage Graphic EQ	-2	unmapped	16.0K			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	8.0K			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	4.0K			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	2.0K			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	1.0K			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	500			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	250			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	125			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	63			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	31			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	Volume			0.0 dB | slider: no unique float (non-linear/unit?): candidates [0, 1, 2, 3, 4, 5, 6, 7]
+Vintage Graphic EQ	-2	unmapped	Output Mode			Punchy (Graphic EQ) | pop-up (unverified):
+Vintage Graphic EQ	0	untied		0		
+Vintage Graphic EQ	1	untied		0		
+Vintage Graphic EQ	2	untied		0		
+Vintage Graphic EQ	3	untied		0		
+Vintage Graphic EQ	4	untied		0		
+Vintage Graphic EQ	5	untied		0		
+Vintage Graphic EQ	6	untied		0		
+Vintage Graphic EQ	7	untied		0		
+Vintage Graphic EQ	8	untied		0		
+Vintage Graphic EQ	9	untied		0		
+Vintage Graphic EQ	12	untied		1		
+Vintage Graphic EQ	15	untied		0		
+Vintage Graphic EQ	19	untied		1.42444e-29		
+Vintage Graphic EQ	20	untied		0		
+Vintage Tube EQ	-1	block	VINTAGE-TUBE-EQ-PARAM-MAP.txt	28		
+Vintage Tube EQ	1	toggle	In	0	1	|on
+Vintage Tube EQ	9	slider	High Bandwidth	0.5	1.5	1.5|0.5
+Vintage Tube EQ	13	slider	Low Freq	200	250	0.250 kHz|0.200 kHz
+Vintage Tube EQ	15	slider	Dip Freq	0.7	1	1.00 kHz|0.70 kHz
+Vintage Tube EQ	16	slider	Dip Q	0	0.1	0.10|0.00
+Vintage Tube EQ	18	slider	High Freq	1.5	1.75	1.750 kHz|1.500 kHz
+Vintage Tube EQ	21	slider	Drive	4	5	5.0|4.0
+Vintage Tube EQ	-2	unmapped	Low Boost			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	Low Atten			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	High Atten			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	High Atten Sel			20.0 kHz | slider: no unique float (non-linear/unit?): candidates [2, 3, 4, 5, 7, 8, 9, 12]
+Vintage Tube EQ	-2	unmapped	High Boost			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	Low Peak			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	Dip			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	High Peak			0.0 | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	Volume			0.0 dB | slider ambiguous: [2, 3, 5, 7, 12, 14, 17, 22]
+Vintage Tube EQ	-2	unmapped	Phase			Natural/Linear = Natural | toggle: no float changed (not stored / not pressable): Phase radio -> Linear 0
+Vintage Tube EQ	-2	unmapped	Output Mode			Silky (Tube EQ) | pop-up (unverified):
+Vintage Tube EQ	0	untied		0		
+Vintage Tube EQ	2	untied		0		
+Vintage Tube EQ	3	untied		0		
+Vintage Tube EQ	4	untied		60		
+Vintage Tube EQ	5	untied		0		
+Vintage Tube EQ	6	untied		20		
+Vintage Tube EQ	7	untied		0		
+Vintage Tube EQ	8	untied		6		
+Vintage Tube EQ	10	untied		0		
+Vintage Tube EQ	11	untied		1		
+Vintage Tube EQ	12	untied		0		
+Vintage Tube EQ	14	untied		0		
+Vintage Tube EQ	17	untied		0		
+Vintage Tube EQ	19	untied		0		
+Vintage Tube EQ	20	untied		0		
+Vintage Tube EQ	22	untied		0		
+Vintage Tube EQ	23	untied		-5.45058e-30		
+Vintage Tube EQ	25	untied		196171		
+Vintage Tube EQ	26	untied		1.54412e-17		
+Vintage Tube EQ	27	untied		0		
+Vocal Transformer	-1	block	Vocal Transformer.txt	15		
+Vocal Transformer	2	slider	Mix	100	80	80 %|100 %
+Vocal Transformer	3	toggle	Robotize	0	1	|off
+Vocal Transformer	9	order	Fine Pitch			|0 ct
+Vocal Transformer	-2	unmapped	Pitch			0 | slider ambiguous [0, 1, 9]:
+Vocal Transformer	-2	unmapped	Formant			0 | slider ambiguous [0, 1, 9]:
+Vocal Transformer	-2	unmapped	Pitch Base			A 2 | slider: no unique float:
+Vocal Transformer	-2	unmapped	Pitch Tracking			0 % | slider: no unique float:
+Vocal Transformer	-2	unmapped	Glide			0.000 ms | slider ambiguous [6, 7]:
+Vocal Transformer	-2	unmapped	Grain Size			Auto | slider ambiguous [0, 1, 6, 7, 9]:
+Vocal Transformer	-2	unmapped	Formants			Process Always | toggle: no float changed (not stored / not pressable): Formants popup -> Keep Unvoiced Formants 0
+Vocal Transformer	0	untied		10		
+Vocal Transformer	1	untied		10		
+Vocal Transformer	4	untied		0		
+Vocal Transformer	5	untied		0		
+Vocal Transformer	6	untied		10		
+Vocal Transformer	7	untied		10		
+Vocal Transformer	8	untied		0		
+Vocal Transformer	10	untied		7.24405		
+Vocal Transformer	13	untied		4.03139e-29		
+Vocal Transformer	14	untied		0		
+Wham	-1	block	Wham.txt	9		
+Wham	1	slider	Pedal Position	1	0.98	0.980|1.000
+Wham	3	slider	Mix	100	98	98.000|100.000
+Wham	-2	unmapped	Tune			24 | toggle: no float changed (not stored / not pressable): Tune popup -> -24 0
+Wham	0	untied		1		
+Wham	2	untied		24		
+Wham	6	untied		-4.773e-25		
+Wham	7	untied		-3.43342e-27		
+Wham	8	untied		0		
