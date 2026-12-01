@@ -98,17 +98,20 @@ fn nums(line: &str) -> Vec<&str> {
 /// Speed, Held, Flip Flop, Flip Flop 2, Stepped 4, Stepped 8, Stepped 16, Random 1.
 const NOTE_MAP: [usize; 12] = [0, 2, 1, 3, 4, 5, 6, 7, 11, 12, 13, 14];
 /// Perform (Type 6) Ids 0..11 are Studio's PERF_SOURCES 0..11 (Control 1-8, XYPad 1X, 1Y, 2X, 2Y).
-const PERF_N: u32 = 12;
+const PERF_N: u32 = 13; // + Mod Attack (Id 12); Mod Wheel (Perform Id 16) and Pitch Bend (Note Property Id 15) are Studio's MIDI sources
 
 /// Logic's modulator Type / Id -> Studio's source (kind, index). R11: Type 1 = LFO n, Type 9 = Ctrl A..D (Id 0..3);
 /// R12: Type 2 = AHDSR, 3 = MSEG, 4 = Sequencer (Id n), 5 = Note Property, 6 = Perform, 7 / Id 7 = Envelope Follower
-/// (the Arp Sequencer sample read the same Type 7 / Id 7: not told apart). Other types (8 = the arp's own) stay in the text.
+/// (the Arp Sequencer sample read the same Type 7 / Id 7: not told apart); Pitch Bend = 5 / 15 and Mod Wheel = 6 / 16 -> Studio's MIDI sources;
+/// Type 10 = ModMap (Id 0..15) has no Studio source. Other types (8 = the arp's own) stay in the text.
 fn src_of(ty: u32, id: u32) -> Option<(u32, usize)> {
     match ty {
         1 => Some((am::K_LFO, id as usize)),
         2 => Some((am::K_AHD, id as usize)),
         3 => Some((am::K_MSEG, id as usize)),
         4 => Some((am::K_SEQ, id as usize)),
+        5 if id == 15 => Some((am::K_MIDI, 0)),
+        6 if id == 16 => Some((am::K_MIDI, 1)),
         5 => NOTE_MAP.get(id as usize).map(|&i| (am::K_NOTE, i)),
         6 if id < PERF_N => Some((am::K_PERF, id as usize)),
         7 if id == 7 => Some((am::K_ENVF, 0)),
@@ -127,6 +130,8 @@ fn type_of(kind: u32, idx: usize) -> Option<(u32, u32)> {
         am::K_NOTE => NOTE_MAP.iter().position(|&n| n == idx).map(|p| (5, p as u32)),
         am::K_PERF if (idx as u32) < PERF_N => Some((6, idx as u32)),
         am::K_ENVF if idx == 0 => Some((7, 7)),
+        am::K_MIDI if idx == 0 => Some((5, 15)),
+        am::K_MIDI if idx == 1 => Some((6, 16)),
         am::K_MIDI if idx >= 2 => Some((9, idx as u32 - 2)),
         _ => None,
     }

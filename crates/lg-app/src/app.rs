@@ -469,7 +469,12 @@ impl App {
         match path {
             Some(p) => app.open_path(&p),
             None => {
-                app.set_project(crate::demo::song(), true);
+                // (the demo song only for scripted runs; a real launch starts empty, never on a demo)
+                if app.automated {
+                    app.set_project(crate::demo::song(), true);
+                } else {
+                    app.set_project(crate::demo::empty(), false);
+                }
                 // (after the first frames: Alt held then starts without a project, launchkeys.rs)
                 if app.automated {
                     crate::prefs::startup(&mut app);
@@ -715,7 +720,7 @@ impl App {
             Err(e) => {
                 self.tell(format!("Couldn't open {}: {e}", p.display()));
                 if self.project.is_none() {
-                    self.set_project(crate::demo::song(), true);
+                    self.set_project(crate::demo::empty(), false);
                 }
             }
         }

@@ -138,6 +138,7 @@ fn mod_sources_to_filter1_cutoff() {
         (5, 8, am::K_NOTE, 11), (5, 9, am::K_NOTE, 12), (5, 10, am::K_NOTE, 13), (5, 11, am::K_NOTE, 14),
         (6, 0, am::K_PERF, 0), (6, 7, am::K_PERF, 7), (6, 8, am::K_PERF, 8), (6, 11, am::K_PERF, 11),
         (7, 7, am::K_ENVF, 0),
+        (5, 15, am::K_MIDI, 0), (6, 16, am::K_MIDI, 1), (6, 12, am::K_PERF, 12),
         (9, 0, am::K_MIDI, 2), (9, 1, am::K_MIDI, 3), (9, 3, am::K_MIDI, 5),
     ];
     for &(ty, id, kind, idx) in cases {
@@ -166,4 +167,30 @@ fn mod_sources_to_filter1_cutoff() {
     k.set(am::route(r, am::RT_DEPTH), -0.43);
     let out = saved(k.as_ref(), &ls, &d);
     assert!(out.contains("F1Cut = 1.0000 0.0000 2\r\n  Type = 9\r\n  Id = 2\r\n  ModMap = 0\r\n  Depth = 0.8000\r\n  Type = 6\r\n  Id = 2\r\n  ModMap = 0\r\n  Depth = 0.2850\r\n"));
+}
+
+#[test]
+fn modmap_stays_text_only() {
+    // ModMap (Type 10) has no Studio source: no route, and the text survives a resave
+    let s = with_mod(10, 0);
+    let (k, ls) = alch(&s);
+    let on85 = (0..am::ROUTES).filter(|&r| k.get(am::route(r, am::RT_TARGET)) as u32 == 85).count();
+    assert_eq!(on85, 1, "only the default Ctrl C route");
+    assert_eq!(saved(k.as_ref(), &ls, &s), s);
+}
+
+#[test]
+fn arp_modes_all_7() {
+    // Logic's ArpMode slider values where each mode is first seen (Up .1, Down .25, Up/Down .4, Down/Up .5, As Played .65, Random .8, Chord .95) -> Studio's modes
+    let d = data("default.txt");
+    for (i, v) in [(1, "0.1000"), (2, "0.2500"), (3, "0.4000"), (4, "0.5000"), (5, "0.6500"), (6, "0.8000"), (7, "0.9500")] {
+        let s = d.replacen("ArpMode = 0.0000", &format!("ArpMode = {v}"), 1);
+        let (k, ls) = alch(&s);
+        assert_eq!(k.get(lg_synth::alchemy_arp::MODE).round() as usize, i, "ArpMode {v}");
+        assert_eq!(saved(k.as_ref(), &ls, &s), s, "unedited resave {v}");
+        // an edit writes mode/7 (Logic's own menu value, as R11's 0.1429 for Up)
+        let (mut k, ls) = alch(&s);
+        k.set(lg_synth::alchemy_arp::MODE, 3.0);
+        assert!(saved(k.as_ref(), &ls, &s).contains("ArpMode = 0.4286"), "edit from {v}");
+    }
 }

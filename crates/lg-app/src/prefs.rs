@@ -202,8 +202,10 @@ pub fn startup(app: &mut App) {
     }
     match app.logic_settings.get(STARTUP).as_str() {
         "Open Most Recent Project" => {
-            if let Some(p) = recent().into_iter().next() {
-                app.open_path(&p);
+            // (nothing opened yet, as on a first launch: Logic shows the Project Chooser)
+            match recent().into_iter().next() {
+                Some(p) => app.open_path(&p),
+                None => app.pf.chooser = true,
             }
         }
         "Open Existing Project" => app.open_dialog(),
