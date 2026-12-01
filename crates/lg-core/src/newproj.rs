@@ -44,7 +44,18 @@ macro_rules! template {
     };
 }
 
-pub static TEMPLATES: std::sync::LazyLock<[Template; 1]> = std::sync::LazyLock::new(|| [template!("1-instrument", "Empty Project", &[TrackKind::Instrument])]);
+pub static TEMPLATES: std::sync::LazyLock<[Template; 1]> = std::sync::LazyLock::new(|| {
+    let mut t = template!("1-instrument", "Empty Project", &[TrackKind::Instrument]);
+    // (no captured template installed: Studio's own empty project, genproj.rs; no DisplayState,
+    // Logic lays the windows out itself)
+    if t.data.is_empty() {
+        t.data = Box::leak(crate::genproj::project_data(0x0E01_1E55).into_boxed_slice());
+    }
+    if t.meta.is_empty() {
+        t.meta = Box::leak(crate::genproj::meta_plist().into_boxed_slice());
+    }
+    [t]
+});
 
 /// Logic's empty MIDI region (E01): its MSeq, Trak and EvSq chunks, then its 80-byte placement
 /// record in the track folder's event list (EvSq 0x40000).
@@ -277,7 +288,7 @@ fn write_package(dest: &Path, name: &str, folder: bool, files: &[(&str, &[u8])])
     std::fs::create_dir_all(&alt)?;
     std::fs::create_dir_all(dest.join("Resources"))?;
     plist::Value::Dictionary(info_plist(name, folder)).to_file_binary(dest.join("Resources/ProjectInformation.plist")).map_err(std::io::Error::other)?;
-    for (f, b) in files {
+    for (f, b) in files.iter().filter(|(_, b)| !b.is_empty()) {
         std::fs::write(alt.join(f), b)?;
     }
     Ok(alt)

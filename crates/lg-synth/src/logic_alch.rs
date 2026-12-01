@@ -8,18 +8,33 @@ use std::collections::HashMap;
 
 use crate::alchemy_arp as arp;
 use crate::alchemy_fx as fx;
+use crate::alchemy_filter as af;
+use crate::logic_fx_map::{P, T, TABLE};
 use crate::alchemy_mod as am;
 use crate::logic_state::{ties, Kind, Loc};
 
-/// Logic's filter type index -> Studio's (alchemy_filter::FILTER_TYPES). R11: 0 = LP 12dB Smooth, 3 = LP 12dB Sharp;
-/// the rest of Logic's menu order is not sampled.
-const FILTER_MAP: &[(u32, u32)] = &[(0, 10), (3, 9)];
+/// Logic's filter type index (the menu order, R12) -> Studio's (alchemy_filter::FILTER_TYPES) by name. Exact name where Studio has
+/// it; otherwise the nearest design of the same shape: LP/BP/HP 6dB Smooth|Edgy|Rich|Sharp -> the closest slope and character.
+/// (Logic's 39: LP 12dB Smooth, Edgy, Rich, Sharp, Clean, Gritty, LP 24dB Edgy, Rich, LP 60dB Smooth, BP 6dB x6, BP 12dB Edgy, Rich,
+/// HP 12dB Smooth, Edgy, Rich, HP 6dB Sharp, HP 12dB Clean, Gritty, HP 24dB Edgy, Rich, HP 60dB Smooth, Bitcrusher, Comb PM, Neg, Pos,
+/// Compressor, FM, Formant, Mech, Notch, Peaking, Ring Mod, Tube, Downsample.)
+pub const FILTER_MAP: &[(u32, u32)] = &[
+    (0, 10), (1, 0), (2, 7), (3, 9), (4, 3), (5, 6), (6, 1), (7, 8), (8, 5),
+    (9, 12), (10, 13), (11, 16), (12, 12), (13, 12), (14, 14), (15, 13), (16, 16),
+    (17, 22), (18, 19), (19, 20), (20, 17), (21, 18), (22, 21), (23, 20), (24, 20), (25, 23),
+    (26, 31), (27, 29), (28, 28), (29, 27), (30, 35), (31, 36), (32, 26), (33, 33), (34, 24), (35, 25), (36, 30), (37, 34), (38, 32),
+];
+/// Studio's filter type -> Logic's index (the exact-name entry where there is one; types Logic has no name for take the nearest).
+const FILTER_REV: [u32; 39] = [
+    1, 6, 4, 4, 7, 8, 5, 2, 7, 3, 0, 0, 13, 15, 14, 9, 16, 20, 21, 18, 23, 22, 17, 25, 34, 35, 32, 29, 28, 27, 36, 26, 38, 33, 37, 30, 31, 0, 13,
+];
+pub fn filter_to_studio(logic: u32) -> Option<u32> {
+    FILTER_MAP.iter().find(|m| m.0 == logic).map(|m| m.1)
+}
+pub fn filter_to_logic(studio: u32) -> Option<u32> {
+    FILTER_REV.get(studio as usize).copied()
+}
 const FILTERS: [(u32, &str); 2] = [(365, "F1Type"), (368, "F2Type")];
-/// Logic's EffectType -> Studio's (alchemy_fx::TYPES): R11 sampled Classic Reverb (2) only.
-const FX_MAP: &[(u32, u32)] = &[(2, 2)];
-/// Classic Reverb's lines -> Studio's knob index (Predelay 0, Damping 1, Hi Cut 2, Lo Cut 3, Size 4, Mix 5); every one 0..1
-/// through the knob's own curve.
-const REVERB: [(&str, usize); 6] = [("RevSize", 4), ("RevMix", 5), ("RevDamp", 1), ("RevDelay", 0), ("RevLoCut", 3), ("RevHiCut", 2)];
 const SEQ_KEYS: [(&str, usize); 8] = [("Amp", arp::S_VEL), ("Tune", arp::S_TUNE), ("Pan", arp::S_PAN), ("Swing", arp::S_SWING), ("Length", arp::S_LEN), ("Tie", arp::S_TIE), ("ArpMod1", arp::S_MOD1), ("ArpMod2", arp::S_MOD2)];
 /// Steps read or written per pattern.
 const STEPS: usize = 32;
@@ -79,18 +94,28 @@ fn nums(line: &str) -> Vec<&str> {
 
 // ---- the mod matrix ---------------------------------------------------------------------------------
 
-/// Logic's modulator Type / Id -> Studio's source (kind, index). R11: Type 1 = LFO n, Type 9 = Ctrl A..D (Id 2 = Ctrl C);
-/// Types 2..4 (AHDSR, MSEG, Step Seq) follow Studio's own order, unsampled; the others (5, 8: velocity-like) stay in the text.
+/// Logic's Note Property Ids (R12, Type 5) -> Studio's alchemy_mod::NOTE_SOURCES index: Velocity, Key Follow Fixed, Key Follow, Aftertouch,
+/// Speed, Held, Flip Flop, Flip Flop 2, Stepped 4, Stepped 8, Stepped 16, Random 1.
+const NOTE_MAP: [usize; 12] = [0, 2, 1, 3, 4, 5, 6, 7, 11, 12, 13, 14];
+/// Perform (Type 6) Ids 0..11 are Studio's PERF_SOURCES 0..11 (Control 1-8, XYPad 1X, 1Y, 2X, 2Y).
+const PERF_N: u32 = 12;
+
+/// Logic's modulator Type / Id -> Studio's source (kind, index). R11: Type 1 = LFO n, Type 9 = Ctrl A..D (Id 0..3);
+/// R12: Type 2 = AHDSR, 3 = MSEG, 4 = Sequencer (Id n), 5 = Note Property, 6 = Perform, 7 / Id 7 = Envelope Follower
+/// (the Arp Sequencer sample read the same Type 7 / Id 7: not told apart). Other types (8 = the arp's own) stay in the text.
 fn src_of(ty: u32, id: u32) -> Option<(u32, usize)> {
     match ty {
         1 => Some((am::K_LFO, id as usize)),
         2 => Some((am::K_AHD, id as usize)),
         3 => Some((am::K_MSEG, id as usize)),
         4 => Some((am::K_SEQ, id as usize)),
+        5 => NOTE_MAP.get(id as usize).map(|&i| (am::K_NOTE, i)),
+        6 if id < PERF_N => Some((am::K_PERF, id as usize)),
+        7 if id == 7 => Some((am::K_ENVF, 0)),
         9 if id < 4 => Some((am::K_MIDI, 2 + id as usize)),
         _ => None,
     }
-    .filter(|&(_, i)| i < am::N.max(6))
+    .filter(|&(_, i)| i < am::N.max(6) || ty == 5)
 }
 
 fn type_of(kind: u32, idx: usize) -> Option<(u32, u32)> {
@@ -99,14 +124,18 @@ fn type_of(kind: u32, idx: usize) -> Option<(u32, u32)> {
         am::K_AHD => Some((2, idx as u32)),
         am::K_MSEG => Some((3, idx as u32)),
         am::K_SEQ => Some((4, idx as u32)),
+        am::K_NOTE => NOTE_MAP.iter().position(|&n| n == idx).map(|p| (5, p as u32)),
+        am::K_PERF if (idx as u32) < PERF_N => Some((6, idx as u32)),
+        am::K_ENVF if idx == 0 => Some((7, 7)),
         am::K_MIDI if idx >= 2 => Some((9, idx as u32 - 2)),
         _ => None,
     }
 }
 
-/// Amp <- AHDSR 1 at full depth is Studio's own amplitude envelope: not a separate route here.
+/// Amp <- AHDSR 1 at full depth is Studio's own amplitude envelope, and Amp <- Velocity is its own velocity response:
+/// neither is a separate route here.
 fn builtin(target: u32, kind: u32, idx: usize) -> bool {
-    target == 94 && kind == am::K_AHD && idx == 0
+    target == 94 && ((kind == am::K_AHD && idx == 0) || (kind == am::K_NOTE && idx == 0))
 }
 
 #[derive(Clone, Debug)]
@@ -285,7 +314,7 @@ fn lane_text(label: &str, vals: &[f32], tie: bool) -> String {
 pub fn load(s: &[u8], set: &mut dyn FnMut(u32, f32)) {
     for (id, key) in FILTERS {
         if let Some(l) = crate::logic_state::text_nth(s, key, 0, false) {
-            if let Some(&(_, st)) = FILTER_MAP.iter().find(|m| m.0 == l.round() as u32) {
+            if let Some(st) = filter_to_studio(l.round() as u32) {
                 set(id, st as f32);
             }
         }
@@ -347,17 +376,46 @@ pub fn load(s: &[u8], set: &mut dyn FnMut(u32, f32)) {
     }
     // effects
     for (rack, slot, ty, params) in fx_blocks(s).into_iter().map(|b| (b.rack, b.slot, b.ty, b.params)) {
-        let Some(&(_, st)) = FX_MAP.iter().find(|m| m.0 == ty) else { continue };
+        let Some(t) = by_logic(ty) else { continue };
         if rack >= fx::RACKS || slot >= fx::SLOTS {
             continue;
         }
-        set(fx::id(rack, slot, 0), st as f32);
+        set(fx::id(rack, slot, 0), t.studio as f32);
         set(fx::id(rack, slot, 1), 1.0);
         // (Studio keeps a knob as its 0..1 position, as Logic's text does)
         for (name, v) in params {
-            if let Some(&(_, k)) = REVERB.iter().find(|x| x.0 == name) {
-                set(fx::id(rack, slot, 2 + k as u32), v);
-            }
+            let Some(p) = t.params.iter().find(|p| p.key == name && p.kind > 0) else { continue };
+            set(fx::id(rack, slot, 2 + p.knob as u32), knob_in(p, v));
+        }
+    }
+}
+
+// ---- effect slots: Logic's parameter lines <-> Studio's knobs (logic_fx_map) -----------------------------
+
+fn by_logic(ty: u32) -> Option<&'static T> {
+    TABLE.iter().find(|t| t.logic == ty)
+}
+
+fn by_studio(ty: u32) -> Option<&'static T> {
+    TABLE.iter().find(|t| t.studio == ty)
+}
+
+/// A Logic parameter value as the Studio knob position (filter menus: Logic's index -> Studio's type -> its menu position).
+fn knob_in(p: &P, v: f32) -> f32 {
+    match p.kind {
+        3 => filter_to_studio(v.round() as u32).map_or(0.0, |s| s as f32 / (af::FILTER_TYPES.len() - 1) as f32),
+        _ => v,
+    }
+}
+
+/// The Studio knob position as Logic's text, in the number of decimals the line already has.
+fn knob_out(p: &P, v: f32, like: &str) -> String {
+    match p.kind {
+        3 => filter_to_logic((v * (af::FILTER_TYPES.len() - 1) as f32).round() as u32).unwrap_or(0).to_string(),
+        k => {
+            let d = like.split_once('.').map_or(4, |x| x.1.len());
+            let v = if k == 2 { (v >= 0.5) as u8 as f32 } else { v };
+            format!("{v:.d$}")
         }
     }
 }
@@ -413,6 +471,16 @@ fn set_number(s: &mut Vec<u8>, line: usize, text: &str) {
     splice(s, a, b, text.as_bytes());
 }
 
+/// A whole effect block for Studio's slot: Logic's defaults, the mapped lines holding Studio's knobs.
+fn block_text(rack: usize, slot: usize, t: &T, get: &dyn Fn(u32) -> f32, nl: &str) -> String {
+    let mut out = format!("EffectRack = {rack}{nl}EffectSlot = {slot}{nl}EffectType = {}{nl}ExtraData = n/a{nl}AutomatableParams = {}{nl}NonAutomatableParams = {}{nl}", t.logic, t.auto, t.non);
+    for p in t.params {
+        let v = if p.kind > 0 { knob_out(p, get(fx::id(rack, slot, 2 + p.knob as u32)), p.def) } else { p.def.to_string() };
+        out.push_str(&format!("{} = {v}{nl}", p.key));
+    }
+    out
+}
+
 pub fn save(state: &[u8], seen: &[u32], get: &dyn Fn(u32) -> f32) -> Vec<u8> {
     let mut s = state.to_vec();
     let before = snap_get(seen);
@@ -421,7 +489,7 @@ pub fn save(state: &[u8], seen: &[u32], get: &dyn Fn(u32) -> f32) -> Vec<u8> {
     // filter types
     for (id, key) in FILTERS {
         if get(id).to_bits() != before(id).to_bits() {
-            if let Some(&(l, _)) = FILTER_MAP.iter().find(|m| m.1 == get(id).round() as u32) {
+            if let Some(l) = filter_to_logic(get(id).round() as u32) {
                 if let Some(&at) = key_lines(&s, key).first() {
                     set_number(&mut s, at, &l.to_string());
                     edited = true;
@@ -549,27 +617,43 @@ pub fn save(state: &[u8], seen: &[u32], get: &dyn Fn(u32) -> f32) -> Vec<u8> {
     for (rack, slot) in want {
         let ty = get(fx::id(rack, slot, 0)).round() as u32;
         let on = get(fx::id(rack, slot, 1)) >= 0.5;
-        let logic_ty = FX_MAP.iter().find(|m| m.1 == ty).map(|m| m.0);
+        let tbl = by_studio(ty);
+        let logic_ty = tbl.map(|t| t.logic);
         let blocks = fx_blocks(&s);
         let at_block = blocks.iter().find(|b| b.rack == rack && b.slot == slot);
         let flag = key_lines(&s, &format!("Slt{}On", slot + 1)).get(rack).copied();
         let ne = key_lines(&s, "NumEffects").first().copied();
         match (at_block, logic_ty) {
             (Some(b), Some(lt)) if b.ty == lt && ty != 0 => {
-                // patch the knobs in place
+                // patch the changed knobs in place (each line keeps its own number format)
+                let t = tbl.unwrap();
                 let mut e = b.start;
                 for _ in 0..6 {
                     e = eol(&s, e);
                 }
                 while e < b.end {
                     let l = line_text(&s, e);
-                    if let Some((name, _)) = l.split_once('=') {
-                        if let Some(&(_, k)) = REVERB.iter().find(|x| x.0 == name.trim()) {
-                            set_number(&mut s, e, &format!("{:.4}", get(fx::id(rack, slot, 2 + k as u32))));
+                    if let Some((name, x)) = l.split_once('=') {
+                        if let Some(p) = t.params.iter().find(|p| p.key == name.trim() && p.kind > 0) {
+                            let id = fx::id(rack, slot, 2 + p.knob as u32);
+                            if get(id).to_bits() != before(id).to_bits() {
+                                set_number(&mut s, e, &knob_out(p, get(id), x.trim()));
+                            }
                         }
                     }
                     e = eol(&s, e);
                 }
+                if let Some(f) = flag {
+                    set_number(&mut s, f, if on { "1" } else { "0" });
+                }
+                edited = true;
+            }
+            (Some(b), Some(lt)) if ty != 0 => {
+                // another effect type in the slot: its whole block
+                let nl = if s[b.start..b.end].windows(2).any(|w| w == b"\r\n") { "\r\n" } else { "\n" };
+                let t = tbl.unwrap();
+                let _ = lt;
+                splice(&mut s, b.start, b.end, block_text(rack, slot, t, get, nl).as_bytes());
                 if let Some(f) = flag {
                     set_number(&mut s, f, if on { "1" } else { "0" });
                 }
@@ -586,11 +670,9 @@ pub fn save(state: &[u8], seen: &[u32], get: &dyn Fn(u32) -> f32) -> Vec<u8> {
                 }
                 edited = true;
             }
-            (None, Some(lt)) if ty != 0 => {
-                let mut t = format!("EffectRack = {rack}\r\nEffectSlot = {slot}\r\nEffectType = {lt}\r\nExtraData = n/a\r\nAutomatableParams = 6\r\nNonAutomatableParams = 0\r\n");
-                for (name, k) in REVERB {
-                    t.push_str(&format!("{name} = {:.4}\r\n", get(fx::id(rack, slot, 2 + k as u32))));
-                }
+            (None, Some(_)) if ty != 0 => {
+                let t = tbl.unwrap();
+                let tx = block_text(rack, slot, t, get, "\r\n");
                 let (Some(ne), Some(_)) = (ne, flag) else { continue };
                 // after the last block that sorts before this one
                 let mut at = eol(&s, ne);
@@ -599,7 +681,7 @@ pub fn save(state: &[u8], seen: &[u32], get: &dyn Fn(u32) -> f32) -> Vec<u8> {
                         at = b.end;
                     }
                 }
-                splice(&mut s, at, at, t.as_bytes());
+                splice(&mut s, at, at, tx.as_bytes());
                 let ne = key_lines(&s, "NumEffects")[0];
                 let n = nums(&line_text(&s, ne)).first().and_then(|x| x.parse::<i32>().ok()).unwrap_or(0);
                 set_number(&mut s, ne, &(n + 1).to_string());

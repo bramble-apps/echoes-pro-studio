@@ -138,7 +138,7 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize) {
             "refresh" => {
                 // the default locations scanned again and the preset database re-read
                 crate::alchpresets::refresh();
-                app.tell(format!("{} Alchemy presets", crate::pluginwin::saved_settings("Alchemy").len()))
+                app.tell(format!("{} Alchemist presets", crate::pluginwin::saved_settings("Alchemy").len()))
             }
             "step" => synthui::step_setting(app, t, "Alchemy", arg.parse().unwrap_or(1)),
             "load" => {

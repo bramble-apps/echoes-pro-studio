@@ -1737,7 +1737,7 @@ impl App {
         if crate::trackimport::command(self, name) {
             return true;
         }
-        if crate::soundimport::command(self, name) || crate::substitution::command(self, name) {
+        if crate::soundimport::command(self, name) || crate::substitution::command(self, name) || crate::soundpacks::command(self, name) {
             return true;
         }
         if crate::transportx::command(self, ctx, name) {
@@ -2416,6 +2416,7 @@ impl eframe::App for App {
             && !crate::notesfmt::takes_drop(&ctx, &dropped)
             && !crate::share::takes_drop(self, &dropped)
             && !crate::settings8::os_drop(self, &dropped)
+            && !crate::soundpacks::takes_drop(self, &dropped)
         {
             self.open_path(p);
         }

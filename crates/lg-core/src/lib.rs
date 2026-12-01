@@ -4,6 +4,7 @@
 
 pub mod tpl;
 pub mod aaf;
+pub mod packname;
 pub mod session;
 pub mod arrange;
 pub mod dmd;
@@ -32,6 +33,9 @@ pub mod markers;
 pub mod midi;
 pub mod package;
 pub mod mixer;
+pub mod genproj;
+#[allow(clippy::all)]
+mod genproj_skel;
 pub mod newproj;
 pub mod newtrack;
 pub mod newaux;

@@ -46,7 +46,9 @@
           ---
       Edit Assignments…  [⌥K]
   ---
-  Sound Library…
+  Sound Library ▸
+      Open Sound Library Manager…
+      Import Sound Pack…
   ---
   Provide Bramble Studio Feedback
   Privacy & Analytics

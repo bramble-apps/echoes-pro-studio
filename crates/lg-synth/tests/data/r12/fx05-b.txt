@@ -1,0 +1,13 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 5
+ExtraData = n/a
+AutomatableParams = 4
+NonAutomatableParams = 3
+FilCut = 0.7000
+FilRes = 0.3000
+FilDrive = 0.0000
+FilMix = 1.0000
+FilType = 0
+FilVer = 1.000
+FilFat = 0.000

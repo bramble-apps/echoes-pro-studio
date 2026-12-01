@@ -1,0 +1,9 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 7
+ExtraData = n/a
+AutomatableParams = 2
+NonAutomatableParams = 1
+ComAmnt = 0.5000
+ComRelse = 0.2500
+ComPhat = 0.000

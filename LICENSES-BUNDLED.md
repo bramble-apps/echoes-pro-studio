@@ -4,7 +4,7 @@ Everything Echoes Pro Studio ships or fetches that is not our own code. Full tex
 credits live beside the assets (paths below); `THIRD-PARTY.md` and `crates/lg-sounds/LICENSES.md`
 hold the detail. Studio itself is GPL-3.0-only.
 
-## Sounds (fetched at build/run time: `crates/lg-sounds/fetch.sh`, archive `bramble-sounds-<ver>.tar`, release asset `sounds-v<ver>` of github.com/bramble-apps/echoes-pro-studio; SFZ maps in `crates/lg-sounds/sfz/` are ours)
+## Sounds (fetched at build/run time: `crates/lg-sounds/fetch.sh`, archive `bramble-sounds-<ver>.tar`, release assets (parts + `echoes-sounds.sha256`) of v0.1.1-alpha in github.com/bramble-apps/echoes-pro-studio; SFZ maps in `crates/lg-sounds/sfz/` are ours)
 
 | # | Name | Instruments | Licence | Source | Copyright / credit |
 |---|---|---|---|---|---|
@@ -67,6 +67,6 @@ not vendored; their licences come from `Cargo.lock` (run cargo-about or cargo-li
 - **Small record skeletons kept** (each under 2 KB: `assets/globals/*`, `assets/liveloops/new-midi-cell.bin`, `assets/new-aux/aux-send.bin`, `assets/new-project/region-model.bin`, `assets/new-track/{audio,logic13-sequence}.bin`, `src/takerec_tpl.bin`): chunk headers and default field values of Logic's file format, i.e. the format facts we decoded; not whole files, no artwork or audio.
 - `crates/lg-core/src/aaf_metadict.bin` and `tests-data/pyaaf2.aaf`: made with pyaaf2 (MIT) from the AAF specification's standard definitions; not Apple data.
 - **Sfera (row 20):** the three weights Studio uses (Regular, Bold, Semibold) and their `OFL.txt` are now inside this repo, `crates/lg-app/assets/fonts/sfera/` (SIL OFL 1.1; derived from Inter, copyright The Inter Project Authors).
-- **Sound library URL:** `crates/lg-sounds/fetch.sh` pointed at a `sounds-v2` release of the suite repo that was never published (404). It now points at `https://github.com/bramble-apps/echoes-pro-studio/releases/download/sounds-v2/bramble-sounds-2.tar`; the archive (2.1 GB, over GitHub's 2 GiB asset limit) still has to be split or hosted before that download works. Until then the app runs without the sampled instruments and loops.
+- **Sound library URL:** `crates/lg-sounds/fetch.sh` pointed at a `v0.1.1-alpha release: `echoes-sounds.sha256` manifest plus `bramble-sounds-2.tar.part1/2` (under the 2 GiB asset limit); fetch.sh checks every part and the joined archive.
 - **Suite UI code:** `kn-ui`, `kn-format`, `kn-model`, `kn-sync` (GPL-3.0-only, from the public bramble-office repo), the patched `winit` (Apache-2.0) and `smithay-client-toolkit` (MIT) and the Carlito font (OFL) are vendored under `suite/` in the public tree.
 - The Smiley Face MonkSynth skin was removed earlier (commit 8269ff6).

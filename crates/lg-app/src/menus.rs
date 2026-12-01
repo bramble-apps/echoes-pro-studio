@@ -178,6 +178,8 @@ pub fn context_menu(app: &mut App, resp: &egui::Response, place: &str) {
 
 /// The commands Studio runs (menu labels; "Menu > Item" where a label is ambiguous).
 pub const IMPLEMENTED: &[&str] = &[
+    "Open Sound Library Manager…",
+    "Import Sound Pack…",
     "About Bramble Studio",
     "General…",
     "Audio…",

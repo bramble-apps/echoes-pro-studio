@@ -450,6 +450,7 @@ pub mod aliasdlg;
 pub mod aloops;
 pub mod bloops;
 pub mod soundimport;
+pub mod soundpacks;
 pub mod substitution;
 pub mod tview;
 pub mod chordid;

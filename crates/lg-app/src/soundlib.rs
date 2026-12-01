@@ -474,6 +474,53 @@ pub fn analyze(path: &Path, pack: &str, location: Option<usize>, folder_words: &
     Some(it)
 }
 
+/// What a sound pack's file and folder names say (lg_core::packname) laid over the audio
+/// analysis: tempo, key and mode, loop or one-shot, instrument. The analysis stays wherever
+/// the names say nothing. `folders`: the folder names between the pack and the file.
+pub fn apply_names(it: &mut Item, folders: &[&str]) {
+    let Some(stem) = it.path.as_ref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().to_string()) else { return };
+    let audio = it.path.as_deref().is_some_and(is_audio);
+    let p = lg_core::packname::parse(&stem, folders);
+    let secs = it.seconds.unwrap_or(0.0);
+    let bars_of = |bpm: f64| ((secs * bpm / 60.0 / 4.0).round() as u32).max(1);
+    match p.kind {
+        Some(lg_core::packname::Kind::Loop) if audio => {
+            it.kind = Kind::Loop;
+            match p.bpm.or(it.bpm) {
+                Some(b) => {
+                    it.bpm = Some(b);
+                    if secs > 0.0 {
+                        it.bars = Some(bars_of(b));
+                    }
+                }
+                None => {
+                    if let Some((b, n)) = estimate_tempo(secs) {
+                        it.bpm = Some(b.round());
+                        it.bars = Some(n);
+                    }
+                }
+            }
+        }
+        Some(lg_core::packname::Kind::OneShot) if audio => {
+            it.kind = Kind::OneShot;
+            it.bpm = None;
+            it.bars = None;
+        }
+        _ => {}
+    }
+    if let Some(k) = p.key {
+        it.key = Some(k);
+        it.minor = p.minor;
+    }
+    for t in p.tags {
+        if !it.tags.iter().any(|x| x == t) {
+            it.tags.push(t.to_string());
+        }
+    }
+    fill_groups(it);
+    it.category = it.tags.iter().find(|t| INSTRUMENTS.iter().any(|(m, _)| m == t)).cloned().unwrap_or_default();
+}
+
 /// The group tags an item's analysis gives (tonality, tempo range, length).
 pub fn fill_groups(it: &mut Item) {
     it.groups.clear();

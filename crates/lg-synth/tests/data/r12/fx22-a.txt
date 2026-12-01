@@ -1,0 +1,13 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 22
+ExtraData = n/a
+AutomatableParams = 6
+NonAutomatableParams = 1
+CoPAttck = 0.5000
+CoPRelse = 0.5000
+CoPThrsh = 0.5000
+CoPRatio = 0.5000
+CoPIGain = 0.3333
+CoPOGain = 0.3333
+CoPBasMd = 0.000

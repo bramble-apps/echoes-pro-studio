@@ -1,0 +1,14 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 23
+ExtraData = n/a
+AutomatableParams = 5
+NonAutomatableParams = 3
+WSMix = 0.5000
+WSPrGain = 0.3333
+WSPrFreq = 0.5000
+WSPoGain = 0.3333
+WSPoFreq = 0.5000
+WSPrRoll = 0.500
+WSPoRoll = 0.500
+WsBipolr = 1.000

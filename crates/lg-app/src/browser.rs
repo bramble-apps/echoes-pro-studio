@@ -246,6 +246,8 @@ fn ensure_loaded(app: &mut App) {
     for (i, l) in app.br.saved.locations.iter().enumerate() {
         items.extend(sl::location_items(&l.path, &l.name, i));
     }
+    // (imported sound packs: soundpacks.rs)
+    items.extend(crate::soundpacks::items());
     // (the attributes saved with loops made here)
     for it in items.iter_mut() {
         if let Some(p) = it.path.clone() {

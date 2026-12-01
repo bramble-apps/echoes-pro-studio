@@ -570,6 +570,11 @@ pub fn shown_of(params: &[Param], vals: &[f32], texts: &[Option<String>], id: u3
 }
 
 /// A plug-in's Tutorial Settings (the folder in its Settings pop-up).
+/// The plug-in as the user sees it (Logic's Alchemy stand-in is called Alchemist; the key stays "Alchemy" for settings and files).
+pub fn shown_plugin(plugin: &str) -> &str {
+    if plugin == "Alchemy" { "Alchemist" } else { plugin }
+}
+
 pub fn tutorial_names(plugin: &str) -> &'static [&'static str] {
     match plugin {
         "ES2" => lg_synth::es2_tutorials::NAMES,
@@ -670,7 +675,7 @@ pub fn embedded(app: &mut App, ui: &egui::Ui, area: egui::Rect, t: usize, plugin
     let (set, actions) = resp.inner;
     if !set.is_empty() {
         crate::midiparam::touched(app, t, &set);
-        instwin::checkpoint_once(app, &ctx, t, &format!("{plugin} Setting"));
+        instwin::checkpoint_once(app, &ctx, t, &format!("{} Setting", shown_plugin(plugin)));
         instwin::set_params(app, t, &set);
     }
     actions
@@ -874,7 +879,7 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize, plugin: &str, size: 
         if let Some((id, _)) = set.last() {
             crate::surflearn::touched(app, t, crate::automation::Key::plugin(2, *id));
         }
-        instwin::checkpoint_once(app, ctx, t, &format!("{plugin} Setting"));
+        instwin::checkpoint_once(app, ctx, t, &format!("{} Setting", shown_plugin(plugin)));
         instwin::set_params(app, t, &set);
     }
     match head {
@@ -902,7 +907,7 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize, plugin: &str, size: 
         Some((12, _)) => {
             if crate::pluginwin::write_setting(plugin, crate::pluginwin::USER_DEFAULT, &params, &vals).is_some() {
                 crate::quickwin::setting_saved(app, t, plugin, crate::pluginwin::USER_DEFAULT);
-                app.tell(format!("{plugin}: new instances start from this setting"));
+                app.tell(format!("{}: new instances start from this setting", shown_plugin(plugin)));
             } else {
                 app.tell("Couldn't save the default setting");
             }

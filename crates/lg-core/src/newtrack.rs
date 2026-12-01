@@ -81,7 +81,13 @@ const LOGIC13_SEQ: u32 = 0x400_0000;
 /// list's and the channel list's Trak records, the "*Automation" MSeq / Trak / EvSq; then the
 /// 80-byte placement record of that sequence in the automation folder.
 fn instrument_tpl() -> &'static [u8] {
-    crate::tpl!("new-track/instrument.bin")
+    let t = crate::tpl!("new-track/instrument.bin");
+    if t.len() > PLACEMENT {
+        return t;
+    }
+    // (no captured template: Studio's own records, genproj.rs)
+    static OWN: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    OWN.get_or_init(|| crate::genproj::instrument_track(0x1157_0A7E))
 }
 const AUDIO: &[u8] = include_bytes!("../assets/new-track/audio.bin");
 /// The 0x4000000 MSeq / Trak / EvSq (N00).
@@ -219,8 +225,8 @@ struct Model {
     placement: Vec<u8>,
 }
 
-fn model(inst: bool) -> Model {
-    let raw = if inst { instrument_tpl() } else { AUDIO };
+fn model(inst: bool, tpl: &[u8]) -> Model {
+    let raw = if inst { tpl } else { AUDIO };
     let (chunks, placement) = raw.split_at(raw.len() - PLACEMENT);
     let mut cs = split(chunks).expect("the new-track template walks").into_iter();
     let strip = cs.next().unwrap();
@@ -251,6 +257,11 @@ pub(crate) fn is_record(c: &[u8]) -> bool {
 /// a software-instrument track (Logic's default patch, Deluxe Classic) or a mono audio track,
 /// named `name`. The project must be a Logic 13 ProjectData with a track list.
 pub fn add_track(data: &[u8], kind: TrackKind, name: &str) -> Result<Vec<u8>, String> {
+    add_track_with(data, kind, name, instrument_tpl())
+}
+
+/// `add_track` with the instrument-track records given (`genproj::instrument_track`, or Logic's captured ones).
+pub fn add_track_with(data: &[u8], kind: TrackKind, name: &str, instrument: &[u8]) -> Result<Vec<u8>, String> {
     let inst = match kind {
         TrackKind::Instrument => true,
         TrackKind::Audio => false,
@@ -258,10 +269,7 @@ pub fn add_track(data: &[u8], kind: TrackKind, name: &str) -> Result<Vec<u8>, St
     };
     crate::chunks::walk(data).map_err(|e| e.to_string())?;
     let mut cs = split(&data[24..])?;
-    if inst && instrument_tpl().len() <= PLACEMENT {
-        return Err("The new-track template isn't installed (see lg_core::tpl)".into());
-    }
-    let m = model(inst);
+    let m = model(inst, instrument);
     let typ: u8 = if inst { 0x43 } else { 0x40 };
     let mut fresh = Fresh { salt: name.bytes().fold(data.len() as u64, |h, b| h.wrapping_mul(131).wrapping_add(b as u64)), n: 0 };
 
@@ -937,7 +945,7 @@ mod tests {
     #[test]
     fn templates_walk() {
         for inst in [true, false] {
-            let m = model(inst);
+            let m = model(inst, instrument_tpl());
             assert_eq!(m.units.len(), if inst { 5 } else { 0 });
             assert_eq!(m.genm.is_some(), inst);
             assert!(is(&m.envi, "Envi") && is(&m.track, "Trak") && is(&m.channel, "Trak") && m.sequence.len() == 3);

@@ -10,5 +10,9 @@ fn main() -> eframe::Result {
     if args.get(1).is_some_and(|a| a == "--engine-check") {
         std::process::exit(if lg_app::audio::partrack::engine_check() { 0 } else { 1 });
     }
+    // import a sound pack headless and print what registered (soundpacks.rs)
+    if args.get(1).is_some_and(|a| a == "--pack-check") {
+        std::process::exit(args.get(2).map_or(2, |p| lg_app::soundpacks::check(std::path::Path::new(p))));
+    }
     lg_app::run()
 }

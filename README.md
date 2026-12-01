@@ -2,7 +2,7 @@
 
 By Bramble Apps. Opens your Logic Pro and GarageBand projects on Linux, Windows and Mac.
 
-**Alpha (0.1.0).** Expect rough edges. Downloads are on the [releases page](https://github.com/bramble-apps/echoes-pro-studio/releases).
+**Alpha (0.1.1).** Expect rough edges. Downloads are on the [releases page](https://github.com/bramble-apps/echoes-pro-studio/releases).
 
 ## Build
 
@@ -16,8 +16,8 @@ The binary is `target/release/bramble-studio`.
 
 ## Notes
 
-- The sampled instruments and loops are a separate download (`crates/lg-sounds/fetch.sh`).
-- Apple's own project templates are not in this source tree; creating a brand-new .logicx project from scratch reports that its template is missing. Opening, playing, editing and saving existing projects works. See `LICENSES-BUNDLED.md`.
+- The sampled instruments and loops are a separate download, in two parts with a sha256 manifest, attached to the release (`crates/lg-sounds/fetch.sh` fetches, verifies and installs them).
+- Apple's own project templates are not in this source tree. New .logicx projects and new tracks are written by Studio's own code (`crates/lg-core/src/genproj.rs`); they read back in Studio, but the plug-in state and the Song's body are not decoded and are left empty, so check a new project in Logic before relying on it there.
 - `suite/` holds the shared UI code from the Bramble Office suite.
 
 ## Licence

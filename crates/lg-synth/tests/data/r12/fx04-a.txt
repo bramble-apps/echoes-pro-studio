@@ -1,0 +1,12 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 4
+ExtraData = n/a
+AutomatableParams = 6
+NonAutomatableParams = 0
+DisCrush = 0.0000
+DisMech = 0.0000
+DisTube = 0.0000
+DisXcita = 0.0000
+DisPGain = 1.0000
+DsPrGain = 0.6300

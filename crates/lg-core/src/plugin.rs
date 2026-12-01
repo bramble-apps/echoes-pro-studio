@@ -96,7 +96,14 @@ pub fn slot_offset(strip_raw: &[u8]) -> u32 {
 /// Logic's default Compressor unit (N09's AuCU payload), for a slot set to Compressor.
 pub fn default_unit(name: &str) -> Option<&'static [u8]> {
     match name {
-        "Compressor" => Some(crate::tpl!("plugins/compressor-default.bin")).filter(|b| !b.is_empty()),
+        "Compressor" => {
+            let t = crate::tpl!("plugins/compressor-default.bin");
+            if !t.is_empty() {
+                return Some(t);
+            }
+            static OWN: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+            Some(OWN.get_or_init(|| crate::genproj::compressor_unit(0xC0A9_2E55)).as_slice())
+        }
         _ => None,
     }
 }

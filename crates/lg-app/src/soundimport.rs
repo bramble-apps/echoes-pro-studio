@@ -84,7 +84,7 @@ impl Scan {
             ("One-shots".to_string(), self.one_shots, "Browser ▸ Loops & One-Shots"),
             ("Sampler instruments".to_string(), self.exs.len(), "Browser ▸ Instruments"),
             ("Sampler samples".to_string(), self.sampler_samples, "used by the Sampler instruments"),
-            ("Alchemy samples".to_string(), self.alchemy_samples, "Alchemy ▸ Import ▸ Places"),
+            ("Alchemist samples".to_string(), self.alchemy_samples, "Alchemist ▸ Import ▸ Places"),
             ("Ultrabeat samples".to_string(), self.ultrabeat_samples, "used by Ultrabeat imports"),
         ];
         v.retain(|r| r.1 > 0);

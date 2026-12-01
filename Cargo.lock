@@ -1837,7 +1837,7 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "lg-app"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "ab_glyph",
  "eframe",
@@ -1858,18 +1858,19 @@ dependencies = [
  "rodio",
  "rustysynth",
  "winit",
+ "zip",
 ]
 
 [[package]]
 name = "lg-audio"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "symphonia",
 ]
 
 [[package]]
 name = "lg-core"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "cfb",
  "plist",
@@ -1878,18 +1879,18 @@ dependencies = [
 
 [[package]]
 name = "lg-dsp"
-version = "0.1.0-alpha"
+version = "0.4.2"
 
 [[package]]
 name = "lg-fx"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "lg-dsp",
 ]
 
 [[package]]
 name = "lg-host"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "clap-sys",
  "lg-dsp",
@@ -1901,22 +1902,22 @@ dependencies = [
 
 [[package]]
 name = "lg-notation"
-version = "0.1.0-alpha"
+version = "0.4.2"
 
 [[package]]
 name = "lg-players"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "lg-core",
 ]
 
 [[package]]
 name = "lg-sounds"
-version = "0.1.0-alpha"
+version = "0.4.2"
 
 [[package]]
 name = "lg-synth"
-version = "0.1.0-alpha"
+version = "0.4.2"
 dependencies = [
  "lg-audio",
  "lg-dsp",

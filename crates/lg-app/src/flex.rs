@@ -316,7 +316,7 @@ fn tempo_busy(app: &App) -> bool {
 
 /// LG_RUN still has commands to run (the snapshot waits).
 pub fn busy(app: &App) -> bool {
-    app.flex.frames < 5 || app.flex.run.as_ref().is_some_and(|q| !q.is_empty()) || crate::soundimport::scanning()
+    app.flex.frames < 5 || app.flex.run.as_ref().is_some_and(|q| !q.is_empty()) || crate::soundimport::scanning() || crate::soundpacks::busy()
 }
 
 fn update_pending(app: &mut App) {

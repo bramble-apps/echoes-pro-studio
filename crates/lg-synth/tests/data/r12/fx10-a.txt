@@ -1,0 +1,7 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 10
+ExtraData = n/a
+AutomatableParams = 1
+NonAutomatableParams = 0
+AmpAmp = 0.5000

@@ -1,0 +1,9 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 8
+ExtraData = n/a
+AutomatableParams = 2
+NonAutomatableParams = 1
+BEnhAmnt = 0.0000
+BEnhTune = 0.5000
+BEnhPhat = 0.000

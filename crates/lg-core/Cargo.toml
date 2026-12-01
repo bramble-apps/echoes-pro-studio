@@ -1,6 +1,6 @@
 [package]
 name = "lg-core"
-version = "0.1.0-alpha"
+version = "0.1.1-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Reads Logic Pro (.logicx) projects: tracks, regions, MIDI events, tempo, signatures, audio files, plug-in settings"

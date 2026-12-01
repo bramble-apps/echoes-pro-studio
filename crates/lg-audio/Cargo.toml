@@ -1,6 +1,6 @@
 [package]
 name = "lg-audio"
-version = "0.1.0-alpha"
+version = "0.1.1-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Audio files for Bramble Studio's audio editors: WAV/AIFF reading and writing, waveform overviews, transients, Smart Tempo analysis, destructive file functions, region fades, time stretch and pitch shift"

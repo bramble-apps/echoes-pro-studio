@@ -357,7 +357,7 @@ pub fn dialog(app: &mut App, ctx: &egui::Context) {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 1.0;
                 ui.radio_value(&mut d.instrument, 0, "Drum Machine Designer");
-                ui.radio_value(&mut d.instrument, 1, "Alchemy");
+                ui.radio_value(&mut d.instrument, 1, "Alchemist");
                 ui.radio_value(&mut d.instrument, 2, "Sampler");
             });
         });

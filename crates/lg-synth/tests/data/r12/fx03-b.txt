@@ -1,0 +1,12 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 3
+ExtraData = n/a
+AutomatableParams = 6
+NonAutomatableParams = 0
+ModDelay = 0.4000
+ModDepth = 0.8000
+ModRate = 0.1000
+ModFback = 0.0000
+ModMix = 0.5000
+ModSte = 1.0000

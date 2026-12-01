@@ -10,6 +10,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     kn_ui::update::sheet(ctx);
     crate::soundimport::sheet(app, ctx);
     crate::substitution::sheet(app, ctx);
+    crate::soundpacks::window(app, ctx);
     // (About, the Tuner, Quick Help, the navigation sheets: windows.rs)
     crate::windows::show(app, ctx);
 }

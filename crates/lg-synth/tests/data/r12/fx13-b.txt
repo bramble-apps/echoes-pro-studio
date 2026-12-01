@@ -1,0 +1,7 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 13
+ExtraData = n/a
+AutomatableParams = 1
+NonAutomatableParams = 0
+BpfBRMix = 0.3000

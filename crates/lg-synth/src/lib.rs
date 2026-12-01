@@ -41,6 +41,7 @@ pub mod dsp;
 pub mod legacy;
 pub mod logic_ties;
 pub mod logic_alch;
+pub mod logic_fx_map;
 pub mod logic_state;
 pub mod legacy_gm;
 pub mod legacy_kits;

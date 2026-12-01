@@ -1,0 +1,12 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 2
+ExtraData = n/a
+AutomatableParams = 6
+NonAutomatableParams = 0
+RevSize = 0.5000
+RevMix = 0.5000
+RevDamp = 0.5000
+RevDelay = 0.0000
+RevLoCut = 0.4000
+RevHiCut = 0.8000

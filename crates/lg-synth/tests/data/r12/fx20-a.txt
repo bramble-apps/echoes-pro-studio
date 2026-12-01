@@ -1,0 +1,14 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 20
+ExtraData = n/a
+AutomatableParams = 7
+NonAutomatableParams = 1
+PhaRate = 0.0500
+PhaDepth = 0.8000
+PhaFreq = 0.3000
+PhaFeedb = 0.8000
+PhaSpred = 0.5000
+PhaMix = 0.5000
+PhaPoles = 0.0968
+PhaSync = 0.000

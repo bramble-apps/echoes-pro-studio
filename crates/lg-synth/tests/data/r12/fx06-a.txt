@@ -1,0 +1,10 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 6
+ExtraData = n/a
+AutomatableParams = 4
+NonAutomatableParams = 0
+BpfLoCut = 0.0000
+BpfHiCut = 1.0000
+BpfLoRes = 0.3500
+BpfHiRes = 0.3500

@@ -193,8 +193,8 @@ fn create_alchemy_track(app: &mut App, t: usize, path: &std::path::Path) {
             return;
         }
     };
-    let name = app.project.as_ref().and_then(|p| p.tracks.get(t)).map(|tr| tr.name.clone()).unwrap_or_else(|| "Alchemy".into());
-    app.checkpoint("Create Alchemy Track");
+    let name = app.project.as_ref().and_then(|p| p.tracks.get(t)).map(|tr| tr.name.clone()).unwrap_or_else(|| "Alchemist".into());
+    app.checkpoint("Create Alchemist Track");
     let Some(p) = app.project.as_mut() else { return };
     let mut tr = lg_core::Track::new(&name, lg_core::TrackKind::Instrument);
     tr.row = p.tracks.len() as u32 + 1;
@@ -722,7 +722,7 @@ fn more_menu(p: &mut Pane, info: &Info, r: Rect) {
             }
         });
         ui.separator();
-        if ui.add_enabled(has_sample, egui::Button::new("Create Alchemy track")).clicked() {
+        if ui.add_enabled(has_sample, egui::Button::new("Create Alchemist track")).clicked() {
             act.push("create-alchemy".into());
             ui.close();
         }

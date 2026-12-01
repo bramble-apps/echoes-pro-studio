@@ -1,0 +1,7 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 9
+ExtraData = n/a
+AutomatableParams = 1
+NonAutomatableParams = 0
+PanPan = 0.5000

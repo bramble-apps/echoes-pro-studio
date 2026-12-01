@@ -1,0 +1,15 @@
+EffectRack = 0
+EffectSlot = 0
+EffectType = 12
+ExtraData = n/a
+AutomatableParams = 9
+NonAutomatableParams = 0
+Eq3LoGai = 0.5000
+Eq3MiGai = 0.5000
+Eq3HiGai = 0.5000
+Eq3LoFrq = 0.3457
+Eq3MiFrq = 0.6519
+Eq3HiFrq = 0.9258
+Eq3LoBw = 0.5000
+Eq3MiBw = 0.5000
+Eq3HiBw = 0.5000
