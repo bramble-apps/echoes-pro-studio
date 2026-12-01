@@ -2847,7 +2847,7 @@ fn sound_library(app: &mut App, ui: &mut egui::Ui, list: Rect) -> usize {
     egui::ScrollArea::vertical().id_salt("sound-lib").show(&mut child, |ui| {
         ui.label(egui::RichText::new("Sound Packs").strong());
         if !installed {
-            ui.label(egui::RichText::new("Bramble Sounds (drum kits, percussion, orchestra, guitars, piano) isn't installed: run crates/lg-sounds/fetch.sh").color(look::text_dim()));
+            ui.label(egui::RichText::new("Bramble Sounds (drum kits, percussion, orchestra, guitars, piano) isn't installed: Logic Pro ▸ Sound Library ▸ Download Sounds…").color(look::text_dim()));
         }
         for (name, n, sounds) in &packs {
             ui.horizontal(|ui| {

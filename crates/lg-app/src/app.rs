@@ -1737,7 +1737,7 @@ impl App {
         if crate::trackimport::command(self, name) {
             return true;
         }
-        if crate::soundimport::command(self, name) || crate::substitution::command(self, name) || crate::soundpacks::command(self, name) {
+        if crate::soundimport::command(self, name) || crate::substitution::command(self, name) || crate::soundpacks::command(self, name) || crate::soundsfetch::command(self, name) {
             return true;
         }
         if crate::transportx::command(self, ctx, name) {

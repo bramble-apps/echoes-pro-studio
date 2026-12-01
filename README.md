@@ -16,7 +16,7 @@ The binary is `target/release/bramble-studio`.
 
 ## Notes
 
-- The sampled instruments and loops are a separate download, in two parts with a sha256 manifest, attached to the release (`crates/lg-sounds/fetch.sh` fetches, verifies and installs them).
+- The sampled instruments and loops (2.1 GB) download inside the app the first time it opens (pause, resume, "Download later"; Logic Pro ▸ Sound Library ▸ Download Sounds… later). They are release assets in two parts with a sha256 manifest, each checked; `crates/lg-sounds/fetch.sh` does the same from a shell.
 - Apple's own project templates are not in this source tree. New .logicx projects and new tracks are written by Studio's own code (`crates/lg-core/src/genproj.rs`); they read back in Studio, but the plug-in state and the Song's body are not decoded and are left empty, so check a new project in Logic before relying on it there.
 - `suite/` holds the shared UI code from the Bramble Office suite.
 

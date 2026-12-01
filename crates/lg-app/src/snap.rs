@@ -213,6 +213,20 @@ impl eframe::App for Snap {
             if let Ok(f) = std::env::var("LG_IMPORT") {
                 self.app.import_file(std::path::Path::new(&f));
             }
+            // LG_CHORD_TEXT="Dm Bb F C ...": one chord per bar on the Chord track; LG_PLAYER_TRACKS="bass;keys":
+            // Bass / Keyboard Player tracks (as File > New Track), made over those chords
+            if let Ok(t) = std::env::var("LG_CHORD_TEXT") {
+                self.app.chord_text = t;
+            }
+            if let Ok(v) = std::env::var("LG_PLAYER_TRACKS") {
+                for k in v.split(';').map(str::trim).filter(|k| !k.is_empty()) {
+                    crate::players::new_track(&mut self.app, k == "keys");
+                }
+            }
+            // LG_EDITOR_H=560: the bottom editor's height in points
+            if let Some(h) = std::env::var("LG_EDITOR_H").ok().and_then(|v| v.trim().parse::<f32>().ok()) {
+                self.app.editor_h = h;
+            }
             if let Ok(s) = std::env::var("LG_SELECT") {
                 let v: Vec<usize> = s.split_whitespace().filter_map(|x| x.parse().ok()).collect();
                 if let [t, r] = v[..] {

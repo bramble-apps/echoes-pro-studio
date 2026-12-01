@@ -65,6 +65,7 @@ mod stmidi;
 mod menuroute;
 mod hiddennotes;
 mod soundlibask;
+mod soundsfetch;
 mod stdownmix;
 mod undohist;
 pub mod browser;

@@ -180,6 +180,7 @@ pub fn context_menu(app: &mut App, resp: &egui::Response, place: &str) {
 pub const IMPLEMENTED: &[&str] = &[
     "Open Sound Library Manager…",
     "Import Sound Pack…",
+    "Download Sounds…",
     "About Bramble Studio",
     "General…",
     "Audio…",

@@ -12,10 +12,23 @@ static DONE: AtomicBool = AtomicBool::new(false);
 
 /// Each frame: the dialog while the library is missing (not in scripted runs).
 pub fn frame(app: &mut App, ctx: &egui::Context) {
+    // (the download window, while it is open: progress, then the result)
+    if crate::soundsfetch::window(app, ctx) {
+        return;
+    }
     if DONE.load(Ordering::Relaxed) || app.automated || std::env::var_os("BRAMBLE_SOUNDS").is_some() {
         return;
     }
     if lg_sounds::installed() {
+        DONE.store(true, Ordering::Relaxed);
+        return;
+    }
+    // (the Echoes sounds download itself the first time: soundsfetch.rs; "Download later" skips it)
+    crate::soundsfetch::auto_start(app);
+    if crate::soundsfetch::window(app, ctx) {
+        return;
+    }
+    if crate::soundsfetch::settled() {
         DONE.store(true, Ordering::Relaxed);
         return;
     }

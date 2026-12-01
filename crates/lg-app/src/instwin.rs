@@ -418,6 +418,11 @@ fn test_hook(app: &mut App) {
             }
         }
         "Alchemy" => {
+            // (LG_ALCH_SNAPS="Warm|Bright|...": names for the Transform pad's eight snapshots)
+            if let Ok(v) = std::env::var("LG_ALCH_SNAPS") {
+                let set: Vec<(u32, f32)> = v.split('|').take(8).enumerate().flat_map(|(k, n)| lg_synth::alchemy_names::encode(lg_synth::alchemy_names::SNAP_SLOT + k, n.trim())).collect();
+                set_params(app, t, &set);
+            }
             // the files as one group of source A's zones, played by its Sampler element
             let fs: Vec<_> = files.iter().filter_map(|f| lg_synth::wav::read_audio(f).ok().map(|a| crate::alchemywin::zone_file(f, &a))).collect();
             if !fs.is_empty() {

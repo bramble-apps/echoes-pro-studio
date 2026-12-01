@@ -208,13 +208,10 @@ fn search() -> Option<PathBuf> {
     {
         dirs.push(d);
     }
-    let data = std::env::var_os("XDG_DATA_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
-    if let Some(d) = data {
+    if let Some(d) = data_home() {
         dirs.push(d.join("bramble-studio/sounds"));
     }
+    #[cfg(unix)]
     dirs.push(PathBuf::from("/usr/share/bramble-studio/sounds"));
     dirs.into_iter().find(|d| valid(d))
 }
@@ -229,11 +226,37 @@ pub fn root() -> Option<&'static Path> {
 
 /// The file keeping a library location the user chose (Locate…).
 pub fn location_file() -> Option<PathBuf> {
-    let cfg = std::env::var_os("XDG_CONFIG_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
-    Some(cfg.join("bramble-studio/sound-library-location"))
+    Some(config_home()?.join("bramble-studio/sound-library-location"))
+}
+
+fn env_dir(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
+/// The per-user data folder: `$XDG_DATA_HOME`, else ~/Library/Application Support (macOS),
+/// %LOCALAPPDATA% (Windows), ~/.local/share.
+pub fn data_home() -> Option<PathBuf> {
+    if let Some(d) = env_dir("XDG_DATA_HOME") {
+        return Some(d);
+    }
+    if cfg!(windows) {
+        return env_dir("LOCALAPPDATA").or_else(|| env_dir("USERPROFILE").map(|h| h.join("AppData/Local")));
+    }
+    let home = env_dir("HOME")?;
+    Some(if cfg!(target_os = "macos") { home.join("Library/Application Support") } else { home.join(".local/share") })
+}
+
+/// The per-user settings folder: `$XDG_CONFIG_HOME`, else ~/Library/Application Support (macOS),
+/// %APPDATA% (Windows), ~/.config.
+pub fn config_home() -> Option<PathBuf> {
+    if let Some(d) = env_dir("XDG_CONFIG_HOME") {
+        return Some(d);
+    }
+    if cfg!(windows) {
+        return env_dir("APPDATA").or_else(|| env_dir("USERPROFILE").map(|h| h.join("AppData/Roaming")));
+    }
+    let home = env_dir("HOME")?;
+    Some(if cfg!(target_os = "macos") { home.join("Library/Application Support") } else { home.join(".config") })
 }
 
 fn saved_location() -> Option<PathBuf> {
@@ -260,11 +283,7 @@ pub fn locate(dir: &Path) -> Result<(), String> {
 
 /// The default place for the library (~/.local/share/bramble-studio/sounds).
 pub fn default_dir() -> Option<PathBuf> {
-    let data = std::env::var_os("XDG_DATA_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?;
-    Some(data.join("bramble-studio/sounds"))
+    Some(data_home()?.join("bramble-studio/sounds"))
 }
 
 /// A new, empty library at `dir` (its VERSION file), used from now on (Logic's "create a new
@@ -281,6 +300,8 @@ pub fn create_empty(dir: &Path) -> Result<(), String> {
 pub fn installed() -> bool {
     root().is_some()
 }
+
+pub mod manifest;
 
 #[cfg(test)]
 mod tests {

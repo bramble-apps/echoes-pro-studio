@@ -41,6 +41,10 @@ midir = "0.11"
 # custom track icons (PNG / JPEG pictures; the suite's kn-ui already builds this crate)
 # unpacking imported sound packs (the same crate the suite's kn-format already builds)
 zip = "9.0.5"
+# the sounds download inside the app (soundsfetch.rs): HTTPS (the suite's kn-ui already builds ureq), SHA-256, tar
+ureq = "3.5.0"
+sha2 = "0.11"
+tar = "0.4"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif"] }
 
 [target.'cfg(unix)'.dependencies]
