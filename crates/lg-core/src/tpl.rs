@@ -1,9 +1,9 @@
-//! Templates Studio writes new .logicx projects and tracks from: raw bytes of Logic's own
-//! files (a new empty project, a new software-instrument channel strip, the default Compressor
-//! unit). They are Apple's bytes, so the public source tree does not ship them: builds without
-//! the `embed-templates` feature look for them at run time, in `$LG_TEMPLATES`,
-//! `~/.local/share/bramble-studio/templates` or `<exe dir>/templates` (same relative paths as
-//! `crates/lg-core/assets/`), and the features that need one report it missing instead.
+//! Templates Studio writes new .logicx projects and tracks from: a new empty project, a new
+//! software-instrument channel strip, the default Compressor unit. Builds with the
+//! `embed-templates` feature (the default) carry them; others look for them at run time, in
+//! `$LG_TEMPLATES`, `~/.local/share/bramble-studio/templates` or `<exe dir>/templates` (same
+//! relative paths as `crates/lg-core/assets/`). With none present, Studio's own writer
+//! (genproj.rs) is used.
 
 use std::collections::HashMap;
 use std::path::PathBuf;

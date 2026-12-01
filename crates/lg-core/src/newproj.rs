@@ -1,6 +1,5 @@
-//! A project made in Studio saved as a Logic project: a Logic-made empty project is the
-//! starting point (the templates below, each made by Logic 13 and kept without its preview
-//! image, undo data or backups), and Save writes the project into it the way it writes an
+//! A project made in Studio saved as a Logic project: an empty project is the
+//! starting point (the templates below, kept without a preview image, undo data or backups), and Save writes the project into it the way it writes an
 //! opened one (save.rs, writeback.rs), so there is one writer.
 //!
 //! - The template: Logic's New Project ▸ Empty Project (E00, one software-instrument track).
@@ -46,7 +45,7 @@ macro_rules! template {
 
 pub static TEMPLATES: std::sync::LazyLock<[Template; 1]> = std::sync::LazyLock::new(|| {
     let mut t = template!("1-instrument", "Empty Project", &[TrackKind::Instrument]);
-    // (no captured template installed: Studio's own empty project, genproj.rs; no DisplayState,
+    // (no template present: Studio's own empty project, genproj.rs; no DisplayState,
     // Logic lays the windows out itself)
     if t.data.is_empty() {
         t.data = Box::leak(crate::genproj::project_data(0x0E01_1E55).into_boxed_slice());

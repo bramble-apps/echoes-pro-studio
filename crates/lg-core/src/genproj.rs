@@ -1,6 +1,5 @@
-//! Studio's own writer for the records of a new project and a new track, so a build without
-//! Logic's captured templates (the public source tree has none, see `tpl`) still makes new
-//! .logicx projects and adds tracks.
+//! Studio's own writer for the records of a new project and a new track, so a build with no
+//! template present (see `tpl`) still makes new .logicx projects and adds tracks.
 //!
 //! Nothing here reads a template file. The records are built from `genproj_skel.rs`, a table of
 //! field constants (chunk headers, ids, flags, names, the small decoded fields; UUIDs and every

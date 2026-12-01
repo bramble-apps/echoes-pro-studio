@@ -85,7 +85,7 @@ fn instrument_tpl() -> &'static [u8] {
     if t.len() > PLACEMENT {
         return t;
     }
-    // (no captured template: Studio's own records, genproj.rs)
+    // (no template present: Studio's own records, genproj.rs)
     static OWN: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
     OWN.get_or_init(|| crate::genproj::instrument_track(0x1157_0A7E))
 }

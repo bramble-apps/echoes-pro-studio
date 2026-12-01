@@ -1,6 +1,6 @@
 [package]
 name = "lg-notation"
-version = "0.1.1-alpha"
+version = "0.1.2-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Engraving for Bramble Studio's Score editor: spelling by key, display quantisation, rests, ties, beams, stems"
