@@ -29,7 +29,38 @@ const DIVISION_MIN_PX: f32 = 8.0;
 /// Logic's Piano Roll bar: 40 pt (ui-tracks-with-pianoroll.png).
 pub(crate) const LOCAL_H: f32 = 40.0;
 pub(crate) const ROLL_INSPECTOR_W: f32 = 220.0;
-pub(crate) const ROW: f32 = 13.0;
+/// A row's height (points): 13 at the usual zoom; Option + wheel, a vertical pinch or
+/// Zoom Vertical In/Out (⌘↓/⌘↑ with the Piano Roll focused) change it.
+static ROW_BITS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x4150_0000); // 13.0
+const ROW_MIN: f32 = 5.0;
+const ROW_MAX: f32 = 48.0;
+
+/// The grid's height when last drawn (the key commands zoom around its middle).
+static GRID_H: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x43c8_0000); // 400.0
+
+/// Rows from the grid's top to its middle.
+pub(crate) fn half_rows() -> f32 {
+    (f32::from_bits(GRID_H.load(std::sync::atomic::Ordering::Relaxed)) / row_h() / 2.0).max(1.0)
+}
+
+/// The Piano Roll's row height now.
+pub(crate) fn row_h() -> f32 {
+    f32::from_bits(ROW_BITS.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+/// Sets the row height (kept between 5 and 48 points).
+pub(crate) fn set_row(h: f32) {
+    ROW_BITS.store(h.clamp(ROW_MIN, ROW_MAX).to_bits(), std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Vertical zoom by `factor`, keeping the pitch `rows_down` rows below `top` in place: the new
+/// top (pitch at the top edge).
+pub(crate) fn zoom_rows(top: f32, rows_down: f32, factor: f32) -> f32 {
+    let old = row_h();
+    set_row(old * factor);
+    let keep = top - rows_down;
+    (keep + rows_down * old / row_h()).clamp(12.0, 127.0)
+}
 
 pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     // (View ▸ Link off: the Piano Roll keeps its region; rolllink.rs)
@@ -59,7 +90,7 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     let Some((ti, ri)) = app.selected_region else {
         // (a track with no regions: Logic's empty Piano Roll; nothing selected at all: the hint)
         if app.selected_track.is_some() {
-            crate::edpane::empty_roll(app, ui, area, LOCAL_H, KEYS_W, RULER_H, ROW);
+            crate::edpane::empty_roll(app, ui, area, LOCAL_H, KEYS_W, RULER_H, row_h());
         } else {
             p.text(area.center(), Align2::CENTER_CENTER, "Select a MIDI region to see its notes", look::regular(14.0), look::text_dim());
         }
@@ -116,11 +147,18 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         v.dedup();
         v
     }), app.roll_top, grid.min.y);
+    GRID_H.store(grid.height().max(1.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
     // scrolling and zoom
     let hover = ui.input(|i| i.pointer.hover_pos()).is_some_and(|h| Rect::from_min_max(keys.min, area.max).contains(h));
     if hover {
         let (scroll, zoom, cmd, shift) = ui.input(|i| (i.smooth_scroll_delta, i.zoom_delta(), i.modifiers.command, i.modifiers.shift));
-        if cmd && scroll.y != 0.0 {
+        let (alt, pointer_y) = ui.input(|i| (i.modifiers.alt, i.pointer.hover_pos().map_or(grid.center().y, |h| h.y)));
+        if alt && !cmd && scroll.y != 0.0 {
+            // (Option + wheel: vertical zoom, the pitch under the pointer kept in place)
+            if !app.midi.collapse {
+                app.roll_top = zoom_rows(app.roll_top, (pointer_y - grid.min.y) / row_h(), 1.0 + scroll.y * 0.003);
+            }
+        } else if cmd && scroll.y != 0.0 {
             app.roll_bar_w = (app.roll_bar_w * (1.0 + scroll.y * 0.003)).clamp(30.0, 3000.0);
         } else if (zoom - 1.0).abs() > 0.001 {
             app.roll_bar_w = (app.roll_bar_w * zoom).clamp(30.0, 3000.0);
@@ -129,7 +167,7 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         } else {
             app.roll_scroll_x = (app.roll_scroll_x - scroll.x / app.roll_bar_w).max(0.0);
             if !app.midi.collapse {
-                app.roll_top = (app.roll_top + scroll.y / ROW).clamp(12.0, 127.0);
+                app.roll_top = (app.roll_top + scroll.y / row_h()).clamp(12.0, 127.0);
             }
         }
     }
@@ -161,7 +199,7 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     }
     for (row, pitch) in rows.visible(grid.height()) {
         let y = rows.y_of_row(row);
-        let row_r = Rect::from_min_max(pos2(grid.min.x, y - ROW), pos2(grid.max.x, y));
+        let row_r = Rect::from_min_max(pos2(grid.min.x, y - row_h()), pos2(grid.max.x, y));
         let black = matches!(pitch % 12, 1 | 3 | 6 | 8 | 10);
         if app.midi.scale_guides {
             if scale[(pitch % 12) as usize] {
@@ -176,7 +214,7 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             gp.hline(grid.x_range(), y, Stroke::new(1.0, if rows.collapsed.is_some() { look::grid_line() } else { look::line() }));
         }
         // the keyboard (Collapse Mode: the note names, one per row)
-        let key_r = Rect::from_min_max(pos2(keys.min.x, y - ROW), pos2(keys.max.x, y));
+        let key_r = Rect::from_min_max(pos2(keys.min.x, y - row_h()), pos2(keys.max.x, y));
         if drum_names {
             kp.hline(keys.x_range(), y, Stroke::new(1.0, look::line()));
             kp.text(pos2(keys.min.x + 4.0, key_r.center().y), Align2::LEFT_CENTER, drum_row(pitch), egui::FontId::monospace(9.5), look::text());
@@ -296,13 +334,13 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     let sixteenth = lg_core::events::PPQ as f32 / 4.0;
     let shift_down = ui.input(|i| i.modifiers.shift);
     // Bramble's ghost notes: the other regions' notes faintly behind
-    crate::rollextras::draw_ghosts(app, &gp, grid, ti, ri, &x_of, &tick_at, &|pitch| rows.note_y(pitch), ROW);
+    crate::rollextras::draw_ghosts(app, &gp, grid, ti, ri, &x_of, &tick_at, &|pitch| rows.note_y(pitch), row_h());
     let mut note_rects: Vec<(usize, Rect)> = Vec::new();
     for (k, n) in region.notes.iter().enumerate() {
         let Some(y) = rows.note_y(n.pitch) else { continue };
         // (its start in the same pixel as the grid line it's on)
         let (x0, x1) = (px_floor(x_of(n.pos as f32)), px_floor(x_of((n.pos + n.len) as f32)));
-        let r = Rect::from_min_max(pos2(x0, y - ROW + 1.5), pos2(x1.max(x0 + 3.0), y - 1.5));
+        let r = Rect::from_min_max(pos2(x0, y - row_h() + 1.5), pos2(x1.max(x0 + 3.0), y - 1.5));
         if !r.intersects(grid) {
             continue;
         }
@@ -634,7 +672,7 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                     let mut last = last;
                     for (at, row) in steps {
                         last = Some((at, row));
-                        let pitch = if fixed { pitch } else { crate::rollsnap::scale_pitch(app, ui.ctx(), rows.pitch_at(rows.y_of_row(row.floor()) - ROW * 0.5)) };
+                        let pitch = if fixed { pitch } else { crate::rollsnap::scale_pitch(app, ui.ctx(), rows.pitch_at(rows.y_of_row(row.floor()) - crate::pianoroll::row_h() * 0.5)) };
                         if done.contains(&(at, pitch)) {
                             continue;
                         }
@@ -926,7 +964,7 @@ impl Rows {
     }
 
     fn y_of_row(&self, row: f32) -> f32 {
-        self.y0 + (self.top - row) * ROW
+        self.y0 + (self.top - row) * row_h()
     }
 
     fn note_y(&self, pitch: u8) -> Option<f32> {
@@ -934,9 +972,9 @@ impl Rows {
     }
 
     /// The row number under `y` (fractional, as the note drags use it): row `r` is drawn from
-    /// `y_of_row(r) - ROW` to `y_of_row(r)`, so its middle is `r + 0.5`.
+    /// `y_of_row(r) - row_h()` to `y_of_row(r)`, so its middle is `r + 0.5`.
     fn row_at(&self, y: f32) -> f32 {
-        self.top - (y - self.y0) / ROW
+        self.top - (y - self.y0) / row_h()
     }
 
     fn pitch_at(&self, y: f32) -> u8 {
@@ -964,7 +1002,7 @@ impl Rows {
         match &self.collapsed {
             Some(v) => v.iter().enumerate().map(|(i, &p)| (i as f32, p)).collect(),
             None => {
-                let lo = (self.top - height / ROW).floor() as i32 - 1;
+                let lo = (self.top - height / row_h()).floor() as i32 - 1;
                 (lo.max(0)..=(self.top.ceil() as i32).min(127)).map(|p| (p as f32, p as u8)).collect()
             }
         }
@@ -1187,35 +1225,20 @@ pub fn velocity_color(v: u8) -> Color32 {
     Color32::from_rgb(0xf0, 0x4c, 0x3c)
 }
 
-/// Plays a key of the keyboard on the track's sound (a short note at the playhead, stopped
-/// again a moment later).
+/// Plays a key of the keyboard on the track's sound: a live note to its instrument, let go a
+/// moment later (the transport stays where it is: only that note sounds, as in Logic).
 pub(crate) fn preview(app: &mut App, track: usize, pitch: u8) {
     preview_vel(app, track, pitch, 100);
 }
 
-/// `preview` at a velocity (the Score's velocity edits, heard with MIDI Out on).
+/// `preview` at a velocity (the Score's velocity edits, the arrow keys' note steps; heard with
+/// MIDI Out on).
 pub(crate) fn preview_vel(app: &mut App, track: usize, pitch: u8, velocity: u8) {
-    let mut e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
-    if e.playing {
-        return;
-    }
-    let pos = e.pos as u32;
-    if let Some(t) = e.tracks.get_mut(track) {
-        t.notes.push((pos + 1, pos + 480, pitch, velocity));
-        t.notes.sort_by_key(|n| n.0);
-    }
-    e.playing = true;
-    drop(e);
+    app.engine.lock().unwrap_or_else(|e| e.into_inner()).live_note(track, pitch, velocity.max(1));
     let engine = app.engine.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(350));
-        let mut e = engine.lock().unwrap_or_else(|e| e.into_inner());
-        e.playing = false;
-        e.all_off();
-        e.pos = pos as f64;
-        if let Some(t) = e.tracks.get_mut(track) {
-            t.notes.retain(|n| !(n.0 == pos + 1 && n.2 == pitch && n.3 == velocity));
-        }
+        engine.lock().unwrap_or_else(|e| e.into_inner()).live_note(track, pitch, 0);
     });
 }
 
@@ -1468,19 +1491,19 @@ mod tests {
             let rows = Rows::new(None, top, 200.0);
             for (row, pitch) in rows.visible(400.0) {
                 let y = rows.y_of_row(row);
-                // the row is drawn from y - ROW to y: its middle, and just inside both edges
-                for yy in [y - ROW * 0.5, y - ROW + 0.5, y - 0.5] {
+                // the row is drawn from y - row_h() to y: its middle, and just inside both edges
+                for yy in [y - super::row_h() * 0.5, y - super::row_h() + 0.5, y - 0.5] {
                     assert_eq!(rows.pitch_at(yy), pitch, "top {top} row {row} y {yy}");
                 }
             }
         }
         let rows = Rows::new(Some(vec![40, 52, 67]), 0.0, 100.0);
         for (row, pitch) in rows.visible(400.0) {
-            assert_eq!(rows.pitch_at(rows.y_of_row(row) - ROW * 0.5), pitch);
+            assert_eq!(rows.pitch_at(rows.y_of_row(row) - super::row_h() * 0.5), pitch);
         }
         // a note is drawn in its pitch's row
         let rows = Rows::new(None, 80.0, 0.0);
         let y = rows.note_y(64).unwrap();
-        assert_eq!(rows.pitch_at(y - ROW * 0.5), 64);
+        assert_eq!(rows.pitch_at(y - super::row_h() * 0.5), 64);
     }
 }

@@ -743,6 +743,8 @@ impl App {
         // each track's Channel EQ as saved in the project (Bramble's Channel EQ stands in)
         self.eqs = p.tracks.iter().enumerate().filter_map(|(i, t)| t.plugins.iter().find(|u| u.name == "Channel EQ").and_then(|u| crate::eq::Params::from_logic(&u.params)).map(|e| (i, e))).collect();
         self.drum_params.clear();
+        // (another project's chosen instruments never carry over; its own come from its sidecar)
+        self.instrument_choice.clear();
         crate::trackarea::reset(self);
         crate::autoext::reset(self);
         self.undo.clear();

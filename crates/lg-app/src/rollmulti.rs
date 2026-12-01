@@ -16,7 +16,7 @@ use lg_core::Project;
 use crate::app::App;
 use crate::edit::Tool;
 use crate::look;
-use crate::pianoroll::{KEYS_W, LOCAL_H, ROLL_INSPECTOR_W, ROW, RULER_H, TABS_H};
+use crate::pianoroll::{row_h, KEYS_W, LOCAL_H, ROLL_INSPECTOR_W, RULER_H, TABS_H};
 
 pub const COMMANDS: &[&str] = &["One Track", "Selected Regions", "All Regions in Folder", "All Regions in Project", "All Regions"];
 
@@ -376,10 +376,10 @@ impl Geo {
     }
     /// A pitch's row bottom.
     fn y(&self, pitch: u8) -> f32 {
-        self.grid.min.y + (self.top - pitch as f32) * ROW
+        self.grid.min.y + (self.top - pitch as f32) * row_h()
     }
     fn row_at(&self, y: f32) -> f32 {
-        self.top - (y - self.grid.min.y) / ROW
+        self.top - (y - self.grid.min.y) / row_h()
     }
     fn pitch_at(&self, y: f32) -> u8 {
         self.row_at(y).floor().clamp(0.0, 127.0) as u8
@@ -427,7 +427,11 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
     // scrolling and zoom (as the one-region roll)
     if ui.input(|i| i.pointer.hover_pos()).is_some_and(|h| Rect::from_min_max(keys.min, area.max).contains(h)) {
         let (scroll, zoom, cmd, shift) = ui.input(|i| (i.smooth_scroll_delta, i.zoom_delta(), i.modifiers.command, i.modifiers.shift));
-        if cmd && scroll.y != 0.0 {
+        let (alt, pointer_y) = ui.input(|i| (i.modifiers.alt, i.pointer.hover_pos().map_or(grid.center().y, |h| h.y)));
+        if alt && !cmd && scroll.y != 0.0 {
+            // (Option + wheel: vertical zoom, the pitch under the pointer kept in place)
+            app.roll_top = crate::pianoroll::zoom_rows(app.roll_top, (pointer_y - grid.min.y) / row_h(), 1.0 + scroll.y * 0.003);
+        } else if cmd && scroll.y != 0.0 {
             app.roll_bar_w = (app.roll_bar_w * (1.0 + scroll.y * 0.003)).clamp(30.0, 3000.0);
         } else if (zoom - 1.0).abs() > 0.001 {
             app.roll_bar_w = (app.roll_bar_w * zoom).clamp(30.0, 3000.0);
@@ -435,7 +439,7 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
             app.roll_scroll_x = (app.roll_scroll_x - scroll.y / app.roll_bar_w).max(0.0);
         } else {
             app.roll_scroll_x = (app.roll_scroll_x - scroll.x / app.roll_bar_w).max(0.0);
-            app.roll_top = (app.roll_top + scroll.y / ROW).clamp(12.0, 127.0);
+            app.roll_top = (app.roll_top + scroll.y / row_h()).clamp(12.0, 127.0);
         }
     }
     let g = Geo { grid, top: app.roll_top, bar_t, scroll: app.roll_scroll_x, bar_w: app.roll_bar_w };
@@ -446,19 +450,19 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
     kp.rect_filled(keys, 0.0, Color32::from_gray(0xee));
     let beats = proj.signature.0 as i32;
     // the rows (black keys darker) and the keyboard
-    let lo = (g.top - grid.height() / ROW).floor().max(0.0) as i32;
+    let lo = (g.top - grid.height() / row_h()).floor().max(0.0) as i32;
     for pitch in lo..=(g.top.ceil() as i32).min(127) {
         let pitch = pitch as u8;
         let y = g.y(pitch);
-        let row = Rect::from_min_max(pos2(grid.min.x, y - ROW), pos2(grid.max.x, y));
+        let row = Rect::from_min_max(pos2(grid.min.x, y - row_h()), pos2(grid.max.x, y));
         let black = matches!(pitch % 12, 1 | 3 | 6 | 8 | 10);
         if black {
             gp.rect_filled(row, 0.0, look::lane_alt());
-            kp.rect_filled(Rect::from_min_max(pos2(keys.min.x, y - ROW), pos2(keys.min.x + KEYS_W * 0.62, y)), 1.5, Color32::from_gray(0x1a));
+            kp.rect_filled(Rect::from_min_max(pos2(keys.min.x, y - row_h()), pos2(keys.min.x + KEYS_W * 0.62, y)), 1.5, Color32::from_gray(0x1a));
         }
         if pitch % 12 == 0 {
             gp.hline(grid.x_range(), y, Stroke::new(1.0, look::line()));
-            kp.text(pos2(keys.max.x - 3.0, y - ROW / 2.0), Align2::RIGHT_CENTER, format!("C{}", pitch / 12 - 2), look::semibold(9.5), Color32::from_gray(0x40));
+            kp.text(pos2(keys.max.x - 3.0, y - row_h() / 2.0), Align2::RIGHT_CENTER, format!("C{}", pitch / 12 - 2), look::semibold(9.5), Color32::from_gray(0x40));
         }
     }
     for b in g.scroll.floor() as i32..g.scroll.floor() as i32 + (grid.width() / g.bar_w).ceil() as i32 + 1 {
@@ -496,7 +500,7 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
         for (k, n) in notes.iter().enumerate() {
             let y = g.y(n.pitch);
             let (x0, x1) = (g.x(n.pos as f32), g.x((n.pos + n.len) as f32));
-            let rect = Rect::from_min_max(pos2(x0, y - ROW + 1.5), pos2(x1.max(x0 + 3.0), y - 1.5));
+            let rect = Rect::from_min_max(pos2(x0, y - row_h() + 1.5), pos2(x1.max(x0 + 3.0), y - 1.5));
             if !rect.intersects(grid) {
                 continue;
             }

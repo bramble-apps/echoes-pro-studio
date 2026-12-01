@@ -2010,6 +2010,49 @@ mod tests {
     }
 
     #[test]
+    fn several_tracks_and_their_chosen_instruments_round_trip() {
+        use lg_core::{Track, TrackKind};
+        let mut app = crate::tm::test_app();
+        let mut p = crate::demo::empty();
+        let mk = |n: &str, k: TrackKind, row: u32, start: u32, pitch: u8| {
+            let mut t = Track::new(n, k);
+            t.row = row;
+            let notes: Vec<lg_core::events::Note> = (0..4).map(|i| lg_core::events::Note { channel: 0, pitch: pitch + i as u8, velocity: 90, pos: i * 960, len: 480, muted: false }).collect();
+            t.regions.push(lg_core::Region { name: format!("{n} R"), start, length: 3840, notes, audio: None, muted: false, source: None, origin: None, props: Default::default(), ext: Default::default() });
+            t
+        };
+        p.tracks = vec![mk("Piano", TrackKind::Instrument, 1, 0, 60), mk("Bass", TrackKind::Instrument, 2, 3840, 36), mk("Synth", TrackKind::Instrument, 3, 7680, 72), mk("Pad", TrackKind::Instrument, 4, 0, 48)];
+        app.set_project(p, false);
+        app.instrument_choice.insert(1, "Fingerstyle Bass".into());
+        app.instrument_choice.insert(3, "Alchemy".into());
+        app.file = None;
+        app.pf.band = None;
+        app.dirty = true;
+        let before = app.project.clone().unwrap();
+        let dir = tmp("issue4");
+        let dest = dir.join("Song.logicx");
+        super::save_new_to(&mut app, &dest, false, false);
+        let back = lg_core::open(&dest).unwrap();
+        let sum = |p: &lg_core::Project| p.tracks.iter().map(|t| (t.name.clone(), format!("{:?}", t.kind), t.regions.iter().map(|r| (r.name.clone(), r.start, r.length, r.notes.iter().map(|n| (n.pitch, n.pos)).collect::<Vec<_>>())).collect::<Vec<_>>())).collect::<Vec<_>>();
+        assert_eq!(sum(&back), sum(&before), "tracks and regions come back as saved");
+        assert_eq!(crate::tm::sidecar_text(&app).lines().filter(|l| l.starts_with("inst\t")).count(), 2);
+        // the instruments chosen here come back on reopening (issue 4)
+        let mut b = crate::tm::test_app();
+        b.set_project(lg_core::open(&dest).unwrap(), false);
+        b.instrument_choice.clear();
+        assert!(crate::tm::apply_sidecar(&mut b, &crate::tm::sidecar_text(&app)));
+        assert_eq!(b.instrument_for(1).as_deref(), Some("Fingerstyle Bass"));
+        assert_eq!(b.instrument_for(3).as_deref(), Some("Alchemy"));
+        // then a normal Save after an edit, and open again
+        app.project.as_mut().unwrap().tracks[2].regions[0].notes[0].pitch = 80;
+        app.dirty = true;
+        super::save(&mut app);
+        let back2 = lg_core::open(&dest).unwrap();
+        assert_eq!(sum(&back2)[2].2[0].3[0].0, 80);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn a_copy_leaves_the_project_made_here_as_it_was() {
         let mut app = scratch_app();
         let dir = tmp("copy");

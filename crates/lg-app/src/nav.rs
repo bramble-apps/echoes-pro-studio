@@ -909,12 +909,12 @@ pub fn command(app: &mut App, ctx: &egui::Context, name: &str) -> bool {
         "Bramble Studio Help" | "Show Detailed Help" => {
             crate::helpwin::command(ctx, name);
         }
-        "Bramble Studio Instruments" | "Bramble Studio Effects" => kn_ui::open_url(&format!("{REPO}/blob/main/logic-linux/CHECKLIST.md")),
-        "Bramble Studio Control Surfaces Support" => kn_ui::open_url(&format!("{REPO}/blob/main/logic-linux/CHECKLIST.md#control-surfaces")),
+        // (the app's page: the public repo has no CHECKLIST.md)
+        "Bramble Studio Instruments" | "Bramble Studio Effects" | "Bramble Studio Control Surfaces Support" => kn_ui::open_url(&format!("{WEB}/echoes.html")),
         "What’s New in Bramble Studio" | "Release Notes" => kn_ui::open_url(&format!("{REPO}/releases")),
         "Bramble Studio Support" => kn_ui::open_url(&format!("{REPO}/issues")),
         "Bramble Studio Discussions" => kn_ui::open_url(&format!("{REPO}/discussions")),
-        "Bramble Studio on the Web" => kn_ui::open_url(WEB),
+        "Bramble Studio on the Web" => kn_ui::open_url(&format!("{WEB}/echoes.html")),
         _ => return crate::browser::command(app, name),
     }
     let _ = beat;

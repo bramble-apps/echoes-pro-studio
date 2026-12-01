@@ -683,41 +683,41 @@ mod tests {
     #[test]
     fn effects_match_by_code_first() {
         // the slot shows "St-Delay": its code says Stereo Delay
-        let s = Slot { shown: "St-Delay".into(), code: code("EMAG", 148, 0), exs: None };
+        let s = Slot { shown: "St-Delay".into(), code: code("EMAG", 148, 0), exs: None, exs_name: None, patch: None };
         assert_eq!(logic_name(&s), "Stereo Delay");
         assert_eq!(resolve_effect(&s).0, Kind::Matched);
         // (a code wins over a misleading name)
-        let s = Slot { shown: "Compressor".into(), code: code("EMAG", 199, 0), exs: None };
+        let s = Slot { shown: "Compressor".into(), code: code("EMAG", 199, 0), exs: None, exs_name: None, patch: None };
         assert_eq!(logic_name(&s), "Limiter");
         // no code: the name
-        let s = Slot { shown: "Compressor".into(), code: None, exs: None };
+        let s = Slot { shown: "Compressor".into(), code: None, exs: None, exs_name: None, patch: None };
         assert_eq!((logic_name(&s).as_str(), resolve_effect(&s).0), ("Compressor", Kind::Matched));
         // an Apple effect Studio lacks; a third party's
-        let s = Slot { shown: "Nonesuch".into(), code: code("EMAG", 9999, 0), exs: None };
+        let s = Slot { shown: "Nonesuch".into(), code: code("EMAG", 9999, 0), exs: None, exs_name: None, patch: None };
         assert_eq!(resolve_effect(&s).0, Kind::Missing);
-        let s = Slot { shown: "Pro-Q 3".into(), code: code("FabF", 1, 0), exs: None };
+        let s = Slot { shown: "Pro-Q 3".into(), code: code("FabF", 1, 0), exs: None, exs_name: None, patch: None };
         assert_eq!(resolve_effect(&s).0, Kind::ThirdParty);
     }
 
     #[test]
     fn instruments_match_by_code_then_family() {
-        let s = Slot { shown: "E-Piano".into(), code: code("EMAG", 213, 0), exs: None };
+        let s = Slot { shown: "E-Piano".into(), code: code("EMAG", 213, 0), exs: None, exs_name: None, patch: None };
         let (name, kind, _) = resolve_instrument(&s, "Classic Suitcase", None);
         assert_eq!((name.as_str(), kind), ("Vintage Electric Piano", Kind::Matched));
-        let s = Slot { shown: "Piano".into(), code: code("CLEM", 1231968114, 4), exs: None };
+        let s = Slot { shown: "Piano".into(), code: code("CLEM", 1231968114, 4), exs: None, exs_name: None, patch: None };
         assert_eq!(resolve_instrument(&s, "Steinway", None).0, "Studio Piano");
         // an Apple instrument without a stand-in: the nearest family by its names
-        let s = Slot { shown: "Mystery".into(), code: code("EMAG", 9998, 0), exs: None };
+        let s = Slot { shown: "Mystery".into(), code: code("EMAG", 9998, 0), exs: None, exs_name: None, patch: None };
         let (name, kind, studio) = resolve_instrument(&s, "Evolving Pad", None);
         assert_eq!((name.as_str(), kind), ("Alchemy", Kind::Family));
         assert!(studio.contains("Synth pad"), "{studio}");
         // a Sampler: the library's samples when found, else the family of its instrument's name
-        let s = Slot { shown: "Sampler".into(), code: code("CLEM", 1396788529, 0), exs: None };
+        let s = Slot { shown: "Sampler".into(), code: code("CLEM", 1396788529, 0), exs: None, exs_name: None, patch: None };
         assert_eq!(resolve_instrument(&s, "Inst 1", Some(("Upright Bass", true))).1, Kind::Library);
         let (name, kind, _) = resolve_instrument(&s, "Inst 1", Some(("Upright Bass", false)));
         assert_eq!((name.as_str(), kind), ("Bass", Kind::Family));
         // a third party's instrument: a family stand-in, listed as third-party
-        let s = Slot { shown: "Serum".into(), code: code("XfsX", 7, 0), exs: None };
+        let s = Slot { shown: "Serum".into(), code: code("XfsX", 7, 0), exs: None, exs_name: None, patch: None };
         let (name, kind, _) = resolve_instrument(&s, "Big Lead", None);
         assert_eq!((name.as_str(), kind), ("Retro Synth", Kind::ThirdParty));
     }

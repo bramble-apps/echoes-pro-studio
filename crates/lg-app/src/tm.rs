@@ -300,6 +300,15 @@ pub fn sidecar_text(app: &App) -> String {
             out += &format!("strip\t{s}\t{}\n", t.to_line());
         }
     }
+    // the instruments chosen here (the Library, the plug-in menus): Logic's file keeps the
+    // template's or the project's own, so without these a reopened project lost them (issue 4)
+    let mut chosen: Vec<(&usize, &String)> = app.instrument_choice.iter().filter(|(i, _)| **i < p.tracks.len()).collect();
+    chosen.sort();
+    for (i, c) in chosen {
+        if !c.contains(['\n', '\r']) {
+            out += &format!("inst\t{i}\t{c}\n");
+        }
+    }
     let cfg = app.tm.hdr.to_text();
     if cfg != crate::trackhdr::Cfg::default().to_text() {
         out += &format!("header\t{cfg}\n");
@@ -333,6 +342,14 @@ pub fn apply_sidecar(app: &mut App, text: &str) -> bool {
                 let joined = match b { Some(b) => format!("{a}\t{b}"), None => a.to_string() };
                 app.tm.hdr = crate::trackhdr::Cfg::from_text(&joined);
                 any = true;
+            }
+            (Some("inst"), Some(i), Some(c)) => {
+                if let Ok(i) = i.parse::<usize>() {
+                    if app.project.as_ref().is_some_and(|p| i < p.tracks.len()) {
+                        app.instrument_choice.insert(i, c.to_string());
+                        any = true;
+                    }
+                }
             }
             (Some("dmd"), Some(a), Some(rest)) => any |= crate::dmdstack::apply_line(app, a, rest),
             (Some("rfold"), Some(a), Some(rest)) => any |= crate::sliprot::apply_line(app, a, rest),

@@ -212,6 +212,21 @@ fn select(app: &mut App, f: impl FnOnce(&[Note], &[usize], &Info) -> Vec<usize>)
 }
 
 /// The Piano Roll's region's notes (a copy).
+/// The selected notes played on their track (MIDI Out on: the Piano Roll's arrow-key steps),
+/// a chord at most 8 notes; always `true` (the command was handled).
+fn audition_selection(app: &mut App) -> bool {
+    if !crate::scorevel::midi_out(&app.proj) {
+        return true;
+    }
+    let Some((t, _, rg)) = roll_notes(app) else { return true };
+    for &i in app.selected_notes.clone().iter().take(8) {
+        if let Some(n) = rg.notes.get(i) {
+            crate::pianoroll::preview_vel(app, t, n.pitch, n.velocity);
+        }
+    }
+    true
+}
+
 pub fn roll_notes(app: &App) -> Option<(usize, usize, lg_core::Region)> {
     let (t, r) = app.selected_region?;
     let rg = app.project.as_ref()?.tracks.get(t)?.regions.get(r)?.clone();
@@ -652,13 +667,20 @@ pub fn command(app: &mut App, ctx: &egui::Context, name: &str) -> bool {
             let high = name.contains("Highest");
             select(app, |notes, _, _| f::select_extreme(notes, &[], high))
         }
+        // (⌘↓ / ⌘↑ with the Piano Roll focused: its rows taller or shorter, the middle kept)
+        "Zoom Vertical In" | "Zoom Vertical Out" if roll && app.bottom == Bottom::PianoRoll && crate::focus::editor(app) => {
+            let f = if name.ends_with("In") { 1.25 } else { 1.0 / 1.25 };
+            app.roll_top = crate::pianoroll::zoom_rows(app.roll_top, crate::pianoroll::half_rows(), f);
+            true
+        }
         "Next Event" | "Previous Event" => {
             let next = name == "Next Event";
-            select(app, |notes, sel, _| f::step_selection(notes, sel, next))
+            select(app, |notes, sel, _| f::step_selection(notes, sel, next)) && audition_selection(app)
         }
         n if roll && (n.starts_with("Select Next Region/Cell/Event") || n.starts_with("Select Previous Region/Cell/Event")) => {
             let next = n.starts_with("Select Next");
-            select(app, |notes, sel, _| f::step_selection(notes, sel, next))
+            // (Left/Right arrow: the next note, heard as it's selected, as in Logic with MIDI Out on)
+            select(app, |notes, sel, _| f::step_selection(notes, sel, next)) && audition_selection(app)
         }
         "Invert Selection" if roll => select(app, |notes, sel, _| f::invert(notes, sel)),
         // ---- Edit: repeat, length, split, join, move, trim

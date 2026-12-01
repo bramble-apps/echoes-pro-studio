@@ -446,8 +446,37 @@ pub fn themes_dir() -> PathBuf {
     base.join("bramble-office").join("themes")
 }
 
-/// The themes in the folder: (name, path), by name.
+/// The example themes that come with the suite, one in each app's colour as iOS's: Letters'
+/// orange, Keydeck's blue, Values' green, Notes' yellow (file name, text).
+pub const EXAMPLES: [(&str, &str); 4] = [
+    ("iOS Orange.css", include_str!("../data/themes/ios-orange.css")),
+    ("iOS Blue.css", include_str!("../data/themes/ios-blue.css")),
+    ("iOS Green.css", include_str!("../data/themes/ios-green.css")),
+    ("iOS Yellow.css", include_str!("../data/themes/ios-yellow.css")),
+];
+
+/// Puts the example themes in the themes folder once (a theme deleted there stays deleted; one
+/// edited keeps the edits), so every app lists them to choose and to copy from.
+pub fn install_examples(dir: &Path) {
+    let mark = dir.join(".examples-v1");
+    if mark.exists() {
+        return;
+    }
+    if std::fs::create_dir_all(dir).is_err() {
+        return;
+    }
+    for (file, text) in EXAMPLES {
+        let p = dir.join(file);
+        if !p.exists() {
+            let _ = std::fs::write(&p, text);
+        }
+    }
+    let _ = std::fs::write(mark, "The example themes were put here once; delete any you don't want.\n");
+}
+
+/// The themes in the folder: (name, path), by name (the examples put there first).
 pub fn list() -> Vec<(String, PathBuf)> {
+    install_examples(&themes_dir());
     let mut v: Vec<(String, PathBuf)> = std::fs::read_dir(themes_dir())
         .into_iter()
         .flatten()
@@ -524,6 +553,57 @@ fn clear() {
     }
     if let Ok(mut s) = SEEN.lock() {
         *s = None;
+    }
+}
+
+/// For a front end's own Theme picker (Android's settings): the choices as [path, name], None
+/// first (path ""), and the path in use ("" for none).
+pub fn picker() -> (Vec<(String, String)>, String) {
+    let mut v = vec![(String::new(), "None".to_string())];
+    v.extend(list().into_iter().map(|(n, p)| (p.to_string_lossy().into_owned(), n)));
+    let current = ACTIVE.read().ok().and_then(|a| a.as_ref().map(|p| p.path.to_string_lossy().into_owned())).unwrap_or_default();
+    (v, current)
+}
+
+/// What a front end drawing its own toolbar and page (Android's Flutter apps) needs of the theme
+/// beyond the palette: the icons' colour (null: the app's own), the toolbar buttons' own look when the theme restyles
+/// them (as capsule::shapes: fill, outline, its width, corner radius for a 40 pt button, or
+/// null), a switched-on button's and a hovered one's wash, and the page's edge (border, shadow,
+/// none or "" for the app's own) with the border's colour. Colours as 0xAARRGGBB.
+pub fn front_end() -> serde_json::Value {
+    let c = |c: Color32| {
+        let [r, g, b, a] = c.to_srgba_unmultiplied();
+        (u32::from(a) << 24) | (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b)
+    };
+    let light = crate::theme::is_light();
+    let buttons = crate::capsule::custom().then(|| {
+        serde_json::json!({
+            "fill": c(color("toolbar-button-bg", if light { crate::theme::tint(Color32::from_gray(247)) } else { crate::theme::gray(0x36) })),
+            "line": c(color("toolbar-button-border", if light { crate::theme::tint(Color32::from_gray(0xd2)) } else { Color32::from_white_alpha(34) })),
+            "width": number("border-width", 1.0),
+            "radius": button_radius(40.0),
+        })
+    });
+    serde_json::json!({
+        "icon": if has("icon-color") { Some(c(crate::theme::ICON())) } else { None },
+        "buttons": buttons,
+        "selected": if has("control-selected-bg") { Some(c(color("control-selected-bg", Color32::TRANSPARENT))) } else { None },
+        "hover": if has("control-hover-bg") { Some(c(color("control-hover-bg", Color32::TRANSPARENT))) } else { None },
+        "pageEdge": word("page-edge").unwrap_or_default(),
+        "pageBorder": c(color("page-border", if light { Color32::from_gray(0xc8) } else { Color32::from_gray(0x50) })),
+        "borderWidth": number("border-width", 1.0),
+    })
+}
+
+/// The picker's choice for `app`: a theme file's path, or "" for none. True when it changed.
+pub fn pick(app: &str, path: &str) -> bool {
+    let r = if path.is_empty() { select(app, None) } else { select(app, Some(Path::new(path))) };
+    match r {
+        Ok(()) => true,
+        Err(e) => {
+            set_note(format!("Couldn't use it: {e}"));
+            false
+        }
     }
 }
 
@@ -745,6 +825,30 @@ mod tests {
     fn nothing_readable_is_an_error() {
         assert!(parse("--colour: red;", Path::new("t.css")).is_err());
         assert!(parse("", Path::new("t.css")).is_ok());
+    }
+
+    #[test]
+    fn every_example_reads_without_problems_in_its_own_colour() {
+        for ((file, text), accent) in EXAMPLES.iter().zip(["#ff9500", "#007aff", "#34c759", "#ffcc00"]) {
+            let (t, problems) = parse(text, Path::new(file)).unwrap();
+            assert!(problems.is_empty(), "{file}: {problems:?}");
+            assert_eq!(format!("{}.css", t.name()), *file);
+            assert_eq!(t.get("accent", true), Some(accent), "{file}");
+        }
+    }
+
+    #[test]
+    fn examples_go_in_once_and_a_deleted_one_stays_deleted() {
+        let dir = std::env::temp_dir().join(format!("bramble-examples-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        install_examples(&dir);
+        assert!(EXAMPLES.iter().all(|(f, _)| dir.join(f).exists()));
+        std::fs::remove_file(dir.join("iOS Blue.css")).unwrap();
+        std::fs::write(dir.join("iOS Green.css"), "--name: \"Mine\";").unwrap();
+        install_examples(&dir);
+        assert!(!dir.join("iOS Blue.css").exists());
+        assert_eq!(std::fs::read_to_string(dir.join("iOS Green.css")).unwrap(), "--name: \"Mine\";");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
