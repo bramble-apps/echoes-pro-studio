@@ -1,6 +1,6 @@
 [package]
 name = "lg-host"
-version = "0.1.4-alpha"
+version = "0.1.5-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Bramble Studio's plug-in hosting: CLAP, VST3 and LV2 instruments and effects (scanned in a separate process), their parameters, state, latency and editor windows"
@@ -37,6 +37,11 @@ path = "examples/test_vst3.rs"
 name = "test_lv2"
 crate-type = ["cdylib"]
 path = "examples/test_lv2.rs"
+
+[[example]]
+name = "test_ladspa"
+crate-type = ["cdylib"]
+path = "examples/test_ladspa.rs"
 
 [dev-dependencies]
 libloading = "0.8"

@@ -1122,7 +1122,7 @@ impl App {
             "Open…" => self.open_dialog(),
             "Close Project" => crate::projfile::close_asking(self),
             "Import…" | "Import Audio File…" => {
-                if let Some(f) = kn_ui::files::FileDialog::new().set_title("Import").add_filter("Audio and MIDI", &["wav", "aif", "aiff", "caf", "mp3", "flac", "ogg", "m4a", "mid", "midi"]).pick_file() {
+                if let Some(f) = kn_ui::files::FileDialog::new().set_title("Import").add_filter("Audio, MIDI and Hydrogen", &["wav", "aif", "aiff", "caf", "mp3", "flac", "ogg", "m4a", "mid", "midi", "h2song", "h2drumkit"]).pick_file() {
                     self.import_file(&f);
                 }
             }

@@ -356,6 +356,45 @@ fn lv2_effect_and_instrument() {
 }
 
 #[test]
+fn ladspa_mono_effect_on_a_stereo_strip() {
+    let d = scratch("ladspa");
+    let so = d.join("test_ladspa.so");
+    std::fs::copy(lib("test_ladspa"), &so).unwrap();
+    let list = lg_host::ladspa::describe(&so).unwrap();
+    assert_eq!(list.len(), 1);
+    let g = &list[0];
+    assert_eq!((g.format, g.name.as_str(), g.vendor.as_str(), g.kind, g.id.as_str()), (Format::Ladspa, "Test LADSPA Gain", "Bramble Test", Kind::Effect, "4242:test_gain"));
+    assert_eq!((g.inputs, g.outputs, g.params, g.latency, g.has_editor), (1, 1, 2, 4, false));
+    assert_eq!(g.studio_name(), "Test LADSPA Gain (LADSPA)");
+    assert_eq!(lg_host::parse_studio_name("Test LADSPA Gain (LADSPA)"), Some(("Test LADSPA Gain", Format::Ladspa)));
+    let mut fx = lg_host::open(g, 48000.0).unwrap();
+    assert_eq!(fx.params().iter().map(|p| p.name).collect::<Vec<_>>(), ["Gain", "Invert"]);
+    assert_eq!(fx.params()[1].choices, ["Off", "On"]);
+    assert_eq!(fx.get(0), 0.0);
+    assert_eq!(Effect::latency(&fx), 4);
+    // left and right each through their own instance, delayed by 4
+    let (l, r) = impulse_through(&mut fx, 128);
+    assert_eq!(l.iter().position(|x| x.abs() > 0.5), Some(4));
+    assert!((l[4] - 1.0).abs() < 1e-6 && (r[4] + 1.0).abs() < 1e-6, "{} {}", l[4], r[4]);
+    fx.set(0, -6.0206);
+    fx.set(1, 1.0);
+    assert_eq!(fx.value_text(1, 1.0).as_deref(), Some("On"));
+    let (l, r) = impulse_through(&mut fx, 128);
+    assert!((l[4] + 0.5).abs() < 1e-3 && (r[4] - 0.5).abs() < 1e-3, "{} {}", l[4], r[4]);
+    // the parameters are the state
+    let floats = fx.floats();
+    let mut fx2 = lg_host::open(g, 48000.0).unwrap();
+    fx2.load_floats(&floats);
+    assert!((fx2.get(0) + 6.0206).abs() < 1e-3);
+    assert_eq!(fx2.get(1), 1.0);
+    // found by the scan in a LADSPA folder, through LADSPA_PATH
+    // SAFETY: tests in this file don't read LADSPA_PATH elsewhere
+    unsafe { std::env::set_var("LADSPA_PATH", &d) };
+    assert!(lg_host::scan::find_files().contains(&(Format::Ladspa, so.clone())));
+    assert!(lg_host::scan::describe(Format::Ladspa, &so).is_ok());
+}
+
+#[test]
 fn lv2_x11_ui_embeds() {
     if std::env::var_os("LG_HOST_GUI_TEST").is_none() || !lg_host::editor::x11_available() || !lg_host::lv2::available() {
         eprintln!("LV2 editor check skipped");

@@ -132,6 +132,7 @@
       Other…  [⌘I]
       ---
       Mac Sound Library…
+      Hydrogen Song or Drum Kit…
   Export ▸
       Add to Browser…  [⌃⇧O]
       Regions as Audio Files…  (disabled)

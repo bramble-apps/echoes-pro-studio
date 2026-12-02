@@ -1,6 +1,6 @@
 [package]
 name = "lg-app"
-version = "0.1.4-alpha"
+version = "0.1.5-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 
@@ -45,6 +45,9 @@ zip = "9.0.5"
 ureq = "3.5.0"
 sha2 = "0.11"
 tar = "0.4"
+# Hydrogen import (h2import.rs): its XML files and gzip'd kit archives (both already in the build through the suite)
+quick-xml = "0.42"
+flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif"] }
 
 [target.'cfg(unix)'.dependencies]

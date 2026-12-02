@@ -23,7 +23,7 @@
 
 ![Echoes Pro Studio: Now that's logical](docs/banner.jpg)
 
-> **Alpha (0.1.4).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
+> **Alpha (0.1.5).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
 
 ## Features
 
@@ -33,7 +33,8 @@
 - **Guitar rigs.** Amps and a pedalboard of stompboxes.
 - **Mixing.** Channel strips with inserts, sends and groups, Smart Controls, automation (Read, Touch, Latch, Write), surround and Spatial Audio, and a Mastering Assistant.
 - **Editing.** Piano Roll, Score, Step Sequencer, Live Loops, Event List, Flex Time and Flex Pitch, Smart Tempo, takes and comping.
-- **Plug-ins.** VST3, CLAP and LV2, plus sound packs through the Sound Library.
+- **Plug-ins.** VST3, CLAP and LV2 instruments and effects, LADSPA effects, plus sound packs through the Sound Library.
+- **Hydrogen.** Import Hydrogen songs and drum kits onto Drum Machine Designer tracks.
 - **Export.** Bounce, stems, MIDI files, MusicXML and AAF.
 
 <table>

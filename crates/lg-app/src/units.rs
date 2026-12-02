@@ -8,7 +8,7 @@ pub fn instrument(name: &str, rate: f32) -> Option<Box<dyn lg_dsp::Instrument>> 
     if std::env::var_os("LG_SOUNDFONT_ONLY").is_some() {
         return None;
     }
-    // a hosted third-party plug-in: "Name (CLAP)", "Name (VST3)", "Name (LV2)"
+    // a hosted third-party plug-in: "Name (CLAP)", "Name (VST3)", "Name (LV2)", "Name (LADSPA)"
     if lg_host::parse_studio_name(name).is_some() {
         return lg_host::open_by_name(name, rate).map(|i| Box::new(i) as Box<dyn lg_dsp::Instrument>);
     }

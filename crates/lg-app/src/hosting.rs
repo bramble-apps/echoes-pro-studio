@@ -1,4 +1,4 @@
-//! Third-party plug-ins in Studio, as Logic has Audio Units: Studio hosts CLAP, VST3 and LV2
+//! Third-party plug-ins in Studio, as Logic has Audio Units: Studio hosts CLAP, VST3 and LV2 (and LADSPA effects)
 //! (lg-host).
 //!
 //! - The Plug-in Manager (Settings ▸ Plug-in Manager…): every plug-in the scan found, by
@@ -625,7 +625,7 @@ pub fn manager(app: &mut App, ctx: &egui::Context) {
                             }
                             ui.end_row();
                             if shown.is_empty() {
-                                ui.label(egui::RichText::new(if entries.is_empty() { "No plug-ins found in the CLAP, VST3 and LV2 folders (~/.clap, /usr/lib/clap, ~/.vst3, /usr/lib/vst3, ~/.lv2, /usr/lib/lv2 …)" } else { "Nothing matches" }).color(crate::look::text_dim()));
+                                ui.label(egui::RichText::new(if entries.is_empty() { "No plug-ins found in the CLAP, VST3, LV2 and LADSPA folders (~/.clap, /usr/lib/clap, ~/.vst3, /usr/lib/vst3, ~/.lv2, /usr/lib/lv2, ~/.ladspa, /usr/lib/ladspa …)" } else { "Nothing matches" }).color(crate::look::text_dim()));
                                 ui.end_row();
                             }
                             for e in shown {
@@ -947,7 +947,7 @@ pub fn after_open(app: &mut App) {
 
 /// What Save reports left out: the hosted plug-ins are kept by Studio, not missing.
 pub fn saved_elsewhere(left: &mut Vec<String>) {
-    left.retain(|l| !(l.contains(" (CLAP)") || l.contains(" (VST3)") || l.contains(" (LV2)")));
+    left.retain(|l| !(l.contains(" (CLAP)") || l.contains(" (VST3)") || l.contains(" (LV2)") || l.contains(" (LADSPA)")));
 }
 
 // --- Plug-in Presets ----------------------------------------------------------------------------

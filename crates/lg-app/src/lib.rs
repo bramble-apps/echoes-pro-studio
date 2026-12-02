@@ -128,6 +128,7 @@ mod brfocus;
 mod cdburn;
 mod fcpxml;
 mod aafui;
+mod h2import;
 mod auxtracks;
 mod openfile;
 mod windowimage;

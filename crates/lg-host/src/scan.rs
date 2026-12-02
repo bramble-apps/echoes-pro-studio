@@ -84,6 +84,15 @@ pub fn folders(f: Format) -> Vec<PathBuf> {
                 v.extend(lp);
             }
         }
+        Format::Ladspa => {
+            let lp = env_list("LADSPA_PATH");
+            if lp.is_empty() {
+                v.extend(home.iter().map(|h| h.join(".ladspa")));
+                v.extend(["/usr/lib/ladspa", "/usr/local/lib/ladspa", "/usr/lib/x86_64-linux-gnu/ladspa", "/usr/lib64/ladspa"].map(PathBuf::from));
+            } else {
+                v.extend(lp);
+            }
+        }
     }
     v.extend(env_list("LG_PLUGIN_PATH"));
     let mut seen = HashSet::new();
@@ -92,7 +101,7 @@ pub fn folders(f: Format) -> Vec<PathBuf> {
 }
 
 /// The plug-in files and bundles in the folders: CLAP `.clap` files, VST3 `.vst3` bundles,
-/// LV2 `.lv2` bundles (with a manifest.ttl). Sorted.
+/// LV2 `.lv2` bundles (with a manifest.ttl), LADSPA `.so` libraries. Sorted.
 pub fn find_files() -> Vec<(Format, PathBuf)> {
     let mut out = BTreeSet::new();
     for f in Format::ALL {
@@ -119,6 +128,9 @@ fn walk(dir: &Path, f: Format, depth: u32, out: &mut BTreeSet<(Format, PathBuf)>
                 out.insert((f, p));
             }
             (Format::Lv2, "lv2") if p.join("manifest.ttl").is_file() => {
+                out.insert((f, p));
+            }
+            (Format::Ladspa, "so") if p.is_file() => {
                 out.insert((f, p));
             }
             _ if p.is_dir() && !matches!(ext.as_str(), "clap" | "vst3" | "lv2") => walk(&p, f, depth + 1, out),
@@ -391,6 +403,7 @@ pub fn describe(f: Format, path: &Path) -> Result<Vec<PluginInfo>, String> {
         Format::Clap => crate::clap::describe(path)?,
         Format::Vst3 => crate::vst3::describe(path)?,
         Format::Lv2 => crate::lv2::describe(path)?,
+        Format::Ladspa => crate::ladspa::describe(path)?,
     };
     if list.is_empty() {
         return Err("no instruments or effects in it".into());
@@ -413,7 +426,7 @@ pub fn describe(f: Format, path: &Path) -> Result<Vec<PluginInfo>, String> {
 pub fn child_main(args: &[String]) -> ! {
     let res = match (args.first().and_then(|f| Format::parse(f)), args.get(1)) {
         (Some(f), Some(p)) => describe(f, Path::new(p)),
-        _ => Err("usage: --scan-plugin CLAP|VST3|LV2 PATH".into()),
+        _ => Err("usage: --scan-plugin CLAP|VST3|LV2|LADSPA PATH".into()),
     };
     match res {
         Ok(list) => {

@@ -178,6 +178,7 @@ pub fn context_menu(app: &mut App, resp: &egui::Response, place: &str) {
 
 /// The commands Studio runs (menu labels; "Menu > Item" where a label is ambiguous).
 pub const IMPLEMENTED: &[&str] = &[
+    "Hydrogen Song or Drum Kit…",
     "Open Sound Library Manager…",
     "Import Sound Pack…",
     "Download Sounds…",

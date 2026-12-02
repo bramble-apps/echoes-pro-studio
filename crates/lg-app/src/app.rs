@@ -960,6 +960,10 @@ impl App {
         let at = ((self.position() as u32) / bar) * bar;
         let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
         let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        // (a Hydrogen song or drum kit: h2import.rs)
+        if crate::h2import::import(self, path) {
+            return;
+        }
         if ["mid", "midi", "smf", "kar"].contains(&ext.as_str()) {
             let Some(m) = std::fs::read(path).ok().and_then(|d| lg_core::midi::read(&d)) else {
                 self.tell("Couldn't read that MIDI file");
@@ -1736,6 +1740,10 @@ impl App {
             return true;
         }
         if crate::bwf::command(self, name) {
+            return true;
+        }
+        if name == "Hydrogen Song or Drum Kit…" {
+            crate::h2import::import_dialog(self);
             return true;
         }
         if crate::auxtracks::command(self, name) || crate::fcpxml::command(self, name) || crate::aafui::command(self, name) {

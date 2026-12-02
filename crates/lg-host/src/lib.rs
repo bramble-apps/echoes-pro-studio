@@ -1,5 +1,5 @@
 //! Bramble Studio's plug-in hosting, as Logic hosts Audio Units: Studio hosts the Linux formats,
-//! CLAP, VST3 and LV2, instruments and effects.
+//! CLAP, VST3 and LV2, instruments and effects, and LADSPA effects.
 //!
 //! - `scan`: the standard folders (~/.clap, /usr/lib/clap, ~/.vst3, /usr/lib/vst3, ~/.lv2,
 //!   /usr/lib/lv2 …), each plug-in file looked at in a separate process (`lg-plugscan`, or
@@ -13,7 +13,7 @@
 //! - `editor`: the host window a plug-in's own editor is embedded in (X11, through XWayland on a
 //!   Wayland desktop), and the timers / file descriptors its event loop asks for.
 //!
-//! A hosted plug-in's name in Studio is "Name (CLAP)", "Name (VST3)" or "Name (LV2)"
+//! A hosted plug-in's name in Studio is "Name (CLAP)", "Name (VST3)", "Name (LV2)" or "Name (LADSPA)"
 //! ([`PluginInfo::studio_name`]); [`find`] gives it back from the scanned list.
 
 use std::path::PathBuf;
@@ -21,6 +21,7 @@ use std::sync::{Mutex, OnceLock};
 
 pub mod clap;
 pub mod editor;
+pub mod ladspa;
 pub mod lv2;
 pub mod scan;
 pub mod state;
@@ -74,15 +75,17 @@ pub enum Format {
     Clap,
     Vst3,
     Lv2,
+    Ladspa,
 }
 
 impl Format {
-    pub const ALL: [Format; 3] = [Format::Clap, Format::Vst3, Format::Lv2];
+    pub const ALL: [Format; 4] = [Format::Clap, Format::Vst3, Format::Lv2, Format::Ladspa];
     pub fn label(self) -> &'static str {
         match self {
             Format::Clap => "CLAP",
             Format::Vst3 => "VST3",
             Format::Lv2 => "LV2",
+            Format::Ladspa => "LADSPA",
         }
     }
     pub fn parse(s: &str) -> Option<Format> {
@@ -102,7 +105,8 @@ pub enum Kind {
 #[derive(Clone, Debug, PartialEq)]
 pub struct PluginInfo {
     pub format: Format,
-    /// CLAP: the plug-in id; VST3: the class id (32 hex digits); LV2: the plug-in URI.
+    /// CLAP: the plug-in id; VST3: the class id (32 hex digits); LV2: the plug-in URI; LADSPA:
+    /// "unique id:label".
     pub id: String,
     pub name: String,
     pub vendor: String,
@@ -259,6 +263,7 @@ pub fn open(info: &PluginInfo, rate: f32) -> Result<Instance, String> {
         Format::Clap => Box::new(clap::ClapPlugin::open(&info.path, &info.id, rate as f64)?),
         Format::Vst3 => Box::new(vst3::Vst3Plugin::open(&info.path, &info.id, rate as f64)?),
         Format::Lv2 => Box::new(lv2::Lv2Plugin::open(&info.path, &info.id, rate as f64)?),
+        Format::Ladspa => Box::new(ladspa::LadspaPlugin::open(&info.path, &info.id, rate as f64)?),
     };
     let mut inst = Instance { info: info.clone(), backend, params: Vec::new(), natives: Vec::new(), ranges: Vec::new(), events: Vec::with_capacity(256), inl: vec![0.0; MAX_BLOCK], inr: vec![0.0; MAX_BLOCK], outl: vec![0.0; MAX_BLOCK], outr: vec![0.0; MAX_BLOCK], tempo: 120.0, changed: false };
     inst.rescan_params();
