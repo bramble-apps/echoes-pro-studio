@@ -93,7 +93,7 @@ Every page of the Logic Pro user guide, split into facts and each one tested in 
 - Optional neural stem splitting
 - Editors in their own windows
 - MPE and per-note expression in the Piano Roll
-- Later: a live performance mode (MainStage-style) and a browser remote
+- Later: a live performance mode (MainStage-style)
 
 Requests and bug reports are welcome in [Issues](https://github.com/bramble-apps/echoes-pro-studio/issues) and [Discussions](https://github.com/bramble-apps/echoes-pro-studio/discussions).
 
