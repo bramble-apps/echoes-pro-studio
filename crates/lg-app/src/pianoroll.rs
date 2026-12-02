@@ -187,6 +187,9 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     let px_floor = move |x: f32| (x / px).floor() * px;
     let gp = ui.painter_at(grid);
     let kp = ui.painter_at(keys);
+    // (the key held down with the mouse: drawn darker, issue 6)
+    let held_id = ui.scope_id().with("held-key");
+    let held: Option<u8> = ui.data(|d| d.get_temp(held_id)).flatten();
     // the keyboard's white keys under everything
     kp.rect_filled(keys, 0.0, if rows.collapsed.is_some() || drum_names { look::header_bg() } else { Color32::from_gray(0xee) });
     let key = app.project.as_ref().map(|pr| pr.key.clone()).unwrap_or_else(|| "C major".into());
@@ -222,10 +225,26 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             kp.hline(keys.x_range(), y, Stroke::new(1.0, look::line()));
             kp.text(pos2(keys.max.x - 4.0, key_r.center().y), Align2::RIGHT_CENTER, crate::app::note_name(pitch), look::regular(9.5), look::text());
         } else if black {
-            kp.rect_filled(Rect::from_min_max(key_r.min, pos2(keys.min.x + KEYS_W * 0.62, key_r.max.y)), 1.5, Color32::from_gray(0x1a));
-        } else if matches!(pitch % 12, 0 | 5) {
-            // the line under C and F (between two white keys)
-            kp.hline(keys.x_range(), y, Stroke::new(1.0, Color32::from_gray(0x9a)));
+            kp.rect_filled(Rect::from_min_max(key_r.min, pos2(keys.min.x + KEYS_W * 0.62, key_r.max.y)), 1.5, Color32::from_gray(if held == Some(pitch) { 0x55 } else { 0x1a }));
+        } else {
+            if held == Some(pitch) {
+                // a white key reaches into the black keys' halves beside it
+                let up = if matches!(pitch % 12, 4 | 11) { 0.0 } else { row_h() * 0.5 };
+                let down = if matches!(pitch % 12, 0 | 5) { 0.0 } else { row_h() * 0.5 };
+                // (past the black keys only, so a black key drawn first stays on top)
+                let lit = Color32::from_gray(0xc4);
+                let bx = keys.min.x + KEYS_W * 0.62;
+                kp.rect_filled(key_r, 0.0, lit);
+                kp.rect_filled(Rect::from_min_max(pos2(bx, key_r.min.y - up), pos2(keys.max.x, key_r.max.y + down)), 0.0, lit);
+            }
+            if matches!(pitch % 12, 0 | 5) {
+                // the line under C and F (between two white keys)
+                kp.hline(keys.x_range(), y, Stroke::new(1.0, Color32::from_gray(0x9a)));
+            } else {
+                // the line between this white key and the one below, through the black key
+                // between them (issue 6: the white keys ran into each other)
+                kp.hline(keys.min.x + KEYS_W * 0.62..=keys.max.x, y + row_h() * 0.5, Stroke::new(1.0, Color32::from_gray(0xb4)));
+            }
         }
         // a Sampler's key labels to the right of the keyboard
         let key_label = mapped.as_ref().and_then(|m| m.get(pitch as usize).cloned()).filter(|n| !n.is_empty()).or_else(|| crate::samplerlabels::label(app, ti, pitch)).or_else(|| (ds_root == Some(pitch)).then(|| "Root Key".to_string()));
@@ -247,7 +266,6 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         // a drag over keys: the notes of that pitch range (Logic)
         let kid = ui.scope_id().with("key-anchor");
         if kr.clicked() {
-            crate::roll8::hear(app, ti, pitch, 100);
             let shift = ui.input(|i| i.modifiers.shift);
             if shift {
                 // Shift-click more keys: the notes of each clicked pitch join the selection
@@ -267,6 +285,23 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                 app.selected_notes = notes_in_pitch_range(&region.notes, pitch, rows.pitch_at(pp.y));
             }
         }
+    }
+    // the keyboard plays as the Play Surface does: a key sounds while the mouse holds it, and a
+    // drag along the keys plays each key it passes (issue 7)
+    let (down, pressed, pos) = ui.input(|i| (i.pointer.primary_down(), i.pointer.primary_pressed(), i.pointer.interact_pos()));
+    let over_keys = pos.is_some_and(|p| keys.contains(p)) && ui.rect_contains_pointer(keys);
+    let want = held_key(held, down, pressed && over_keys, pos.map(|p| rows.pitch_at(p.y.clamp(keys.min.y + 1.0, keys.max.y - 1.0))));
+    if want != held {
+        let mut e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(h) = held {
+            e.live_note(ti, h, 0);
+        }
+        if let Some(w) = want {
+            e.live_note(ti, w, 100);
+        }
+        drop(e);
+        ui.data_mut(|d| d.insert_temp(held_id, want));
+        ui.ctx().request_repaint();
     }
     // bars and beats
     let rp = ui.painter_at(ruler);
@@ -1225,6 +1260,17 @@ pub fn velocity_color(v: u8) -> Color32 {
     Color32::from_rgb(0xf0, 0x4c, 0x3c)
 }
 
+/// The keyboard key that should sound now: none once the mouse button is up; a press on the
+/// keys starts one; while held, the key under the pointer (`at`), so a drag plays each key.
+pub fn held_key(held: Option<u8>, down: bool, pressed_on_keys: bool, at: Option<u8>) -> Option<u8> {
+    match (down, held) {
+        (false, _) => None,
+        (true, Some(h)) => at.or(Some(h)),
+        (true, None) if pressed_on_keys => at,
+        _ => None,
+    }
+}
+
 /// Plays a key of the keyboard on the track's sound: a live note to its instrument, let go a
 /// moment later (the transport stays where it is: only that note sounds, as in Logic).
 pub(crate) fn preview(app: &mut App, track: usize, pitch: u8) {
@@ -1413,6 +1459,16 @@ fn drum_synth_root(app: &App, t: usize) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_keyboard_plays_while_held_and_along_a_drag() {
+        use super::held_key;
+        assert_eq!(held_key(None, true, true, Some(60)), Some(60), "a press on a key plays it");
+        assert_eq!(held_key(None, true, false, Some(60)), None, "a press elsewhere dragged over the keys doesn't");
+        assert_eq!(held_key(Some(60), true, false, Some(62)), Some(62), "dragging on plays the next key");
+        assert_eq!(held_key(Some(60), true, false, None), Some(60));
+        assert_eq!(held_key(Some(62), false, false, Some(62)), None, "let go: it stops");
+    }
+
     #[test]
     fn a_zoom_rectangle_fills_the_grid() {
         // (bars 2..4 of a 100 pt/bar view scrolled to bar 1, the grid at x 50, 800 wide)

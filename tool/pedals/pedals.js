@@ -32,7 +32,7 @@ const PEDALS=[
     txt(c,"Bonbon",CX,262,{f:"Parisienne",s:56,max:150,fill:"#fff",sh:"rgba(120,20,90,.35)"}); txt(c,"Fuzz",CX,312,{f:"Parisienne",s:58,fill:"#fff",sh:"rgba(120,20,90,.35)"}); } },
 { id:"dragon", body:"w", cat:"Distortion", name:"Twin Wyvern", logic:"Double Dragon", coat:["#e9ebee","#b9bcc2"], flake:.1, ink:"#17191d", knob:"black", ls:11.5,
   knobs:[N("Drive",166,134,21,.5),N("Tone",226,134,21,.5),N("Level",286,134,21,.6),N("Input",136,222,13,.5,{lc:"#e8e8ea"}),N("Squash",186,222,13,.3,{lc:"#e8e8ea"}),N("Contour",236,222,13,.4,{lc:"#e8e8ea"}),N("Mix",286,222,13,1,{lc:"#e8e8ea"})],
-  sw:[{t:"tog",k:"Bright/Fat",x:340,y:228,opts:["Bright","Fat"],i:0,ls:10,lc:"#e8e8ea"}], led:{x:70,y:64,c:"blue"}, leds:[{x:382,y:64,c:"blue",on:v=>v["Bright/Fat"]===1}], foot:{x:WX,y:304},
+  sw:[{t:"tog",k:"Fat/Bright",x:340,y:228,opts:["Bright","Fat"],i:0,ls:10,lc:"#e8e8ea"}], led:{x:70,y:64,c:"blue"}, leds:[{x:382,y:64,c:"blue",on:v=>v["Fat/Bright"]===0}], foot:{x:WX,y:304},
   art(c,p,B){ metal(c,B); c.fillStyle=lin(c,0,186,0,352,[[0,"#3b3e44"],[.5,"#1d1f23"],[1,"#33363b"]]); c.fillRect(0,186,B.W,200); c.fillStyle="rgba(255,255,255,.5)"; c.fillRect(0,185,B.W,1.2); brushed(c,0,187,B.W,170,.06);
     scales(c,62,84,1); scales(c,390,84,-1);
     txt(c,"Twin Wyvern",WX,74,{f:"Almendra",w:700,s:42,max:250,fill:"#15171b",sh:"rgba(255,255,255,.7)",shx:0,shy:1.2}); txt(c,"GRAND OVERDRIVE",WX,96,{f:"Inter",w:600,s:12,ls:2.5,fill:"#2c2f35"}); } },
@@ -192,7 +192,7 @@ const PEDALS=[
     c.save(); rr(c,49,87,182,184,10); c.clip(); for(let i=0;i<9;i++){ const y=150+i*7.5; c.strokeStyle=lin(c,46,0,234,0,[[0,"#55585d"],[.3,"#e6e8eb"],[.6,"#8b8f95"],[1,"#d4d6da"]]); c.lineWidth=2.6; c.beginPath(); for(let x=46;x<=234;x+=3) c.lineTo(x,y+4*Math.sin(x/9+i*.9)); c.stroke(); } c.restore();
     txt(c,"COIL BOX",CX,70,{f:"Fjalla One",s:42,ls:3,max:180,fill:silverTxt(c)}); } },
 { id:"tiedye", cat:"Delay", name:"Kaleido Delay", logic:"Tie Dye Delay", coat:["#3a7fe0","#2a56c0"], flake:.1, ink:"#fff", knob:"cream", uc:1, lw:700, ls:11, lstroke:"rgba(20,20,70,.85)",
-  knobs:[N("Time",80,88,22,.3),N("Feedback",200,88,22,.35),N("Tone",80,178,22,.6),N("Mix",200,178,22,.4)], sw:[{t:"tog",k:"Bright/Dark",x:CX,y:156,opts:["Bright","Dark"],i:1,ls:9.5}], led:{x:CX,y:74,c:"red"},
+  knobs:[N("Time",80,88,22,.3),N("Feedback",200,88,22,.35),N("Tone",80,178,22,.6),N("Mix",200,178,22,.4)], sw:[{t:"tog",k:"Bright/Dark",x:CX,y:156,opts:["Dark","Bright"],i:1,ls:9.5}], led:{x:CX,y:74,c:"red"},
   buttons:[{k:"Listen",x:66,y:366},{k:"Sync",x:214,y:366,on:1}], foot:{x:CX,y:374},
   art(c,p,B){ const cols=["#ffe23a","#ff8a1c","#e8262c","#d02c9c","#6a35c8","#2a66dc","#22b8d8","#3cc45a","#ffe23a"]; c.save(); c.filter="blur(2.5px)";
     for(let r=330;r>0;r-=5){ const g=c.createConicGradient(r*.045+Math.sin(r/17)*.25,CX,236); cols.forEach((k,i)=>g.addColorStop(i/8,k)); c.fillStyle=g; c.beginPath(); c.arc(CX,236,r,0,TAU); c.fill(); } c.restore();
@@ -208,7 +208,7 @@ const PEDALS=[
     txt(c,"TRUE-REEL",86,178,{f:"Black Ops One",s:17,max:86,fill:"#2a2c30",sh:"rgba(255,255,255,.7)",shx:0,shy:1}); txt(c,"DELAY",300,196,{f:"Big Shoulders Display",w:800,s:66,ls:6,fill:silverTxt(c)}); } },
 // ======================= Filter =======================
 { id:"funk", cat:"Filter", name:"Auto-Groove", logic:"Auto-Funk", coat:["#f26d2c","#e2551c"], flake:.25, ink:"#17110d", knob:"silver", lw:600, ls:12.5,
-  knobs:[N("Sensitivity",88,96,22,.6),N("Cutoff",192,96,22,.3)], sw:[{t:"slide",k:"BP/LP",x:86,y:176,opts:["BP","LP"]},{t:"slide",k:"Hi/Lo",x:194,y:176,opts:["HI","LO"]},{t:"slide",k:"Up/Down",x:CX,y:216,opts:["UP","DOWN"]}], led:{x:CX,y:84,c:"red"}, foot:{x:CX,y:374},
+  knobs:[N("Sensitivity",88,96,22,.6),N("Cutoff",192,96,22,.3)], sw:[{t:"slide",k:"BP/LP",x:86,y:176,opts:["BP","LP"]},{t:"slide",k:"Hi/Lo",x:194,y:176,opts:["HI","LO"]},{t:"slide",k:"Up",x:CX,y:216,opts:["UP","DOWN"]}], led:{x:CX,y:84,c:"red"}, foot:{x:CX,y:374},
   art(c,p,B){ c.fillStyle="rgba(150,40,10,.5)"; c.fillRect(0,252,B.W,200); c.fillStyle="rgba(0,0,0,.35)"; c.fillRect(0,251,B.W,1.5);
     c.strokeStyle="#1c120c"; c.lineWidth=1.6; rr(c,38,34,204,376,14); c.stroke(); for(const k of p.knobs) ticks(c,k.x,k.y,31,11,"#17110d",1.3);
     for(const [t,y,dx] of [["AUTO-",292,-8],["GROOVE",326,6]]) txt(c,t,CX+dx,y,{f:"Bungee Shade",s:34,max:176,skew:-.22,fill:"#1a100b"}); } },

@@ -15,6 +15,7 @@ use egui::{pos2, vec2, Align2, Color32, ColorImage, Rect, Sense, Stroke, Texture
 use lg_synth::monk::p;
 
 use crate::app::App;
+use crate::menuscroll::ResponseFit as _;
 use crate::synthui::{self, rgb, Pane, Skin};
 
 const SKIN: Skin = Skin::new(0x3a2a20, 0x4a3426, 0xf0a640);
@@ -224,7 +225,7 @@ fn monk(pn: &mut Pane) {
     let mut pick: Option<String> = None;
     let mut load = false;
     let cur = th.key.clone();
-    resp.context_menu(|ui| {
+    resp.context_menu_fit(|ui| {
         for (key, name) in installed() {
             if ui.radio(cur == key, name).clicked() {
                 pick = Some(key);

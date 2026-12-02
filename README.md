@@ -23,11 +23,11 @@
 
 ![Echoes Pro Studio: Now that's logical](docs/banner.jpg)
 
-> **Alpha (0.1.7).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
+> **Alpha (0.1.8).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
 
 ## Features
 
-- **Your Logic and GarageBand projects.** Opens `.logicx` and `.band` projects with their tracks, regions, instruments and mix, and saves them so they open back in Logic. Handy even if you stay on Logic or move to another app: Echoes can carry a project across.
+- **Your Logic and GarageBand projects.** Opens `.logicx` and `.band` projects with their tracks, regions, instruments and mix, and saves them so they open back in Logic. Effects Echoes adds that Logic can't take are kept in their own folder inside the project, which Logic ignores. Handy even if you stay on Logic or move to another app: Echoes can carry a project across.
 - **Instruments.** Stand-ins for Logic's instruments: the Alchemist synth, Sampler and Quick Sampler, Sculpture, the ES synths, Retro Synth, drum machines and kits, vintage keys, and Studio Strings, Horns and Bass. A 2.1 GB sound library downloads inside the app.
 - **Session Players.** Drummer, Bass Player and Keyboard Player that follow a chord track.
 - **Guitar rigs.** Amps and a pedalboard of stompboxes.
@@ -36,6 +36,7 @@
 - **Plug-ins.** VST3, CLAP and LV2 instruments and effects, LADSPA effects, plus sound packs through the Sound Library.
 - **Hydrogen.** Import Hydrogen songs and drum kits onto Drum Machine Designer tracks.
 - **Export.** Bounce, stems, MIDI files, MusicXML and AAF.
+- **Audio.** PipeWire, PulseAudio or ALSA on Linux, ASIO (or WASAPI) on Windows, Core Audio on Mac.
 
 <table>
   <tr>
@@ -83,7 +84,7 @@ Every page of the Logic Pro user guide, split into facts and each one tested in 
 ## Planned
 
 - Testing the Windows and Mac builds on real machines
-- Direct PipeWire and JACK audio on Linux, ASIO on Windows
+- Direct PipeWire and JACK audio on Linux
 - Smoother playback on big projects
 - Flatpak, .deb and .rpm packages
 - Third-party plug-ins in their own process, so one that crashes can't take Echoes down
@@ -110,11 +111,11 @@ The binary is `target/release/bramble-studio`.
 
 ## Notes
 
-- The first time the app opens without the sampled instruments and loops (2.1 GB), it asks whether to download them (pause, resume, "Download later"; Echoes Pro Studio ▸ Sound Library ▸ Download Sounds… later). They are release assets in two parts with a sha256 manifest, each checked; `crates/lg-sounds/fetch.sh` does the same from a shell.
+- The first time the app opens without the sampled instruments and loops (2.1 GB), it asks whether to download them (pause, resume, "Download later", or Locate… a library you already have; Echoes Pro Studio ▸ Sound Library ▸ Download Sounds… later). They are release assets in two parts with a sha256 manifest, each checked; `crates/lg-sounds/fetch.sh` does the same from a shell.
 - `suite/` holds the shared UI code from the Bramble Office suite.
 
 ## Licence
 
-Echoes Pro Studio is part of [Bramble Apps](https://bramble-apps.github.io), alongside Bramble Office (Keydeck, Letters, Values) and Bramble Notes. It is not affiliated with Apple; Logic Pro and GarageBand are trademarks of Apple Inc.
+Echoes Pro Studio is part of [Bramble Apps](https://bramble-apps.github.io), alongside Bramble Office (Keydeck, Letters, Values) and Bramble Notes. It is not affiliated with Apple; Logic Pro and GarageBand are trademarks of Apple Inc. ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 
 GPL-3.0-only. Third-party assets and their licences: `LICENSES-BUNDLED.md` and `THIRD-PARTY.md`.

@@ -131,6 +131,7 @@ pub fn mode(app: &App, place: &str) -> Rmb {
 }
 
 /// The tool a key typed in the open Tool menu picks ("T", "P" …; single letters only).
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn tool_for_key<T: Copy>(tools: &[T], key_of: impl Fn(T) -> &'static str, typed: &str) -> Option<T> {
     tools.iter().copied().find(|t| key_of(*t).eq_ignore_ascii_case(typed))
 }

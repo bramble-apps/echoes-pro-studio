@@ -247,8 +247,8 @@ pub struct Device {
 
 fn open_device(wanted: Option<&str>) -> Result<Device, String> {
     use rodio::cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-    use rodio::cpal::{self, SampleFormat};
-    let host = cpal::default_host();
+    use rodio::cpal::SampleFormat;
+    let host = crate::audio::host();
     let dev = match wanted {
         Some(n) => host.input_devices().map_err(|e| e.to_string())?.find(|d| d.description().is_ok_and(|x| x.name() == n)),
         None => host.default_input_device(),

@@ -3,6 +3,7 @@
 //! go to the instrument) but isn't recorded; articulations switched by MIDI input (keyswitches,
 //! controllers) are recorded with the notes played, as Logic's.
 
+use crate::menuscroll::{PopupFit as _, UiFit as _};
 use crate::app::App;
 use crate::artic::Msg;
 use egui::{Align2, Rect, pos2, vec2};
@@ -102,7 +103,7 @@ pub fn header_popup(app: &mut App, ui: &mut egui::Ui, setting: Rect, side_chain:
     let text = cur.and_then(|id| set.artic(id)).map_or("-".to_string(), |a| a.name.clone());
     let resp = crate::plughead::side_chain_button(ui, r, ui.id().with(("artic-head", t)), &text);
     let mut pick: Option<Option<u8>> = None;
-    egui::Popup::menu(&resp).show(|ui| {
+    egui::Popup::menu(&resp).show_fit(|ui| {
         ui.set_min_width(160.0);
         if ui.add(egui::Button::selectable(cur.is_none(), "-")).clicked() {
             pick = Some(None);
@@ -132,7 +133,7 @@ pub fn bar_popup(app: &mut App, bar: &mut egui::Ui, t: usize) {
     let cur = app.artic.live.get(&t).and_then(|s| s.current);
     let text = cur.and_then(|id| set.artic(id)).map_or("-".to_string(), |a| a.name.clone());
     let mut pick: Option<Option<u8>> = None;
-    bar.menu_button(format!("{text} ⌄"), |ui| {
+    bar.menu_button_fit(format!("{text} ⌄"), |ui| {
         ui.set_min_width(160.0);
         if ui.add(egui::Button::selectable(cur.is_none(), "-")).clicked() {
             pick = Some(None);

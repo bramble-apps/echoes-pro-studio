@@ -277,6 +277,10 @@ pub struct App {
     pub renaming_region: Option<(usize, usize, String)>,
     pub renaming_marker: Option<(usize, String)>,
     pub tool_menu_open: bool,
+    /// Tab presses kept from egui (raw_input_hook), so Tab never moves egui's keyboard focus
+    /// between buttons: it is a key command here (Cycle Through Window Views, the Play
+    /// Surface's Sustain); given back to the frame's input after egui's focus step (issue 5).
+    pub held_tabs: Vec<egui::Event>,
     /// The Right-click tool (Settings ▸ Editing ▸ Right Mouse Button: Is Assignable to a Tool).
     pub rmb: crate::rmb::State,
     /// Points per bar in the tracks area, and its scroll (bars, rows in points).
@@ -568,6 +572,7 @@ impl App {
             renaming_region: None,
             renaming_marker: None,
             tool_menu_open: false,
+            held_tabs: Vec::new(),
             rmb: Default::default(),
             recorded: Vec::new(),
             live: crate::live::Live::new(),
@@ -2408,9 +2413,25 @@ impl App {
     }
 }
 
+/// Takes Tab key events out of the raw input (into `held`) unless a text field is being typed
+/// in: egui would move its keyboard focus with them, highlighting buttons and menus.
+pub fn hold_tabs(held: &mut Vec<egui::Event>, typing: bool, events: &mut Vec<egui::Event>) {
+    if typing {
+        return;
+    }
+    events.retain(|e| {
+        let tab = matches!(e, egui::Event::Key { key: egui::Key::Tab, modifiers, .. } if !modifiers.command && !modifiers.ctrl && !modifiers.alt);
+        if tab {
+            held.push(e.clone());
+        }
+        !tab
+    });
+}
+
 impl eframe::App for App {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         crate::rmb::raw_input(self, raw_input);
+        hold_tabs(&mut self.held_tabs, ctx.egui_wants_keyboard_input(), &mut raw_input.events);
     }
 
     /// Quitting: the window layout is kept for the next start (Logic keeps it in the project).
@@ -2426,6 +2447,11 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         kn_ui::begin_frame(&ctx);
+        // (the Tab presses held from egui's focus step: the key commands see them as usual)
+        if !self.held_tabs.is_empty() {
+            let tabs = std::mem::take(&mut self.held_tabs);
+            ctx.input_mut(|i| i.events.extend(tabs));
+        }
         // (the Mastering Assistant's button reads Reanalyze Section while a cycle is set)
         let cycle_now = self.cycle_on();
         ctx.data_mut(|d| d.insert_temp(egui::Id::unique("studio-cycle-on"), cycle_now));
@@ -2613,5 +2639,63 @@ mod tests {
         assert_eq!(bbdt_len(5 * 3840 + 960, (4, 4)), "5 1 0 0");
         assert_eq!(note_name(60), "C3");
         assert_eq!(note_name(61), "C#3");
+    }
+}
+
+#[cfg(test)]
+mod issue5_tests {
+    fn press(key: egui::Key) -> egui::RawInput {
+        let mut input = egui::RawInput::default();
+        input.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+        input.events.push(egui::Event::Text(key.name().to_lowercase()));
+        input
+    }
+
+    /// T opens the Tool menu in the Piano Roll and stays open; P then picks the Pencil instead
+    /// of closing the Piano Roll.
+    #[test]
+    fn t_then_p_in_the_piano_roll_picks_the_pencil() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none()).map(|r| (t, r))).unwrap();
+        app.selected_track = Some(t);
+        app.selected_region = Some((t, r));
+        app.selected_regions = vec![(t, r)];
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.kf.area = crate::focus::Area::Editor;
+        app.roll_tool = crate::edit::Tool::Pointer;
+        std::mem::forget(ctx.run_ui(press(egui::Key::T), |ui| app.test_keys(ui.ctx())));
+        assert!(app.tool_menu_open, "T opens the Tool menu");
+        std::mem::forget(ctx.run_ui(press(egui::Key::P), |ui| app.test_keys(ui.ctx())));
+        assert!(!app.tool_menu_open);
+        assert_eq!(app.bottom, crate::app::Bottom::PianoRoll, "the Piano Roll stays open");
+        assert_eq!(app.roll_tool, crate::edit::Tool::Pencil, "P picked the Pencil");
+    }
+
+    /// E closes the Editors from the Piano Roll, as the toolbar's button says.
+    #[test]
+    fn e_in_the_piano_roll_toggles_the_editors() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.kf.area = crate::focus::Area::Editor;
+        std::mem::forget(ctx.run_ui(press(egui::Key::E), |ui| app.test_keys(ui.ctx())));
+        assert_ne!(app.bottom, crate::app::Bottom::PianoRoll, "E hid the Editors");
+    }
+
+    #[test]
+    fn tab_is_kept_from_egui_unless_typing() {
+        let tab = egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        let a = egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        let mut held = Vec::new();
+        let mut ev = vec![tab.clone(), a.clone()];
+        super::hold_tabs(&mut held, false, &mut ev);
+        assert_eq!(ev, vec![a.clone()]);
+        assert_eq!(held, vec![tab.clone()]);
+        let mut held = Vec::new();
+        let mut ev = vec![tab.clone(), a];
+        super::hold_tabs(&mut held, true, &mut ev);
+        assert_eq!(ev.len(), 2, "a text field gets its Tab");
+        assert!(held.is_empty());
     }
 }

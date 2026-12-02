@@ -8,7 +8,8 @@
 //!
 //! rtkit wants RLIMIT_RTTIME set (a real-time thread that runs that long without sleeping is
 //! stopped): here 200 ms hard, and at the 100 ms soft limit (SIGXCPU) every thread made real-time
-//! here goes back to normal scheduling instead of the process being killed.
+//! here goes back to normal scheduling instead of the process being killed. Only when rtkit is
+//! asked: where the system grants SCHED_RR itself the limit is left as it is.
 //! LG_AUDIO_RT=0: never asked.
 
 #[cfg(target_os = "linux")]
@@ -82,6 +83,14 @@ mod imp {
         }
     }
 
+    /// SCHED_RR straight away, else rtkit with the RLIMIT_RTTIME it wants (set only then).
+    pub(super) fn promote(direct: impl FnOnce() -> bool, limit: impl FnOnce(), rtkit: impl FnOnce() -> bool) -> bool {
+        direct() || {
+            limit();
+            rtkit()
+        }
+    }
+
     fn direct(tid: i64, prio: u32) -> bool {
         let p = libc::sched_param { sched_priority: prio as i32 };
         // SAFETY: sets one thread of this process's policy
@@ -118,8 +127,9 @@ mod imp {
         if is_realtime(tid) {
             return true;
         }
-        limit_rttime();
-        let ok = direct(tid, prio) || rtkit(tid, prio);
+        // (RLIMIT_RTTIME only for rtkit: set on a system that grants SCHED_RR itself, it is
+        // inherited by every plug-in and scanner process, and yabridge warns about it in each)
+        let ok = promote(|| direct(tid, prio), limit_rttime, || rtkit(tid, prio));
         if ok {
             remember(tid);
         }
@@ -174,3 +184,23 @@ mod imp {
 }
 
 pub use imp::*;
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use std::cell::Cell;
+
+    /// Where the system grants SCHED_RR itself, RLIMIT_RTTIME is left alone (yabridge warns in
+    /// every bridged plug-in otherwise); only the rtkit fallback sets it, before asking.
+    #[test]
+    fn the_rttime_limit_is_set_only_for_rtkit() {
+        let limited = Cell::new(false);
+        assert!(super::imp::promote(|| true, || limited.set(true), || unreachable!()));
+        assert!(!limited.get());
+        let asked_after_limit = Cell::new(false);
+        assert!(super::imp::promote(|| false, || limited.set(true), || {
+            asked_after_limit.set(limited.get());
+            true
+        }));
+        assert!(asked_after_limit.get());
+    }
+}

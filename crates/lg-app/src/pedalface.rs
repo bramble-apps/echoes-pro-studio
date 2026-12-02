@@ -247,16 +247,22 @@ pub fn treadle_frame(n: f32) -> usize {
 /// A switch's printed position for the parameter's value (choices matched by name).
 pub fn switch_pos(w: &Switch, p: &Param, v: f32) -> usize {
     if p.choices.is_empty() {
-        return (v >= 0.5 * (p.min + p.max)) as usize;
+        let on = v >= 0.5 * (p.min + p.max);
+        return (on != first_is_on(w, p)) as usize;
     }
     let c = p.choices.get(v.round() as usize).copied().unwrap_or("");
     w.opts.iter().position(|o| o.eq_ignore_ascii_case(c)).unwrap_or((v.round() as usize).min(w.opts.len() - 1))
 }
 
+/// An on / off parameter whose own name is printed first (Auto-Funk's "Up": UP / DOWN) is on there.
+fn first_is_on(w: &Switch, p: &Param) -> bool {
+    w.opts.first().is_some_and(|o| o.eq_ignore_ascii_case(p.name))
+}
+
 /// The parameter's value for a printed position.
 pub fn switch_value(w: &Switch, p: &Param, pos: usize) -> f32 {
     if p.choices.is_empty() {
-        return if pos > 0 { p.max } else { p.min };
+        return if (pos > 0) != first_is_on(w, p) { p.max } else { p.min };
     }
     let o = w.opts.get(pos).copied().unwrap_or("");
     p.choices.iter().position(|c| c.eq_ignore_ascii_case(o)).unwrap_or(pos.min(p.choices.len() - 1)) as f32
@@ -802,11 +808,14 @@ mod tests {
     fn every_face_maps_only_to_existing_parameters() {
         assert_eq!(SPECS.len(), 35);
         let mut unused = Vec::new();
+        let mut missing = Vec::new();
         for s in SPECS {
             let ps = pedal_params(s.logic);
             let used = controls(s);
-            for c in &used {
-                assert!(ps.iter().any(|p| p.name.eq_ignore_ascii_case(c)), "{}: no parameter {c}", s.logic);
+            let gaps: Vec<String> = used.iter().filter(|c| !ps.iter().any(|p| p.name.eq_ignore_ascii_case(c))).map(|c| format!("{}: no parameter {c}", s.logic)).collect();
+            if !gaps.is_empty() {
+                missing.extend(gaps);
+                continue;
             }
             for p in &ps {
                 if !used.iter().any(|c| p.name.eq_ignore_ascii_case(c)) && !p.hidden {
@@ -823,6 +832,7 @@ mod tests {
             assert!(spec(lg_fx::shown(s.logic)).is_some_and(|x| x.id == s.id));
             assert!(crate::pedalspec::BODY_JPG.iter().any(|b| b.0 == s.id));
         }
+        assert!(missing.is_empty(), "{missing:?}");
         // the DSP's parameters no control shows (listed in the report)
         assert!(unused.is_empty(), "{unused:?}");
     }
@@ -874,7 +884,8 @@ mod tests {
 
     #[test]
     fn studio_names_round_trip_and_logic_names_still_load() {
-        assert_eq!(lg_fx::SHOWN.len(), 35);
+        // every pedal has a Studio name (SHOWN also renames other plug-ins)
+        assert_eq!(lg_fx::SHOWN.iter().filter(|(l, _)| SPECS.iter().any(|s| s.logic == *l)).count(), SPECS.len());
         for s in SPECS {
             let shown = lg_fx::shown(s.logic);
             assert_ne!(shown, s.logic, "{} has a Studio name", s.logic);

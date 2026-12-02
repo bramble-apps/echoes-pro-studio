@@ -11,6 +11,7 @@ use egui::{pos2, vec2, Align2, Color32, FontId, Pos2, Rect, Sense, Shape, Stroke
 use lg_synth::meow::{self, p};
 
 use crate::app::App;
+use crate::menuscroll::ResponseFit as _;
 use crate::synthui::{self, rgb, Pane, Skin};
 
 const SKIN: Skin = Skin::new(0x89a9bd, 0x598ca6, 0xffff00);
@@ -222,7 +223,7 @@ fn body(pn: &mut Pane) {
     if resp.clicked() && !using_gif {
         set = (set + 1) % 3;
     }
-    resp.context_menu(|ui| {
+    resp.context_menu_fit(|ui| {
         if ui.button("Choose Cat GIF\u{2026}").clicked() {
             catgif::choose();
             ui.close();

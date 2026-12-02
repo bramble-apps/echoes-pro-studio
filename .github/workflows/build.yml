@@ -63,6 +63,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         shell: bash
+        # (ASIO: asio-sys fetches Steinberg's ASIO SDK and runs bindgen on it with the runner's LLVM)
+        env:
+          LIBCLANG_PATH: 'C:\Program Files\LLVM\bin'
         run: cargo build --release -p lg-app --bin bramble-studio
       - name: Package
         shell: pwsh

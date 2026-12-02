@@ -504,8 +504,26 @@ fn show() {
     }
 }
 
+/// A project Studio made (its first Save): it never shows the sheet by itself.
+pub fn mark_made_here(alt: &Path) {
+    let d = alt.join(crate::hosting::OWN_DIR);
+    let _ = std::fs::create_dir_all(&d);
+    let _ = std::fs::write(d.join("made-here"), "This project was made in Echoes Pro Studio.\n");
+}
+
+pub(crate) fn made_here(app: &App) -> bool {
+    app.file.as_ref().is_some_and(|(alt, _)| alt.join(crate::hosting::OWN_DIR).join("made-here").exists())
+}
+
+/// Whether the sheet shows by itself on opening: a project made in Logic (not here) where
+/// something plays differently (a nearest sound, a missing effect, a third-party plug-in, the
+/// user's library). When every plug-in has Studio's own version there's nothing to tell.
+pub fn worth_showing(rows: &[Row], made_here: bool) -> bool {
+    !made_here && rows.iter().any(|r| r.kind != Kind::Matched)
+}
+
 /// After a project opened (app.rs open_path): its Apple Loops from the library, and the sheet
-/// the first time this project opens.
+/// the first time this project opens (`worth_showing`).
 pub fn after_open(app: &mut App, path: &Path) {
     let lib = crate::soundimport::library().filter(|l| l.present());
     let dirs: Vec<PathBuf> = lib.iter().flat_map(|l| l.loops_dir().into_iter().chain(std::iter::once(l.root.clone()))).collect();
@@ -516,7 +534,7 @@ pub fn after_open(app: &mut App, path: &Path) {
     if !found.is_empty() {
         app.load_engine();
     }
-    if rows(app).is_empty() {
+    if !worth_showing(&rows(app), made_here(app)) {
         return;
     }
     let forced = std::env::var_os("LG_SUBST_SHOW").is_some();
@@ -557,7 +575,10 @@ pub fn sheet(app: &mut App, ctx: &egui::Context) {
         return;
     }
     let rows = rows(app);
-    let title = app.project.as_ref().map(|p| p.name.clone()).unwrap_or_default();
+    let mut title = app.project.as_ref().map(|p| p.name.clone()).unwrap_or_default();
+    if made_here(app) {
+        title.insert(0, '\u{1}');
+    }
     let library = crate::soundimport::library().is_some_and(|l| l.present());
     let mut close = false;
     let mut import = false;
@@ -577,9 +598,9 @@ pub fn heading(kind: Kind) -> (&'static str, &'static str) {
     match kind {
         Kind::Missing => ("Not available", "Left out of playback here. The plug-in and its settings stay in the project."),
         Kind::ThirdParty => ("Third-party plug-ins", "Not played here. Kept as they are for Logic Pro."),
-        Kind::Family => ("Played by the nearest sound", "Studio has no stand-in for these instruments, so the closest of its own sounds plays them."),
+        Kind::Family => ("Played by the nearest sound", "Echoes has no version of these instruments, so the closest of its own sounds plays them."),
         Kind::Library => ("Using your Mac library", "Played from the Mac sound library you imported."),
-        Kind::Matched => ("Replaced by Studio’s own plug-ins", "Each plays through Studio’s version, with the project’s settings."),
+        Kind::Matched => ("Played by Echoes’ own plug-ins", "Each plays through Echoes’ version, with the project’s settings."),
     }
 }
 
@@ -596,16 +617,25 @@ fn sheet_ui(ui: &mut egui::Ui, project: &str, rows: &[Row], library: bool, close
     use crate::look;
     use egui::{RichText, vec2};
     ui.set_width(560.0);
+    let (here, project) = match project.strip_prefix('\u{1}') {
+        Some(p) => (true, p),
+        None => (false, project),
+    };
     let problems = rows.iter().filter(|r| matches!(r.kind, Kind::Missing | Kind::ThirdParty)).count();
     ui.horizontal(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(40.0, 40.0), egui::Sense::hover());
         crate::glyphs::paint(ui.painter(), r, crate::glyphs::ph::PUZZLE_PIECE, 34.0, look::accent());
         ui.add_space(6.0);
         ui.vertical(|ui| {
-            let head = if problems > 0 { format!("Some plug-ins in “{project}” aren’t available in Studio") } else { format!("“{project}” plays with Studio’s plug-ins") };
+            let head = if problems > 0 { format!("Some plug-ins in “{project}” aren’t available in Echoes") } else { format!("“{project}” plays with Echoes’ plug-ins") };
             ui.label(RichText::new(head).strong().size(13.0));
             ui.add_space(2.0);
-            ui.label(RichText::new("This project was made with Logic Pro. Studio plays it with its own instruments and effects in their place. Your project still holds every original plug-in and its settings: saving keeps them, so it opens in Logic Pro as before.").size(11.0).color(look::text_dim()));
+            let body = if here {
+                "These are the plug-ins on this project’s channels and what plays them in Echoes."
+            } else {
+                "Echoes plays this Logic Pro project with its own instruments and effects. Nothing is removed: the original plug-ins and their settings stay in the file, so it still opens in Logic Pro as before. You don’t need to do anything."
+            };
+            ui.label(RichText::new(body).size(11.0).color(look::text_dim()));
         });
     });
     ui.add_space(8.0);
@@ -740,6 +770,16 @@ mod tests {
         assert_eq!(family_standin("Something").1, "Keyboard");
         assert!(has_instrument("Retro Synth") && has_instrument("Alchemy") && !has_instrument("Mystery Thing"));
         assert_eq!(engine_patch("Qwxz"), if lg_synth::patches::patch("Qwxz").is_some() { "Qwxz" } else { "Piano" });
+    }
+
+    #[test]
+    fn the_notice_shows_only_when_something_plays_differently() {
+        let row = |kind| Row { track: 0, track_name: "T".into(), logic: "X".into(), studio: "Y".into(), kind, instrument: false };
+        assert!(!worth_showing(&[], false));
+        assert!(!worth_showing(&[row(Kind::Matched), row(Kind::Matched)], false), "all Echoes' own: nothing to tell");
+        assert!(worth_showing(&[row(Kind::Matched), row(Kind::Missing)], false));
+        assert!(worth_showing(&[row(Kind::Family)], false));
+        assert!(!worth_showing(&[row(Kind::Missing)], true), "never for a project made here");
     }
 
     #[test]

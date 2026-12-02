@@ -40,6 +40,8 @@ pub const AUDIO_ENABLED: &str = "Audio / Devices / Enabled";
 pub const OUTPUT_DEVICE: &str = "Audio / Devices / Output Device:";
 pub const INPUT_DEVICE: &str = "Audio / Devices / Input Device:";
 pub const BUFFER: &str = "Audio / Devices / I/O Buffer Size:";
+/// Windows: ASIO (the default) or WASAPI (Settings ▸ Audio ▸ Devices, under Bramble).
+pub const DRIVER: &str = "Audio / Devices / Driver";
 pub const REC_FILE_TYPE: &str = "Recording /  / File Type:";
 pub const REC_BIT_DEPTH: &str = "Recording /  / Bit Depth:";
 pub const REC_MIDI_OFF: &str = "Recording /  / Cycle Off:";
@@ -93,6 +95,7 @@ fn sync_statics(v: &Values) {
     crate::rmb::sync(v);
     crate::sampleacc::sync(v);
     crate::samplerprefs::sync(v);
+    crate::audio::set_asio_wanted(v.get(DRIVER) != "WASAPI");
     WIDE.store(v.on(WIDE_PLAYHEAD), Ordering::Relaxed);
     BRIGHT.store(v.on(BRIGHT_EDITORS), Ordering::Relaxed);
     let off: HashSet<String> = v.0.iter().filter(|(k, x)| k.starts_with("MIDI / Inputs / port: ") && *x == "0").map(|(k, _)| k["MIDI / Inputs / port: ".len()..].to_string()).collect();
@@ -297,12 +300,20 @@ pub fn devices(output: bool) -> Vec<String> {
         return v;
     }
     use rodio::cpal::traits::{DeviceTrait, HostTrait};
-    let host = rodio::cpal::default_host();
+    let host = crate::audio::host();
     let list = if output { host.output_devices().map(|d| d.collect::<Vec<_>>()) } else { host.input_devices().map(|d| d.collect::<Vec<_>>()) };
     for d in list.unwrap_or_default() {
         if let Ok(n) = d.description().map(|x| x.name().to_string()) {
             if !v.contains(&n) {
                 v.push(n);
+            }
+        }
+    }
+    // (ASIO: the drivers found at launch too, the one playing being the only one listed now)
+    if crate::audio::driver_in_use() == "ASIO" {
+        for n in crate::audio::asio_drivers() {
+            if !v.contains(n) {
+                v.push(n.clone());
             }
         }
     }
@@ -338,6 +349,19 @@ pub fn follow_project_rate(app: &mut App) -> bool {
         open_output(app);
     }
     true
+}
+
+/// Settings ▸ Audio ▸ Devices ▸ Driver: the devices named under the old driver mean nothing
+/// under the new one, so both go back to the default, and the output reopens at once.
+pub fn set_driver(app: &mut App, asio: bool) {
+    let v = &mut app.logic_settings;
+    v.0.insert(DRIVER.into(), if asio { "ASIO" } else { "WASAPI" }.into());
+    v.0.remove(OUTPUT_DEVICE);
+    v.0.remove(INPUT_DEVICE);
+    v.save();
+    sync_statics(&app.logic_settings);
+    app.rec.reset_device();
+    open_output(app);
 }
 
 pub fn open_output(app: &mut App) {

@@ -67,17 +67,17 @@ pub fn title_bar(app: &mut App, ui: &mut egui::Ui) {
     }
     let drag_rect = Rect::from_min_max(pos2(used.min(buttons_left) + 8.0, row.min.y), pos2(buttons_left - 8.0, row.max.y));
     if drag_rect.width() > 10.0 {
-        let drag = ui.interact(drag_rect, ui.scope_id().with("titlebar-drag"), Sense::click());
-        let press = drag.hovered() && ui.input(|i| i.pointer.primary_pressed() && i.pointer.press_origin().is_some_and(|p| drag_rect.contains(p)));
-        if press {
-            let now = ui.input(|i| i.time);
-            if now - app.title_press_at < 0.4 {
-                app.title_press_at = -1.0;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
-            } else {
-                app.title_press_at = now;
-                ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
-            }
+        // (a double-click maximizes, a drag moves the window: the desktop's own move, so GNOME
+        // snaps it to the screen's edges. The move starts once the pointer moves with the button
+        // down, not on the press: a touchpad tap sends its press and release together, and a
+        // move asked for after the release took the second tap of a double-tap; issue 8)
+        let drag = ui.interact(drag_rect, ui.scope_id().with("titlebar-drag"), Sense::click_and_drag());
+        if drag.double_clicked() {
+            app.title_press_at = -1.0;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+        } else if drag.drag_started_by(egui::PointerButton::Primary) {
+            app.title_press_at = ui.input(|i| i.time);
+            ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
         }
     }
     ui.expand_to_include_rect(row);

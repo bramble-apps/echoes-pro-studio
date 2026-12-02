@@ -12,6 +12,7 @@ use lg_audio::fade::{FadeType, RegionFades};
 use lg_core::{Region, TrackKind};
 
 use crate::app::App;
+use crate::menuscroll::ResponseFit as _;
 use crate::audioedit::{self, RegionAudio};
 use crate::edit::Tool;
 use crate::look;
@@ -387,7 +388,7 @@ fn fade_menu(app: &mut App, ui: &egui::Ui, area: Rect, t: usize, r: usize, out: 
         return;
     }
     let resp = ui.interact(area, ui.scope_id().with(("fade-area", t, r, out)), Sense::click());
-    resp.context_menu(|ui| {
+    resp.context_menu_fit(|ui| {
         let x = audioedit::extras(app, t, r);
         let (ms, curve) = default_crossfade(&app.logic_settings);
         let other = if out { x.fades.in_ms } else { x.fades.out_ms };

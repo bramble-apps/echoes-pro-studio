@@ -1886,7 +1886,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             // Labeled Notes (a Sampler / Ultrabeat with key labels: the notes by label)
             let labels: Vec<(u8, String)> = (0..128u8).filter_map(|pt| crate::samplerlabels::label(app, t, pt).map(|l| (pt, l))).collect();
             if !labels.is_empty() {
-                ui.menu_button("Labeled Notes", |ui| {
+                ui.menu_button_fit("Labeled Notes", |ui| {
                     for (pt, l) in &labels {
                         if ui.selectable_label(*pt == row.pitch, l).clicked() {
                             actions.push(Action::Assign(ri, *pt, drums));

@@ -368,7 +368,7 @@ fn sounds_window() -> egui::Window<'static> {
 }
 
 fn prompt_window(app: &mut App, ctx: &egui::Context) {
-    let mut pick = 0u8; // 1 download, 2 later
+    let mut pick = 0u8; // 1 download, 2 later, 3 locate
     sounds_window().show(ctx, |ui| {
         ui.set_width(380.0);
         ui.label("Download the Echoes sounds (2.1 GB: sampled instruments and loops)?");
@@ -380,6 +380,10 @@ fn prompt_window(app: &mut App, ctx: &egui::Context) {
             }
             if ui.button("Download later").clicked() {
                 pick = 2;
+            }
+            // (a library already on this computer, e.g. on another drive)
+            if ui.button("Locate…").clicked() {
+                pick = 3;
             }
         });
     });
@@ -394,6 +398,17 @@ fn prompt_window(app: &mut App, ctx: &egui::Context) {
             let mut u = ui();
             u.open = false;
             u.job = None;
+        }
+        3 => {
+            if let Some(d) = kn_ui::files::FileDialog::new().set_title("Locate Sound Library").pick_folder() {
+                match lg_sounds::locate(&d) {
+                    Ok(()) => {
+                        ui().open = false;
+                        crate::browser::reload(app);
+                    }
+                    Err(e) => app.tell(e),
+                }
+            }
         }
         _ => {}
     }

@@ -209,7 +209,7 @@ pub fn frame(app: &mut App) {
 
 fn open_device(name: &str) -> Option<rodio::MixerDeviceSink> {
     use rodio::cpal::traits::{DeviceTrait, HostTrait};
-    let host = rodio::cpal::default_host();
+    let host = crate::audio::host();
     let d = if name == "System Default" { host.default_output_device()? } else { host.output_devices().ok()?.find(|d| d.description().is_ok_and(|x| x.name() == name))? };
     let mut s = rodio::DeviceSinkBuilder::from_device(d).ok()?.open_stream().ok()?;
     s.log_on_drop(false);

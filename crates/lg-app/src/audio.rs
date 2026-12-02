@@ -10,18 +10,86 @@ use lg_core::events::PPQ;
 
 /// The engine's sample rate: the project's (Project Settings ▸ Audio ▸ Sample Rate, 44.1 to
 /// 192 kHz); the output opens at it, and every instrument, effect, recording and bounce runs at it.
+#[cfg(not(test))]
 static RATE_NOW: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(DEFAULT_RATE);
+// Tests run side by side: each keeps its own rate, so one opening a 44.1 kHz project can't
+// change the timing of another mid-render.
+#[cfg(test)]
+thread_local! {
+    static RATE_NOW: std::cell::Cell<u32> = const { std::cell::Cell::new(DEFAULT_RATE) };
+}
 pub const DEFAULT_RATE: u32 = 48_000;
 /// The sample rates a project can have.
 pub const RATES: [u32; 6] = [44_100, 48_000, 88_200, 96_000, 176_400, 192_000];
 
+#[cfg(not(test))]
 pub fn rate() -> u32 {
     RATE_NOW.load(std::sync::atomic::Ordering::Relaxed)
 }
+#[cfg(test)]
+pub fn rate() -> u32 {
+    RATE_NOW.with(|r| r.get())
+}
+
+/// Settings ▸ Audio ▸ Devices ▸ Driver (Windows): ASIO, the default, or WASAPI.
+static ASIO_WANTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn set_asio_wanted(on: bool) {
+    ASIO_WANTED.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The audio system every device list and stream goes through: on Windows ASIO when it's
+/// chosen (the default) and an ASIO driver is installed, otherwise WASAPI; elsewhere the
+/// system's own (PipeWire / PulseAudio / ALSA, CoreAudio).
+pub fn host() -> rodio::cpal::Host {
+    #[cfg(windows)]
+    if ASIO_WANTED.load(std::sync::atomic::Ordering::Relaxed) && asio_installed() {
+        if let Ok(h) = rodio::cpal::host_from_id(rodio::cpal::HostId::Asio) {
+            return h;
+        }
+    }
+    rodio::cpal::default_host()
+}
+
+/// The installed ASIO drivers, looked up once before any stream opens: ASIO loads one driver at
+/// a time, so while one plays a fresh listing finds only that one.
+#[cfg(windows)]
+pub fn asio_drivers() -> &'static [String] {
+    static ALL: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    ALL.get_or_init(|| {
+        use rodio::cpal::traits::{DeviceTrait, HostTrait};
+        let Ok(h) = rodio::cpal::host_from_id(rodio::cpal::HostId::Asio) else { return Vec::new() };
+        h.devices().map(|d| d.filter_map(|d| d.description().ok().map(|x| x.name().to_string())).collect()).unwrap_or_default()
+    })
+}
+#[cfg(not(windows))]
+pub fn asio_drivers() -> &'static [String] {
+    &[]
+}
+
+pub fn asio_installed() -> bool {
+    !asio_drivers().is_empty()
+}
+
+/// The driver in use, as Settings shows it ("" off Windows).
+pub fn driver_in_use() -> &'static str {
+    if !cfg!(windows) {
+        ""
+    } else if ASIO_WANTED.load(std::sync::atomic::Ordering::Relaxed) && asio_installed() {
+        "ASIO"
+    } else {
+        "WASAPI"
+    }
+}
 
 /// Sets the engine's rate (a supported one; others leave it). True when it changed.
+#[cfg(not(test))]
 pub fn set_rate(r: u32) -> bool {
     RATES.contains(&r) && RATE_NOW.swap(r, std::sync::atomic::Ordering::Relaxed) != r
+}
+#[cfg(test)]
+pub fn set_rate(r: u32) -> bool {
+    RATES.contains(&r) && RATE_NOW.with(|c| c.replace(r)) != r
 }
 
 /// A connection to the surround master (Out::Surround / Out::Object), in the render's bus slot.
@@ -1871,24 +1939,26 @@ impl Output {
         // (the audio workers, spawned here and never from the callback)
         partrack::start_pool();
         use rodio::cpal::traits::HostTrait;
-        let host = rodio::cpal::default_host();
+        let host = host();
         let dev = device.and_then(|n| host.output_devices().ok()?.find(|d| rodio::cpal::traits::DeviceTrait::description(d).is_ok_and(|x| x.name() == n)));
+        // (ASIO has no system default: its first driver)
+        let dev = dev.or_else(|| (driver_in_use() == "ASIO").then(|| host.default_output_device()).flatten());
         // (the I/O buffer Settings shows, 256 unless changed: the device's own default
         // can be 2048 frames or more under PipeWire, 40+ ms between a key and its sound)
-        let buffer = Some(buffer.unwrap_or(DEFAULT_IO_BUFFER));
-        let opened = if dev.is_none() && buffer.is_none() {
-            rodio::DeviceSinkBuilder::open_default_sink()
-        } else {
-            let builder = match dev {
+        let n = buffer.unwrap_or(DEFAULT_IO_BUFFER);
+        let rate = std::num::NonZero::new(crate::audio::rate()).unwrap();
+        let open = |fixed: bool| {
+            let b = match dev.clone() {
                 Some(d) => rodio::DeviceSinkBuilder::from_device(d),
                 None => rodio::DeviceSinkBuilder::from_default_device(),
-            };
-            builder.and_then(|b| match buffer {
-                // (the device runs at the project's sample rate when it can)
-                Some(n) => b.with_sample_rate(std::num::NonZero::new(crate::audio::rate()).unwrap()).with_buffer_size(rodio::cpal::BufferSize::Fixed(n)).open_stream(),
-                None => b.with_sample_rate(std::num::NonZero::new(crate::audio::rate()).unwrap()).open_stream(),
-            }).or_else(|_| rodio::DeviceSinkBuilder::open_default_sink())
+            }?;
+            // (the device runs at the project's sample rate when it can)
+            let b = b.with_sample_rate(rate);
+            if fixed { b.with_buffer_size(rodio::cpal::BufferSize::Fixed(n)).open_stream() } else { b.open_stream() }
         };
+        // (an ASIO driver may only take its own buffer sizes: then the one set in its panel;
+        // anything else failing: the system's default output)
+        let opened = open(true).or_else(|_| open(false)).or_else(|_| rodio::DeviceSinkBuilder::open_default_sink());
         match opened {
             Ok(mut s) => {
                 s.log_on_drop(false);

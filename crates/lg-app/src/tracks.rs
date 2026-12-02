@@ -1487,16 +1487,9 @@ fn tool_menu(app: &mut App, ui: &mut egui::Ui) {
     if ui.input(|i| i.pointer.any_pressed()) && !ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| area.response.rect.contains(p)) {
         app.tool_menu_open = false;
     }
-    // a tool's key picks it while the menu is open
-    let typed = ui.input(|i| i.events.iter().find_map(|e| if let egui::Event::Text(t) = e { Some(t.clone()) } else { None }));
-    if let Some(t) = typed.and_then(|s| crate::rmb::tool_for_key(tools, |t| t.key(), &s)) {
-        if roll {
-            app.roll_tool = t;
-        } else {
-            app.tool = t;
-        }
-        app.tool_menu_open = false;
-    }
+    // (a tool's key picks it while the menu is open: App::keys, from the Key event. Not from
+    // the typed text here: the T that opened the menu types a "t" in the same frame, which
+    // picked the Pointer and closed the menu at once; issue 5)
 }
 
 /// Logic's global tracks: Marker (markers as tabs; double-click the lane: a marker there; drag

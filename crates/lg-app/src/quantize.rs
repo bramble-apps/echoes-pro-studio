@@ -14,6 +14,7 @@ use std::sync::Mutex;
 use lg_core::groove;
 
 use crate::app::App;
+use crate::menuscroll::UiFit as _;
 
 /// The key commands added here (the plain ones are midifunc.rs's).
 pub const COMMANDS: &[&str] = &[
@@ -163,9 +164,7 @@ pub fn menu_ui(app: &mut App, ui: &mut egui::Ui, it: &crate::menus::Item) -> boo
     }
     let mut fired: Option<String> = None;
     let cur = current(app);
-    ui.menu_button(crate::shown_name(&it.label), |ui| {
-        crate::menuscroll::fit(ui, |ui| leaves(app, ui, &it.children, is_q, cur, &mut fired));
-    });
+    ui.menu_button_fit(crate::shown_name(&it.label), |ui| leaves(app, ui, &it.children, is_q, cur, &mut fired));
     if let Some(l) = fired {
         if is_nudge {
             let v = match l.as_str() {
@@ -193,7 +192,7 @@ fn leaves(app: &mut App, ui: &mut egui::Ui, items: &[crate::menus::Item], is_q: 
         if c.separator {
             ui.separator();
         } else if !c.children.is_empty() {
-            ui.menu_button(crate::shown_name(&c.label), |ui| leaves(app, ui, &c.children, is_q, cur, fired));
+            ui.menu_button_fit(crate::shown_name(&c.label), |ui| leaves(app, ui, &c.children, is_q, cur, fired));
         } else {
             let on = is_q && groove::value_named(&c.label) == Some(cur);
             let enabled = !is_q || groove::value_named(&c.label).is_some() || crate::menus::enabled(app, &c.label);

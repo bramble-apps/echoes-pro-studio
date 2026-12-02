@@ -1517,7 +1517,7 @@ fn deesser(ui: &mut egui::Ui, params: &[Param], values: &[f32], live: &Live, set
 
 /// Vintage Tube EQ: the upper unit (the program EQ: its In/Out, low and high boost / cut) above
 /// the lower unit (the mid EQ: its In/Out, Low Peak, Dip, High Peak), then the output stage.
-pub const TUBE_UNITS: [(&str, &[u32]); 3] = [("Upper Unit", &[1, 2, 3, 4, 5, 9, 8, 7, 6]), ("Lower Unit", &[11, 12, 13, 14, 15, 17, 18]), ("Output", &[21, 22, 19, 20])];
+pub const TUBE_UNITS: [(&str, &[u32]); 3] = [("Upper Unit", &[1, 2, 3, 4, 5, 9, 8, 7, 6]), ("Lower Unit", &[11, 12, 13, 14, 15, 16, 17, 18]), ("Output", &[21, 22, 19, 20])];
 
 fn tube_eq(ui: &mut egui::Ui, params: &[Param], values: &[f32], set: &mut Vec<(u32, f32)>) {
     for (name, ids) in TUBE_UNITS {

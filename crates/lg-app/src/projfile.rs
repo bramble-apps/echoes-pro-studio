@@ -144,6 +144,10 @@ pub fn after_open(app: &mut App, path: &Path) {
             app.file = std::fs::read(a.dir.join("ProjectData")).ok().map(|d| (a.dir, d));
         }
     }
+    // (Studio's settings now live in the package: an older version's come in from ~/.config)
+    if let Some((alt, _)) = app.file.as_ref() {
+        crate::hosting::adopt_legacy_sidecars(alt);
+    }
     take_from_project(app);
     crate::hosting::after_open(app);
     crate::projsettings::after_open(app);
@@ -751,6 +755,8 @@ pub(crate) fn save_new_to(app: &mut App, dest: &Path, copy: bool, folder: bool) 
             app.pf.fresh_left = lg_core::newproj::adopt(pr, &made.template);
         }
         app.pf.fresh_model = made.model;
+        // (made here, not in Logic: opening it again doesn't show the Plug-in Substitutions notice)
+        crate::substitution::mark_made_here(&made.alt);
         app.file = Some((made.alt, made.data));
         // (nothing was read: every send made here is one the file doesn't have)
         app.pf.opened_sends = format!("{:?}", Vec::<(usize, String)>::new());
@@ -2084,6 +2090,13 @@ mod tests {
         d.main = Main::Player;
         d.sub = 0;
         create_tracks(&mut app, &ctx, &d, 1);
+        // (issue 4: a Guitar track's Pedalboard and amp, and an effect added in the Mixer)
+        let mut d = Details::default();
+        d.main = Main::Audio;
+        d.sub = 1;
+        d.load_default_patch = true;
+        create_tracks(&mut app, &ctx, &d, 1);
+        crate::mixstate::edit_inserts(&mut app, 0, |v| v.push(crate::mixstate::new_plugin("ChromaVerb")));
         let bar = app.bar_ticks();
         for (t, pitch) in [(0usize, 60u8), (1, 48), (2, 72)] {
             let notes: Vec<lg_core::events::Note> = (0..4).map(|i| lg_core::events::Note { channel: 0, pitch: pitch + i, velocity: 100, pos: (t as u32) * bar + i as u32 * 480, len: 400, muted: false }).collect();
@@ -2097,7 +2110,7 @@ mod tests {
         app.after_edit();
         let sum = |a: &crate::app::App| {
             let p = a.project.as_ref().unwrap();
-            p.tracks.iter().enumerate().map(|(i, t)| format!("{i}: {} {:?} inst={:?} regions={:?}", t.name, t.kind, a.instrument_for(i), t.regions.iter().map(|r| (r.name.clone(), r.start, r.length, r.notes.len(), r.audio.is_some())).collect::<Vec<_>>())).collect::<Vec<_>>()
+            p.tracks.iter().enumerate().map(|(i, t)| format!("{i}: {} {:?} inst={:?} fx={:?} regions={:?}", t.name, t.kind, a.instrument_for(i), crate::mixstate::inserts(a, i).iter().map(|u| u.name.clone()).collect::<Vec<_>>(), t.regions.iter().map(|r| (r.name.clone(), r.start, r.length, r.notes.len(), r.audio.is_some())).collect::<Vec<_>>())).collect::<Vec<_>>()
         };
         let before = sum(&app);
         let dir = tmp("issue4app");
@@ -2111,6 +2124,9 @@ mod tests {
         assert_eq!(after_save, before, "saving changes nothing in the open project");
         assert_eq!(reopened, before, "the saved project opens as it was");
         assert_eq!(b.drum_params.keys().any(|k| k.0 == 4), app.drum_params.keys().any(|k| k.0 == 4), "the drummer's settings come back");
+        assert!(crate::substitution::rows(&b).iter().all(|r| r.kind == crate::substitution::Kind::Matched), "nothing to warn about: {:?}", crate::substitution::rows(&b));
+        assert!(crate::substitution::made_here(&b) && !crate::substitution::worth_showing(&crate::substitution::rows(&b), true), "no Plug-in Substitutions notice for a project made here");
+        assert!(dest.join("Alternatives/000").join(crate::hosting::OWN_DIR).join("hosted-plug-ins/settings.txt").is_file(), "Studio's settings inside the package");
         // and a second save + reopen (Save, not Save As)
         b.project.as_mut().unwrap().tracks[0].name = "Renamed".into();
         b.dirty = true;

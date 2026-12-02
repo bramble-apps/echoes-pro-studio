@@ -15,9 +15,11 @@
 //!   Studio's own; latency goes into the plug-in delay compensation.
 //! - State: a hosted plug-in's settings (parameter values and its own state blob, lg_host::
 //!   state) ride in the slot's floats, so Copy / Paste, Compare, undo and Plug-in Presets carry
-//!   them; on Save they go into Studio's own settings beside the project
-//!   (~/.config/bramble-studio/hosted-plug-ins/), since the Logic file can't hold them, and come
-//!   back when the project opens.
+//!   them; on Save they go into Studio's own folder inside the project's package (OWN_DIR,
+//!   which Logic and GarageBand leave alone), since the Logic file can't hold them, and come
+//!   back when the project opens. Any other plug-in the Logic file can't take (Studio can add
+//!   only some of Logic's units to a file: lg_core plugin::default_unit) is kept there the same
+//!   way, with its settings: Logic opens the file without it, Studio puts it back (issue 4).
 
 #[allow(unused_imports)]
 use crate::menuscroll::{PopupFit as _, ResponseFit as _, UiFit as _};
@@ -771,8 +773,23 @@ fn sidecar_dir() -> Option<PathBuf> {
     Some(base.join("bramble-studio").join("hosted-plug-ins"))
 }
 
-/// The settings file for a project (by its alternative's folder or GarageBand package).
+/// Studio's folder inside a project's alternative (or GarageBand package): every Studio-only
+/// setting of the project, one sub-folder per kind. Logic and GarageBand don't read it, so the
+/// project opens there as before, and it travels with the project when it's copied or sent.
+pub const OWN_DIR: &str = "Echoes Pro Studio";
+
+/// The settings file for a project (by its alternative's folder or GarageBand package): inside
+/// the package (OWN_DIR/hosted-plug-ins/settings.txt; the other kinds are the sibling folders,
+/// `side.parent().parent().join(kind)`), or in Studio's settings for a path that isn't a folder.
 pub fn sidecar_path(project: &Path) -> Option<PathBuf> {
+    if project.is_dir() {
+        return Some(project.join(OWN_DIR).join("hosted-plug-ins").join("settings.txt"));
+    }
+    legacy_sidecar_path(project)
+}
+
+/// Where versions before 0.1.8 kept a project's settings (~/.config/bramble-studio/<kind>/).
+fn legacy_sidecar_path(project: &Path) -> Option<PathBuf> {
     let p = std::fs::canonicalize(project).unwrap_or_else(|_| project.to_path_buf());
     let s = p.display().to_string();
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
@@ -783,6 +800,54 @@ pub fn sidecar_path(project: &Path) -> Option<PathBuf> {
     let stem: String = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default().chars().filter(|c| c.is_alphanumeric()).take(24).collect();
     let parent: String = p.parent().and_then(|q| q.parent()).and_then(|q| q.file_stem()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default().chars().filter(|c| c.is_alphanumeric()).take(24).collect();
     Some(sidecar_dir()?.join(format!("{parent}-{stem}-{h:016x}.txt")))
+}
+
+/// A project saved by an older version: its settings from ~/.config copied into the package
+/// (once; the old files stay where they were).
+pub fn adopt_legacy_sidecars(project: &Path) {
+    if !project.is_dir() || project.join(OWN_DIR).exists() {
+        return;
+    }
+    let Some(old) = legacy_sidecar_path(project) else { return };
+    let (Some(base), Some(file)) = (old.parent().and_then(Path::parent), old.file_name()) else { return };
+    let Ok(rd) = std::fs::read_dir(base) else { return };
+    for e in rd.flatten() {
+        let src = e.path().join(file);
+        if src.is_file() {
+            let dst = project.join(OWN_DIR).join(e.file_name()).join("settings.txt");
+            if let Some(d) = dst.parent() {
+                let _ = std::fs::create_dir_all(d);
+            }
+            let _ = std::fs::copy(&src, &dst);
+        }
+    }
+}
+
+fn hex_bytes(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn unhex_bytes(s: &str) -> Vec<u8> {
+    (0..s.len() / 2).filter_map(|k| u8::from_str_radix(s.get(2 * k..2 * k + 2)?, 16).ok()).collect()
+}
+
+/// For each strip (by `strip_ids`), the plug-in names the saved Logic file holds on it (None:
+/// no saved file to look at, every Studio plug-in counts as held).
+fn held_by_file(app: &App) -> Option<std::collections::HashMap<usize, Vec<String>>> {
+    let data = &app.file.as_ref()?.1;
+    let file = lg_core::project::read_project_data(data).ok()?;
+    let p = app.project.as_ref()?;
+    let mut out = std::collections::HashMap::new();
+    for (t, tr) in p.tracks.iter().enumerate() {
+        let names = file.tracks.iter().find(|f| f.channel == tr.channel && tr.channel != 0).map(|f| f.plugins.iter().map(|u| u.name.clone()).collect()).unwrap_or_default();
+        out.insert(t, names);
+    }
+    for (id, _) in strip_ids(app).into_iter().filter(|(id, _)| *id >= AUX) {
+        let name = crate::mixstate::strip_name(app, id);
+        let names = file.mixer.strips.iter().filter(|s| s.name == name).flat_map(|s| s.plugins.iter().map(|u| u.name.clone())).collect();
+        out.insert(id, names);
+    }
+    Some(out)
 }
 
 fn hex_floats(f: &[f32]) -> String {
@@ -827,15 +892,23 @@ pub fn sidecar_text(app: &App) -> String {
         }
     }
     s += &lg_core::transform::TransformBank { slots: app.midi.user_presets.clone() }.to_lines();
+    // (a plug-in the saved Logic file holds is "own": it comes back from the file; any other,
+    // hosted or one of Studio's the file can't take, with its settings)
+    let held = held_by_file(app);
     for (id, tag) in strip_ids(app) {
         let chain = crate::mixstate::inserts(app, id);
-        if !chain.iter().any(|u| is_hosted(&u.name)) {
+        let in_file = |u: &lg_core::plugin::Plugin| !is_hosted(&u.name) && held.as_ref().is_none_or(|h| h.get(&id).is_some_and(|v| v.contains(&u.name)));
+        if chain.iter().all(in_file) {
             continue;
         }
         s += &format!("chain\t{tag}\t{}\n", chain.len());
-        for u in chain {
-            if is_hosted(&u.name) {
-                s += &format!("fx\t{}\t{}\t{}\t{}\n", u.name, u8::from(u.bypass), u.preset, hex_floats(&u.params));
+        for u in &chain {
+            if !in_file(u) && !u.name.contains(['\t', '\n']) && !u.preset.contains(['\t', '\n']) {
+                s += &format!("fx\t{}\t{}\t{}\t{}", u.name, u8::from(u.bypass), u.preset, hex_floats(&u.params));
+                if let Some(st) = &u.state {
+                    s += &format!("\t{}", hex_bytes(st));
+                }
+                s.push('\n');
             } else {
                 s += &format!("own\t{}\n", u.name);
             }
@@ -893,11 +966,12 @@ pub fn apply_sidecar(app: &mut App, text: &str) -> bool {
                 for x in saved {
                     let w: Vec<&str> = x.split('\t').collect();
                     match w.as_slice() {
-                        ["fx", name, bypass, preset, floats] => {
+                        ["fx", name, bypass, preset, floats, rest @ ..] => {
                             let mut u = crate::mixstate::new_plugin(name);
                             u.bypass = *bypass == "1";
                             u.preset = preset.to_string();
                             u.params = unhex_floats(floats);
+                            u.state = rest.first().map(|h| Arc::new(unhex_bytes(h)));
                             chain.push(u);
                         }
                         ["own", name] => {
@@ -945,9 +1019,10 @@ pub fn after_open(app: &mut App) {
     }
 }
 
-/// What Save reports left out: the hosted plug-ins are kept by Studio, not missing.
+/// What Save reports left out: the hosted plug-ins, and Studio's own effects the Logic file
+/// can't take, are kept in Studio's folder in the package, not missing.
 pub fn saved_elsewhere(left: &mut Vec<String>) {
-    left.retain(|l| !(l.contains(" (CLAP)") || l.contains(" (VST3)") || l.contains(" (LV2)") || l.contains(" (LADSPA)")));
+    left.retain(|l| !(l.contains(" (CLAP)") || l.contains(" (VST3)") || l.contains(" (LV2)") || l.contains(" (LADSPA)") || l.starts_with("plug-in ") || l.starts_with("replacing ")));
 }
 
 // --- Plug-in Presets ----------------------------------------------------------------------------

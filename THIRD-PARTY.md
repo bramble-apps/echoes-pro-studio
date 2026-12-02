@@ -69,3 +69,9 @@ freeware DLL.
 The Meow instrument is Studio's own implementation, inspired by the behaviour of Meowsynth and its
 recreation nyasynth. It was written clean-room from a behavioural description only: no code, images,
 fonts or other assets from either are used. The panel and its cats are drawn by Studio.
+
+## ASIO SDK (Windows builds only)
+
+The Windows build plays and records through ASIO when an ASIO driver is installed, using
+Steinberg's ASIO SDK (fetched at build time by the asio-sys crate) under its GPLv3 licence
+option. ASIO is a trademark and software of Steinberg Media Technologies GmbH.

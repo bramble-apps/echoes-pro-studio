@@ -133,6 +133,15 @@ pub fn shares(a: &str, b: &str) -> bool {
 /// bound, as on the Mac, unless the set already uses that spec.
 const SYSTEM: &[(&str, &str, &str)] = &[("Global Commands", "Cycle Through Windows", "⌘`"), ("Global Commands", "Cycle Through Windows (counter-clockwise)", "⇧⌘`")];
 
+/// Logic's keypad keys that have a main-keyboard twin on the same character (keypad 1–9 Go to
+/// Marker Number, keypad . Pause, keypad / Toggle Replace; the main row's 1–9 recall
+/// Screensets, . is Forward, / Go to Position). A PC keyboard's keypad sends the same key as
+/// the main row, so one press ran whichever command came first: the main row's command keeps
+/// the press and these move to the lead key (issue 5).
+fn keypad_twin(command: &str) -> bool {
+    matches!(command, "Pause" | "Toggle Replace") || command.strip_prefix("Go to Marker Number ").is_some_and(|n| n.len() == 1 && n.chars().all(|c| c.is_ascii_digit()))
+}
+
 /// A command Studio runs (so it picks its substitute key before the ones it doesn't yet).
 fn studio_runs(c: &str) -> bool {
     crate::menus::handled(c) || crate::menus::IMPLEMENTED.contains(&c) || crate::audioedit::COMMANDS.contains(&c) || crate::recording::COMMANDS.contains(&c) || crate::takes::COMMANDS.contains(&c)
@@ -158,12 +167,13 @@ pub fn resolve_lead(entries: &[(&str, &str, &str)]) -> Vec<Option<(Key, Press, b
     let mut order: Vec<usize> = (0..entries.len()).filter(|&i| parsed[i].is_some()).collect();
     order.sort_by_key(|&i| {
         let (_, cmd, alt, shift, ctrl) = parsed[i].unwrap();
-        (!studio_runs(entries[i].1), ctrl, cmd, alt, shift, i)
+        (keypad_twin(entries[i].1), !studio_runs(entries[i].1), ctrl, cmd, alt, shift, i)
     });
     for &i in &order {
         let (key, cmd, alt, shift, ctrl) = parsed[i].unwrap();
         let (area, spec) = (entries[i].0, entries[i].2);
-        let free = |p: &Press| used.get(&(key, *p)).is_none_or(|g| g.iter().all(|(a, s)| !shares(a, area) || (!ctrl && *s == spec)));
+        let twin = keypad_twin(entries[i].1);
+        let free = |p: &Press| used.get(&(key, *p)).is_none_or(|g| g.iter().all(|(a, s)| !shares(a, area) || (!ctrl && !twin && *s == spec)));
         if let Some(p) = candidates(cmd, ctrl, alt, shift).into_iter().find(free) {
             out[i] = Some((key, p, false));
             used.entry((key, p)).or_default().push((area, spec));
@@ -645,7 +655,18 @@ pub fn commands_for(key: Key, m: Modifiers, focus: Focus) -> Vec<&'static str> {
             }
         }
     }
+    // (an editor or the Mixer in the main window: the main window's own Show/Hide keys still
+    // work when that area doesn't use the press, as the toolbar's buttons say: E closes the
+    // Editors from the Piano Roll; issue 5)
+    if out.is_empty() && focus != Focus::Tracks {
+        out.extend(main_window_toggles(key, p));
+    }
     out
+}
+
+/// The main window's Show/Hide commands (its "Main Window Tracks" group) bound to a press.
+fn main_window_toggles(key: Key, p: Press) -> impl Iterator<Item = &'static str> {
+    bindings().iter().filter(move |b| b.area == "Main Window Tracks" && b.command.starts_with("Show/Hide ") && b.key == key && b.cmd == p.ctrl && b.alt == p.alt && b.shift == p.shift).map(|b| b.command.as_str())
 }
 
 #[cfg(test)]
@@ -794,6 +815,105 @@ mod tests {
         // ⌃⌘ keys all became a double modifier: none is plain Ctrl
         for x in b.iter().filter(|x| x.ctrl && x.spec.contains('⌘')) {
             assert!(x.cmd && x.alt, "{} {}", x.spec, x.command);
+        }
+    }
+}
+
+
+/// Issue 5: every shortcut, checked for presses that run the wrong command.
+#[cfg(test)]
+mod conflict_tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn press_of_binding(b: &Binding) -> Modifiers {
+        Modifiers { alt: b.alt, ctrl: b.cmd, shift: b.shift, mac_cmd: false, command: b.cmd }
+    }
+
+    #[test]
+    fn no_press_runs_two_commands_of_one_group() {
+        let mut seen: HashMap<(String, Key, bool, bool, bool), Vec<String>> = HashMap::new();
+        for b in bindings() {
+            seen.entry((b.area.clone(), b.key, b.cmd, b.alt, b.shift)).or_default().push(b.command.clone());
+        }
+        let mut bad: Vec<String> = seen.into_iter().filter(|(_, v)| v.len() > 1).map(|(k, v)| format!("{} {:?} ctrl={} alt={} shift={}: {v:?}", k.0, k.1, k.2, k.3, k.4)).collect();
+        bad.sort();
+        assert!(bad.is_empty(), "{} presses with two commands in one group:\n{}", bad.len(), bad.join("\n"));
+    }
+
+    #[test]
+    fn every_working_key_reaches_its_command_in_every_area_it_belongs_to() {
+        // the first command Studio runs for a press is the binding's own, or one of a group
+        // more specific to that area (a Piano Roll key over a global one), never another
+        // window-wide group's
+        let mut bad = Vec::new();
+        for &f in FOCUSES {
+            let list = areas(f);
+            for b in bindings().iter().filter(|b| list.contains(&b.area.as_str()) && studio_runs(&b.command)) {
+                let cmds = commands_for(b.key, press_of_binding(b), f);
+                let Some(first) = cmds.iter().find(|c| studio_runs(c)) else { continue };
+                if *first == b.command {
+                    continue;
+                }
+                let fb = bindings().iter().find(|x| x.command == *first && list.contains(&x.area.as_str()));
+                let first_area = fb.map(|x| x.area.as_str()).unwrap_or("");
+                let specific = !GENERAL.contains(&first_area) && GENERAL.contains(&b.area.as_str());
+                let earlier = list.iter().position(|a| *a == first_area) < list.iter().position(|a| *a == b.area);
+                // (Logic's own pairs on one key: the more specific one runs, or passes the key
+                // on when it has nothing to do — Increase Last Clicked Parameter with nothing
+                // clicked lets = Skip Cycle; settings8.rs)
+                let logic_pair = fb.is_some_and(|x| x.spec == b.spec);
+                if !((specific || logic_pair) && earlier) {
+                    bad.push(format!("{f:?}: {} ({}) runs {first} ({first_area})", b.command, b.spec));
+                }
+            }
+        }
+        bad.sort();
+        bad.dedup();
+        assert!(bad.is_empty(), "{} keys shadowed:\n{}", bad.len(), bad.join("\n"));
+    }
+
+    #[test]
+    fn main_window_toggles_work_from_the_editors() {
+        let none = Modifiers::NONE;
+        for f in [Focus::Tracks, Focus::PianoRoll, Focus::Score, Focus::StepSeq, Focus::EventList, Focus::Mixer] {
+            assert!(commands_for(Key::E, none, f).contains(&"Show/Hide Editor"), "E in {f:?}");
+            assert!(commands_for(Key::P, none, f).contains(&"Show/Hide Piano Roll"), "P in {f:?}");
+            assert!(commands_for(Key::X, none, f).contains(&"Show/Hide Mixer"), "X in {f:?}");
+        }
+        // (the Piano Roll's own keys still win there)
+        assert_eq!(commands_for(Key::T, none, Focus::PianoRoll).first(), Some(&"Show Tool Menu"));
+    }
+
+    #[test]
+    fn keypad_twins_leave_the_main_row_to_its_command() {
+        let none = Modifiers::NONE;
+        assert_eq!(commands_for(Key::Num1, none, Focus::Tracks), vec!["Recall Screenset 1"]);
+        assert_eq!(commands_for(Key::Period, none, Focus::Tracks), vec!["Forward"]);
+        assert_eq!(commands_for(Key::Slash, none, Focus::Tracks), vec!["Go to Position…"]);
+        // and the keypad's commands are still there, after the lead key
+        for c in ["Go to Marker Number 1", "Pause", "Toggle Replace"] {
+            assert!(lead_bindings().iter().any(|b| b.command == c), "{c} has a lead-key press");
+        }
+    }
+
+    #[test]
+    fn tool_menu_letters_are_unique_and_match_the_menu() {
+        let mut seen: HashMap<(Key, bool), &str> = HashMap::new();
+        for b in bindings().iter().filter(|b| b.area == "Tool Menu") {
+            if let Some(o) = seen.insert((b.key, b.shift), &b.command) {
+                panic!("{:?} picks both {o} and {}", b.key, b.command);
+            }
+        }
+        use crate::edit::Tool;
+        for t in Tool::PIANO_ROLL.iter().chain(Tool::TRACKS.iter()) {
+            let k = t.key();
+            if k.is_empty() || k == "T" {
+                continue;
+            }
+            let (shift, letter) = match k.strip_prefix("Shift+") { Some(l) => (true, l), None => (false, k) };
+            let key = Key::from_name(letter).unwrap();
+            assert!(tool_for(key, shift).is_some(), "the menu shows {k} for {t:?} but the key picks nothing");
         }
     }
 }

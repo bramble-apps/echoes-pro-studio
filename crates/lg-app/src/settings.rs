@@ -629,6 +629,7 @@ fn bramble_extra_height(tab: &str, sub: &str) -> f32 {
     match (tab, sub) {
         ("View", "General") => 150.0,
         ("Audio", "General") => 100.0,
+        ("Audio", "Devices") if cfg!(windows) => 100.0,
         _ => 0.0,
     }
 }
@@ -674,6 +675,24 @@ fn bramble_extra(app: &mut App, ui: &mut egui::Ui, p: &egui::Painter, tab: &str,
             }
         }
         ("Audio", "I/O Assignments") => crate::surround_ui::io_assignments(app, ui, left, label_right, y),
+        ("Audio", "Devices") if cfg!(windows) => {
+            p.hline(left..=right_edge, y, Stroke::new(1.0, c(0x424140)));
+            y += 10.0;
+            p.text(pos2(left, y + 10.0), Align2::LEFT_CENTER, "Bramble", look::bold(13.0), c(0xdedede));
+            y += 26.0;
+            p.text(pos2(label_right, y + 12.0), Align2::RIGHT_CENTER, "Driver:", look::regular(13.0), c(0xdfdfdf));
+            let r = Rect::from_min_size(pos2(label_right + 9.5, y), vec2(235.0, 24.0));
+            let names = ["ASIO", "WASAPI"];
+            let cur = if app.logic_settings.get(crate::prefs::DRIVER) == "WASAPI" { 1 } else { 0 };
+            if let Some(k) = popup(ui, p, r, ui.scope_id().with("bramble-driver"), cur, &names) {
+                if k != cur {
+                    crate::prefs::set_driver(app, k == 0);
+                }
+            }
+            if cur == 0 && !crate::audio::asio_installed() {
+                p.text(pos2(label_right + 9.5, y + 38.0), Align2::LEFT_CENTER, "No ASIO driver found: playing through WASAPI.", look::regular(11.0), c(0x9a9998));
+            }
+        }
         ("Audio", "General") => {
             p.hline(left..=right_edge, y, Stroke::new(1.0, c(0x424140)));
             y += 10.0;
