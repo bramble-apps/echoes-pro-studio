@@ -28,7 +28,8 @@ use crate::look;
 pub const COMMANDS: &[&str] = &["Show/Hide Smart Tempo Editor", "Show Smart Tempo Editor"];
 
 /// The pass the MIDI Smart Tempo Editor was last drawn in.
-static SHOWN: AtomicU64 = AtomicU64::new(u64::MAX - 8);
+/// The pass the Smart Tempo tab was last drawn in, plus one (0: not drawn yet).
+static SHOWN: AtomicU64 = AtomicU64::new(0);
 
 /// The editor's key for region (`t`, `r`) in the Smart Tempo state (never a file on disk).
 pub fn key(t: usize, r: usize) -> PathBuf {
@@ -55,8 +56,11 @@ fn midi_region(app: &App) -> Option<(usize, usize)> {
 
 /// The MIDI Smart Tempo Editor is on screen (drawn this pass or the last).
 pub fn active(app: &App) -> bool {
-    let now = app.audio_edit.ctx.as_ref().map_or(0, |c| c.cumulative_pass_nr());
-    midi_region(app).is_some() && SHOWN.load(Ordering::Relaxed).saturating_add(1) >= now
+    // (only while the tab is on screen: drawn this pass or the last. Before it had ever been
+    // drawn this counted as showing, and its ←/→ took the Piano Roll's arrow keys; issue 3)
+    let shown = SHOWN.load(Ordering::Relaxed);
+    let Some(now) = app.audio_edit.ctx.as_ref().map(|c| c.cumulative_pass_nr()) else { return false };
+    midi_region(app).is_some() && shown != 0 && shown + 1 >= now
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -467,7 +471,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         return;
     };
     app.audio_edit.ctx = Some(ui.ctx().clone());
-    SHOWN.store(ui.ctx().cumulative_pass_nr(), Ordering::Relaxed);
+    SHOWN.store(ui.ctx().cumulative_pass_nr() + 1, Ordering::Relaxed);
     let p = ui.painter_at(area);
     p.rect_filled(area, 0.0, look::pane_bg());
     p.hline(area.x_range(), area.min.y, Stroke::new(1.0, look::line()));

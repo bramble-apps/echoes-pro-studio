@@ -932,3 +932,30 @@ mod tests {
         assert_eq!(Transform::from_line(rest), Some(t));
     }
 }
+
+#[cfg(test)]
+mod issue3_tests {
+    /// Issue 3, through a real key press: the Piano Roll focused, a note selected, → selects the
+    /// next note (and plays it). The Smart Tempo tab's own arrow keys took it before.
+    #[test]
+    fn right_arrow_in_the_piano_roll_steps_to_the_next_note() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none() && g.notes.len() > 3).map(|r| (t, r))).unwrap();
+        app.selected_track = Some(t);
+        app.selected_region = Some((t, r));
+        app.selected_regions = vec![(t, r)];
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.kf.area = crate::focus::Area::Editor;
+        app.selected_notes = vec![0];
+        let press = |key| {
+            let mut input = egui::RawInput::default();
+            input.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+            input
+        };
+        std::mem::forget(ctx.run_ui(press(egui::Key::ArrowRight), |ui| app.test_keys(ui.ctx())));
+        assert_eq!(app.selected_notes, vec![1], "→ selects the next note");
+        std::mem::forget(ctx.run_ui(press(egui::Key::ArrowLeft), |ui| app.test_keys(ui.ctx())));
+        assert_eq!(app.selected_notes, vec![0], "← the one before");
+    }
+}

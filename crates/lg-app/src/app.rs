@@ -1590,6 +1590,11 @@ impl App {
     }
 
     /// Key presses: Logic's key commands for the focused area (keymap.rs); ⌘Z / ⇧⌘Z undo.
+    #[cfg(test)]
+    pub fn test_keys(&mut self, ctx: &egui::Context) {
+        self.keys(ctx)
+    }
+
     fn keys(&mut self, ctx: &egui::Context) {
         crate::focus::press(self, ctx);
         crate::trackimport::keys(self, ctx);
