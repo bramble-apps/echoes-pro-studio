@@ -31,8 +31,22 @@ struct Shared {
 struct Ui {
     job: Option<Arc<Shared>>,
     open: bool,
-    /// Started on its own this session (don't again).
+    /// Launch check ran this session (don't ask again).
     auto_done: bool,
+}
+
+impl Ui {
+    fn open_launch_prompt(&mut self, later_exists: bool) -> bool {
+        if self.auto_done {
+            return self.open;
+        }
+        self.auto_done = true;
+        if later_exists {
+            return false;
+        }
+        self.open = true;
+        true
+    }
 }
 
 static UI: Mutex<Ui> = Mutex::new(Ui { job: None, open: false, auto_done: false });
@@ -41,9 +55,33 @@ fn ui() -> std::sync::MutexGuard<'static, Ui> {
     UI.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// The file whose presence means "Download later" was chosen (no automatic download at launch).
+/// The file whose presence means "Download later" was chosen (no download prompt at launch).
 fn later_file() -> Option<PathBuf> {
     Some(lg_sounds::config_home()?.join("bramble-studio/sounds-download-later"))
+}
+
+fn save_later_at(path: &Path) -> std::io::Result<()> {
+    if let Some(d) = path.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    std::fs::write(path, "later")
+}
+
+fn mark_later(app: &mut App) {
+    if let Some(f) = later_file()
+        && let Err(e) = save_later_at(&f)
+    {
+        app.tell(format!("Couldn't save download preference: {e}"));
+    }
+}
+
+fn clear_later(app: &mut App) {
+    if let Some(f) = later_file()
+        && let Err(e) = std::fs::remove_file(&f)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        app.tell(format!("Couldn't clear download preference: {e}"));
+    }
 }
 
 fn staging(dest: &Path) -> PathBuf {
@@ -290,9 +328,7 @@ pub fn command(app: &mut App, name: &str) -> bool {
     if name != "Download Sounds…" {
         return false;
     }
-    if let Some(f) = later_file() {
-        let _ = std::fs::remove_file(f);
-    }
+    clear_later(app);
     if lg_sounds::installed() && lg_sounds::default_dir().is_some_and(|d| lg_sounds::root().is_some_and(|r| r == d.as_path())) {
         app.tell("The sounds are already installed.");
         return true;
@@ -309,46 +345,111 @@ pub fn command(app: &mut App, name: &str) -> bool {
     true
 }
 
-/// At launch, when the sounds aren't installed and "Download later" wasn't chosen: starts the download, once.
-pub fn auto_start(app: &App) -> bool {
+/// At launch, when the sounds aren't installed and "Download later" wasn't chosen: opens the
+/// confirmation prompt, once, without starting the download.
+pub fn prompt_at_launch(app: &App) -> bool {
     if app.automated || std::env::var_os("BRAMBLE_SOUNDS").is_some() || lg_sounds::installed() {
         return false;
     }
-    let mut u = ui();
-    if u.auto_done {
-        return u.open;
-    }
-    u.auto_done = true;
-    if later_file().is_some_and(|f| f.exists()) {
-        return false;
-    }
-    u.open = true;
-    drop(u);
-    start_job(BASE.to_string());
-    true
-}
-
-/// The launch-time download has been started and closed again (done, cancelled or put off).
-pub fn settled() -> bool {
-    let u = ui();
-    u.auto_done && !u.open
+    let later = later_file().is_some_and(|f| f.exists());
+    ui().open_launch_prompt(later)
 }
 
 fn gb(b: u64) -> String {
     format!("{:.2} GB", b as f64 / 1e9)
 }
 
-/// Each frame: the download window while it is open. Returns whether it is showing.
-pub fn window(app: &mut App, ctx: &egui::Context) -> bool {
-    let (job, open) = {
-        let u = ui();
-        (u.job.clone(), u.open)
-    };
-    let Some(sh) = job.filter(|_| open) else { return false };
+fn sounds_window() -> egui::Window<'static> {
+    egui::Window::new("Echoes Sounds")
+        .collapsible(false)
+        .resizable(false)
+        .order(egui::Order::Foreground)
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, -60.0))
+}
+
+fn prompt_window(app: &mut App, ctx: &egui::Context) {
+    let mut pick = 0u8; // 1 download, 2 later
+    sounds_window().show(ctx, |ui| {
+        ui.set_width(380.0);
+        ui.label("Download the Echoes sounds (2.1 GB: sampled instruments and loops)?");
+        ui.label(egui::RichText::new("You can also download them later from Sound Library ▸ Download Sounds…").color(crate::look::text_dim()));
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui.button("Download").clicked() {
+                pick = 1;
+            }
+            if ui.button("Download later").clicked() {
+                pick = 2;
+            }
+        });
+    });
+    match pick {
+        1 => {
+            clear_later(app);
+            start_job(BASE.to_string());
+            ctx.request_repaint();
+        }
+        2 => {
+            mark_later(app);
+            let mut u = ui();
+            u.open = false;
+            u.job = None;
+        }
+        _ => {}
+    }
+}
+
+fn apply_job_action(app: &mut App, sh: &Shared, action: u8) {
+    match action {
+        1 => {
+            let p = sh.paused.load(Ordering::Relaxed);
+            sh.paused.store(!p, Ordering::Relaxed);
+        }
+        2 | 3 => {
+            sh.cancel.store(true, Ordering::Relaxed);
+            if action == 2 {
+                if let Some(d) = lg_sounds::default_dir() {
+                    let _ = std::fs::remove_dir_all(staging(&d));
+                }
+            } else {
+                mark_later(app);
+            }
+            let mut u = ui();
+            u.open = false;
+            u.job = None;
+        }
+        4 => {
+            ui().job = None;
+            start_job(BASE.to_string());
+        }
+        5 => {
+            let mut u = ui();
+            u.open = false;
+            u.job = None;
+        }
+        6 => {
+            if let Some(d) = kn_ui::files::FileDialog::new().set_title("Locate Sound Library").pick_folder() {
+                match lg_sounds::locate(&d) {
+                    Ok(()) => {
+                        let mut u = ui();
+                        u.open = false;
+                        u.job = None;
+                        drop(u);
+                        crate::browser::reload(app);
+                    }
+                    Err(e) => app.tell(e),
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn job_window(app: &mut App, ctx: &egui::Context, sh: &Arc<Shared>) {
     let finished = sh.finished.load(Ordering::Relaxed);
     let result = if finished { sh.result.lock().unwrap_or_else(|e| e.into_inner()).clone() } else { None };
-    let mut action = 0; // 1 pause/resume, 2 cancel, 3 later, 4 retry, 5 close, 6 locate
-    egui::Window::new("Echoes Sounds").collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, -60.0)).show(ctx, |ui| {
+    let mut action = 0u8; // 1 pause/resume, 2 cancel, 3 later, 4 retry, 5 close, 6 locate
+    sounds_window().show(ctx, |ui| {
         ui.set_width(380.0);
         match &result {
             None => {
@@ -396,52 +497,7 @@ pub fn window(app: &mut App, ctx: &egui::Context) -> bool {
     if !finished {
         ctx.request_repaint_after(Duration::from_millis(200));
     }
-    match action {
-        1 => {
-            let p = sh.paused.load(Ordering::Relaxed);
-            sh.paused.store(!p, Ordering::Relaxed);
-        }
-        2 | 3 => {
-            sh.cancel.store(true, Ordering::Relaxed);
-            if action == 2 {
-                if let Some(d) = lg_sounds::default_dir() {
-                    let _ = std::fs::remove_dir_all(staging(&d));
-                }
-            } else if let Some(f) = later_file() {
-                if let Some(d) = f.parent() {
-                    let _ = std::fs::create_dir_all(d);
-                }
-                let _ = std::fs::write(f, "later");
-            }
-            let mut u = ui();
-            u.open = false;
-            u.job = None;
-        }
-        4 => {
-            ui().job = None;
-            start_job(BASE.to_string());
-        }
-        5 => {
-            let mut u = ui();
-            u.open = false;
-            u.job = None;
-        }
-        6 => {
-            if let Some(d) = kn_ui::files::FileDialog::new().set_title("Locate Sound Library").pick_folder() {
-                match lg_sounds::locate(&d) {
-                    Ok(()) => {
-                        let mut u = ui();
-                        u.open = false;
-                        u.job = None;
-                        drop(u);
-                        crate::browser::reload(app);
-                    }
-                    Err(e) => app.tell(e),
-                }
-            }
-        }
-        _ => {}
-    }
+    apply_job_action(app, sh, action);
     if matches!(result, Some(Ok(_))) && action != 5 {
         crate::browser::reload(app);
         app.tell("The Echoes sounds are installed.");
@@ -449,5 +505,67 @@ pub fn window(app: &mut App, ctx: &egui::Context) -> bool {
         u.open = false;
         u.job = None;
     }
+}
+
+/// Each frame: the sounds prompt or download window while it is open. Returns whether it is showing.
+pub fn window(app: &mut App, ctx: &egui::Context) -> bool {
+    let (job, open) = {
+        let u = ui();
+        (u.job.clone(), u.open)
+    };
+    if !open {
+        return false;
+    }
+    match job {
+        None => prompt_window(app, ctx),
+        Some(sh) => job_window(app, ctx, &sh),
+    }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launch_prompt_opens_without_starting_download() {
+        let mut state = Ui { job: None, open: false, auto_done: false };
+        assert!(state.open_launch_prompt(false));
+        assert!(state.open);
+        assert!(state.auto_done);
+        assert!(state.job.is_none());
+    }
+
+    #[test]
+    fn launch_prompt_does_not_reopen_after_dismissal() {
+        let mut state = Ui { job: None, open: false, auto_done: false };
+        assert!(state.open_launch_prompt(false));
+        state.open = false;
+        assert!(!state.open_launch_prompt(false));
+        assert!(!state.open);
+        assert!(state.job.is_none());
+    }
+
+    #[test]
+    fn launch_prompt_skipped_when_later_marker_exists() {
+        let mut state = Ui { job: None, open: false, auto_done: false };
+        assert!(!state.open_launch_prompt(true));
+        assert!(!state.open);
+        assert!(state.auto_done);
+        assert!(state.job.is_none());
+    }
+
+    #[test]
+    fn save_later_writes_marker_and_propagates_errors() {
+        let dir = std::env::temp_dir().join(format!("echoes-soundsfetch-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let marker = dir.join("bramble-studio/sounds-download-later");
+        save_later_at(&marker).unwrap();
+        assert_eq!(std::fs::read_to_string(&marker).unwrap(), "later");
+
+        let blocked = marker.join("cannot-create-under-file");
+        assert!(save_later_at(&blocked).is_err());
+
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
