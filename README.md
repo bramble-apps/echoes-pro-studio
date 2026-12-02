@@ -110,7 +110,7 @@ The binary is `target/release/bramble-studio`.
 
 ## Notes
 
-- The sampled instruments and loops (2.1 GB) download inside the app the first time it opens (pause, resume, "Download later"; Logic Pro ▸ Sound Library ▸ Download Sounds… later). They are release assets in two parts with a sha256 manifest, each checked; `crates/lg-sounds/fetch.sh` does the same from a shell.
+- The first time the app opens without the sampled instruments and loops (2.1 GB), it asks whether to download them (pause, resume, "Download later"; Echoes Pro Studio ▸ Sound Library ▸ Download Sounds… later). They are release assets in two parts with a sha256 manifest, each checked; `crates/lg-sounds/fetch.sh` does the same from a shell.
 - `suite/` holds the shared UI code from the Bramble Office suite.
 
 ## Licence
