@@ -343,6 +343,10 @@ pub struct ClapPlugin {
     window: Option<HostWindow>,
     gui_created: bool,
     rate: f64,
+    /// The host's transport at the next block: playing, and the position in quarter notes
+    /// (a drummer or arpeggiator that follows the host needs both).
+    playing: bool,
+    beats: f64,
 }
 
 unsafe impl Send for ClapPlugin {}
@@ -412,6 +416,8 @@ impl ClapPlugin {
                 window: None,
                 gui_created: false,
                 rate,
+                playing: false,
+                beats: 0.0,
             };
             me.read_params();
             me.activate()?;
@@ -579,6 +585,10 @@ impl ClapPlugin {
 }
 
 impl Backend for ClapPlugin {
+    fn set_transport(&mut self, playing: bool, beats: f64) {
+        self.playing = playing;
+        self.beats = beats;
+    }
     fn param_infos(&mut self) -> Vec<ParamInfo> {
         self.infos.clone()
     }
@@ -615,10 +625,16 @@ impl Backend for ClapPlugin {
         self.events.clear();
         let mut tr: clap_event_transport = unsafe { std::mem::zeroed() };
         tr.header = header(std::mem::size_of::<clap_event_transport>(), CLAP_EVENT_TRANSPORT, 0);
-        tr.flags = CLAP_TRANSPORT_HAS_TEMPO;
+        tr.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_HAS_TIME_SIGNATURE | if self.playing { CLAP_TRANSPORT_IS_PLAYING } else { 0 };
         tr.tempo = tempo;
         tr.tsig_num = 4;
         tr.tsig_denom = 4;
+        // (the position in CLAP's fixed-point beats; bars of four quarters)
+        let beats = self.beats.max(0.0);
+        tr.song_pos_beats = (beats * clap_sys::fixedpoint::CLAP_BEATTIME_FACTOR as f64) as i64;
+        let bar = (beats / 4.0).floor();
+        tr.bar_start = (bar * 4.0 * clap_sys::fixedpoint::CLAP_BEATTIME_FACTOR as f64) as i64;
+        tr.bar_number = bar as i32;
         for (id, v) in self.pending.drain(..) {
             let cookie = self.index.get(&id).map_or(std::ptr::null_mut(), |&i| self.cookies[i]);
             self.events.push(EvStore { param: clap_event_param_value { header: header(std::mem::size_of::<clap_event_param_value>(), CLAP_EVENT_PARAM_VALUE, 0), param_id: id, cookie, note_id: -1, port_index: -1, channel: -1, key: -1, value: v } });

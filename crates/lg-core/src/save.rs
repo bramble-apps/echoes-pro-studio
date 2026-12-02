@@ -400,11 +400,15 @@ fn add_tracks(p: &Project, original: &[u8]) -> (Option<Vec<u8>>, Option<Project>
     let mut channels = Vec::new();
     for &i in &new {
         let t = &p.tracks[i];
+        // (a new Drummer track: Logic's Session Player track isn't written yet, so it goes in as a
+        // software instrument track with the drummer's notes as MIDI regions: nothing is lost,
+        // Logic plays it, and Studio's sidecar brings the drummer back on opening; issue 4)
+        let kind = if t.kind == project::TrackKind::Drummer { project::TrackKind::Instrument } else { t.kind };
         if t.kind == project::TrackKind::Drummer {
-            continue;
+            q.tracks[i].kind = project::TrackKind::Instrument;
         }
         let was: HashSet<u32> = project::read_project_data(&data).map(|x| x.tracks.iter().map(|t| t.channel).collect()).unwrap_or_default();
-        match crate::newtrack::add_track(&data, t.kind, &t.name) {
+        match crate::newtrack::add_track(&data, kind, &t.name) {
             Ok(d) => {
                 let Some(c) = project::read_project_data(&d).ok().and_then(|x| x.tracks.iter().map(|t| t.channel).find(|c| !was.contains(c))) else { continue };
                 data = d;

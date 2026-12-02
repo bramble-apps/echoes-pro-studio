@@ -735,6 +735,18 @@ pub(crate) fn save_new_to(app: &mut App, dest: &Path, copy: bool, folder: bool) 
                 return;
             }
         };
+        // (each track's sound as it plays now: the template gives tracks without a plug-in its
+        // own instrument, so a default "Deluxe Classic" would come back as the template's; kept
+        // as the track's choice, which the sidecar saves; issue 4)
+        let n = app.project.as_ref().map_or(0, |p| p.tracks.len());
+        for t in 0..n {
+            let bare = app.project.as_ref().is_some_and(|p| p.tracks[t].plugins.iter().all(|u| u.slot != 2));
+            if bare && !app.instrument_choice.contains_key(&t) {
+                if let Some(i) = app.instrument_for(t) {
+                    app.instrument_choice.insert(t, i);
+                }
+            }
+        }
         if let Some(pr) = app.project.as_mut() {
             app.pf.fresh_left = lg_core::newproj::adopt(pr, &made.template);
         }
@@ -2035,7 +2047,7 @@ mod tests {
         let back = lg_core::open(&dest).unwrap();
         let sum = |p: &lg_core::Project| p.tracks.iter().map(|t| (t.name.clone(), format!("{:?}", t.kind), t.regions.iter().map(|r| (r.name.clone(), r.start, r.length, r.notes.iter().map(|n| (n.pitch, n.pos)).collect::<Vec<_>>())).collect::<Vec<_>>())).collect::<Vec<_>>();
         assert_eq!(sum(&back), sum(&before), "tracks and regions come back as saved");
-        assert_eq!(crate::tm::sidecar_text(&app).lines().filter(|l| l.starts_with("inst\t")).count(), 2);
+        assert_eq!(crate::tm::sidecar_text(&app).lines().filter(|l| l.starts_with("inst\t")).count(), 4, "every track's sound, defaults too");
         // the instruments chosen here come back on reopening (issue 4)
         let mut b = crate::tm::test_app();
         b.set_project(lg_core::open(&dest).unwrap(), false);
@@ -2049,6 +2061,67 @@ mod tests {
         super::save(&mut app);
         let back2 = lg_core::open(&dest).unwrap();
         assert_eq!(sum(&back2)[2].2[0].3[0].0, 80);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Issue 4, the way a person does it: an empty project, tracks from the New Track dialog
+    /// (software instrument, audio, Session Player drummer), regions, a patch chosen in the
+    /// Library; Save As; then File > Open of the saved project in a fresh app.
+    #[test]
+    fn a_project_made_here_reopens_as_it_was() {
+        use crate::newtrack::{create_tracks, Details, Main};
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        app.set_project(crate::demo::empty(), false);
+        app.file = None;
+        app.pf.band = None;
+        app.demo = false;
+        create_tracks(&mut app, &ctx, &Details::default(), 2);
+        let mut d = Details::default();
+        d.main = Main::Audio;
+        create_tracks(&mut app, &ctx, &d, 1);
+        let mut d = Details::default();
+        d.main = Main::Player;
+        d.sub = 0;
+        create_tracks(&mut app, &ctx, &d, 1);
+        let bar = app.bar_ticks();
+        for (t, pitch) in [(0usize, 60u8), (1, 48), (2, 72)] {
+            let notes: Vec<lg_core::events::Note> = (0..4).map(|i| lg_core::events::Note { channel: 0, pitch: pitch + i, velocity: 100, pos: (t as u32) * bar + i as u32 * 480, len: 400, muted: false }).collect();
+            if let Some(tr) = app.project.as_mut().unwrap().tracks.get_mut(t) {
+                if tr.kind == lg_core::TrackKind::Instrument {
+                    tr.regions.push(lg_core::Region { name: format!("R{t}"), start: t as u32 * bar, length: bar, notes, audio: None, muted: false, source: None, origin: None, props: Default::default(), ext: Default::default() });
+                }
+            }
+        }
+        app.choose_patch(1, "Bass", "Fingerstyle Bass");
+        app.after_edit();
+        let sum = |a: &crate::app::App| {
+            let p = a.project.as_ref().unwrap();
+            p.tracks.iter().enumerate().map(|(i, t)| format!("{i}: {} {:?} inst={:?} regions={:?}", t.name, t.kind, a.instrument_for(i), t.regions.iter().map(|r| (r.name.clone(), r.start, r.length, r.notes.len(), r.audio.is_some())).collect::<Vec<_>>())).collect::<Vec<_>>()
+        };
+        let before = sum(&app);
+        let dir = tmp("issue4app");
+        let dest = dir.join("My Song.logicx");
+        super::save_new_to(&mut app, &dest, false, false);
+        let after_save = sum(&app);
+        let mut b = crate::tm::test_app();
+        b.open_path(&dest);
+        let reopened = sum(&b);
+        eprintln!("BEFORE\n{}\nAFTER SAVE\n{}\nREOPENED\n{}", before.join("\n"), after_save.join("\n"), reopened.join("\n"));
+        assert_eq!(after_save, before, "saving changes nothing in the open project");
+        assert_eq!(reopened, before, "the saved project opens as it was");
+        assert_eq!(b.drum_params.keys().any(|k| k.0 == 4), app.drum_params.keys().any(|k| k.0 == 4), "the drummer's settings come back");
+        // and a second save + reopen (Save, not Save As)
+        b.project.as_mut().unwrap().tracks[0].name = "Renamed".into();
+        b.dirty = true;
+        super::save(&mut b);
+        let mut c = crate::tm::test_app();
+        c.open_path(&dest);
+        let second = sum(&c);
+        eprintln!("SECOND REOPEN\n{}", second.join("\n"));
+        let mut want = before.clone();
+        want[0] = want[0].replacen("0: Deluxe Classic ", "0: Renamed ", 1);
+        assert_eq!(second, want, "a later Save opens as it was too");
         let _ = std::fs::remove_dir_all(dir);
     }
 

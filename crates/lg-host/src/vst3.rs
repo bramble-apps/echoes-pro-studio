@@ -556,6 +556,9 @@ pub struct Vst3Plugin {
     view: Option<ComPtr<IPlugView>>,
     window: Option<HostWindow>,
     time: i64,
+    /// The host's transport at the next block: playing, and the position in quarter notes.
+    playing: bool,
+    beats: f64,
 }
 
 unsafe impl Send for Vst3Plugin {}
@@ -664,6 +667,8 @@ impl Vst3Plugin {
                 view: None,
                 window: None,
                 time: 0,
+                playing: false,
+                beats: 0.0,
             };
             me.setup_buses();
             me.read_params();
@@ -837,6 +842,10 @@ impl Vst3Plugin {
 }
 
 impl Backend for Vst3Plugin {
+    fn set_transport(&mut self, playing: bool, beats: f64) {
+        self.playing = playing;
+        self.beats = beats;
+    }
     fn param_infos(&mut self) -> Vec<ParamInfo> {
         self.infos.clone()
     }
@@ -951,7 +960,11 @@ impl Backend for Vst3Plugin {
             self.bufs.push(b);
         }
         let mut ctx: ProcessContext = unsafe { std::mem::zeroed() };
-        ctx.state = (ProcessContext_::StatesAndFlags_::kTempoValid | ProcessContext_::StatesAndFlags_::kTimeSigValid) as u32;
+        use ProcessContext_::StatesAndFlags_ as F;
+        ctx.state = (F::kTempoValid | F::kTimeSigValid | F::kProjectTimeMusicValid | F::kBarPositionValid | if self.playing { F::kPlaying } else { 0 }) as u32;
+        // (the position in quarter notes; bars of four)
+        ctx.projectTimeMusic = self.beats.max(0.0);
+        ctx.barPositionMusic = (self.beats.max(0.0) / 4.0).floor() * 4.0;
         ctx.sampleRate = self.rate;
         ctx.tempo = tempo;
         ctx.timeSigNumerator = 4;

@@ -204,6 +204,9 @@ pub trait Backend: Send {
     fn process(&mut self, inp: [&[f32]; 2], out: [&mut [f32]; 2], events: &[Ev], tempo: f64);
     /// Samples of delay the plug-in reports (cached).
     fn latency(&self) -> u32;
+    /// The host's transport for the next block: playing or not, and the position in quarter
+    /// notes from the project start (formats that pass a transport use it).
+    fn set_transport(&mut self, _playing: bool, _beats: f64) {}
     fn tail(&self) -> f32 {
         0.0
     }
@@ -470,6 +473,12 @@ impl lg_dsp::Plugin for Instance {
 }
 
 impl lg_dsp::Instrument for Instance {
+    fn set_transport(&mut self, t: lg_dsp::Transport) {
+        if t.bpm > 0.0 {
+            self.tempo = t.bpm;
+        }
+        self.backend.set_transport(t.playing, t.beats);
+    }
     fn note_on(&mut self, pitch: u8, velocity: u8) {
         if self.events.len() < self.events.capacity() {
             self.events.push(Ev::NoteOn { key: pitch, velocity });
@@ -522,6 +531,12 @@ impl lg_dsp::Instrument for Instance {
 }
 
 impl lg_dsp::Effect for Instance {
+    fn set_transport(&mut self, t: lg_dsp::Transport) {
+        if t.bpm > 0.0 {
+            self.tempo = t.bpm;
+        }
+        self.backend.set_transport(t.playing, t.beats);
+    }
     fn process(&mut self, left: &mut [f32], right: &mut [f32]) {
         let n = left.len().min(right.len());
         let mut at = 0;

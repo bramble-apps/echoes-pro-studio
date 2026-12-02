@@ -590,19 +590,19 @@ mod tests {
         p.tracks.push(track("Drums", TrackKind::Drummer));
         p.tracks.push(track("Guitar", TrackKind::Audio));
         let (s, q) = save_new(&p, &dest, false).unwrap();
-        assert!(s.left_out.iter().any(|l| l.contains("new track “Drums”")), "{:?}", s.left_out);
-        assert_eq!(s.left_out.len(), 1, "{:?}", s.left_out);
-        assert_eq!(q.tracks[3].channel, 0);
+        // (a Drummer track goes in as a software instrument track with its notes: issue 4)
+        assert!(s.left_out.is_empty(), "{:?}", s.left_out);
+        assert_ne!(q.tracks[3].channel, 0);
         let r = crate::open(&dest).unwrap();
-        assert_eq!(r.tracks.iter().map(|t| (t.name.as_str(), t.kind)).collect::<Vec<_>>(), vec![("Deluxe Classic", TrackKind::Instrument), ("Vocal", TrackKind::Audio), ("Keys", TrackKind::Instrument), ("Guitar", TrackKind::Audio)]);
-        for (k, t) in q.tracks.iter().enumerate().filter(|(_, t)| t.kind != TrackKind::Drummer) {
+        assert_eq!(r.tracks.iter().map(|t| (t.name.as_str(), t.kind)).collect::<Vec<_>>(), vec![("Deluxe Classic", TrackKind::Instrument), ("Vocal", TrackKind::Audio), ("Keys", TrackKind::Instrument), ("Drums", TrackKind::Instrument), ("Guitar", TrackKind::Audio)]);
+        for (k, t) in q.tracks.iter().enumerate() {
             assert_eq!(r.tracks.iter().find(|x| x.channel == t.channel).map(|x| x.name.as_str()), Some(p.tracks[k].name.as_str()));
         }
         // saved again as an opened project: nothing added twice
         let data = std::fs::read(dest.join("Alternatives/000/ProjectData")).unwrap();
         let again = crate::save::save(&q, &data).unwrap();
         assert!(again.channels.is_empty());
-        assert_eq!(crate::project::read_project_data(&again.data).unwrap().tracks.len(), 4);
+        assert_eq!(crate::project::read_project_data(&again.data).unwrap().tracks.len(), 5);
         let _ = std::fs::remove_dir_all(dir);
     }
 }

@@ -309,6 +309,18 @@ pub fn sidecar_text(app: &App) -> String {
             out += &format!("inst\t{i}\t{c}\n");
         }
     }
+    // Session Player drummer tracks and their regions' settings (a new drummer track is saved
+    // as a software instrument track with its notes: this brings the drummer back; issue 4)
+    for (i, t) in p.tracks.iter().enumerate().filter(|(_, t)| t.kind == lg_core::TrackKind::Drummer) {
+        out += &format!("drumtrack\t{i}\t1\n");
+        let mut regs: Vec<&(usize, usize)> = app.drum_params.keys().filter(|(ti, _)| *ti == i).collect();
+        regs.sort();
+        for k in regs {
+            let mut j = lg_players::json::Json::Obj(Vec::new());
+            lg_players::genm::PlayerSettings::Drummer(app.drum_params[k].clone()).write_into(&mut j);
+            out += &format!("drumregion\t{}:{}\t{}\n", k.0, k.1, j.to_string_compact());
+        }
+    }
     let cfg = app.tm.hdr.to_text();
     if cfg != crate::trackhdr::Cfg::default().to_text() {
         out += &format!("header\t{cfg}\n");
@@ -342,6 +354,23 @@ pub fn apply_sidecar(app: &mut App, text: &str) -> bool {
                 let joined = match b { Some(b) => format!("{a}\t{b}"), None => a.to_string() };
                 app.tm.hdr = crate::trackhdr::Cfg::from_text(&joined);
                 any = true;
+            }
+            (Some("drumtrack"), Some(i), _) => {
+                if let (Ok(i), Some(p)) = (i.parse::<usize>(), app.project.as_mut()) {
+                    if let Some(t) = p.tracks.get_mut(i) {
+                        t.kind = lg_core::TrackKind::Drummer;
+                        any = true;
+                    }
+                }
+            }
+            (Some("drumregion"), Some(at), Some(js)) => {
+                let k = at.split_once(':').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?)));
+                if let (Some(k), Some(j)) = (k, lg_players::json::Json::parse(js)) {
+                    if let Some(lg_players::genm::PlayerSettings::Drummer(d)) = lg_players::genm::PlayerSettings::from_json(&j) {
+                        app.drum_params.insert(k, d);
+                        any = true;
+                    }
+                }
             }
             (Some("inst"), Some(i), Some(c)) => {
                 if let Ok(i) = i.parse::<usize>() {

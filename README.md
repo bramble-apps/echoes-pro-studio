@@ -23,7 +23,7 @@
 
 ![Echoes Pro Studio: Now that's logical](docs/banner.jpg)
 
-> **Alpha (0.1.5).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
+> **Alpha (0.1.6).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
 
 ## Features
 
