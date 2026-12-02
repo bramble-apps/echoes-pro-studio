@@ -309,6 +309,13 @@ pub fn sidecar_text(app: &App) -> String {
             out += &format!("inst\t{i}\t{c}\n");
         }
     }
+    // where a looped region's repetitions end (dragged out at its upper right corner): Logic's
+    // file keeps only Loop on, and reopened such a loop ran on to the project's end (issue 4)
+    for (i, t) in p.tracks.iter().enumerate() {
+        for r in t.regions.iter().filter(|r| r.props.looped && r.props.loop_to > 0) {
+            out += &format!("loopto\t{i}:{}\t{}\n", r.start, r.props.loop_to);
+        }
+    }
     // Session Player drummer tracks and their regions' settings (a new drummer track is saved
     // as a software instrument track with its notes: this brings the drummer back; issue 4)
     for (i, t) in p.tracks.iter().enumerate().filter(|(_, t)| t.kind == lg_core::TrackKind::Drummer) {
@@ -368,6 +375,15 @@ pub fn apply_sidecar(app: &mut App, text: &str) -> bool {
                 if let (Some(k), Some(j)) = (k, lg_players::json::Json::parse(js)) {
                     if let Some(lg_players::genm::PlayerSettings::Drummer(d)) = lg_players::genm::PlayerSettings::from_json(&j) {
                         app.drum_params.insert(k, d);
+                        any = true;
+                    }
+                }
+            }
+            (Some("loopto"), Some(at), Some(to)) => {
+                let k = at.split_once(':').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<u32>().ok()?)));
+                if let (Some((ti, start)), Ok(to), Some(p)) = (k, to.parse::<u32>(), app.project.as_mut()) {
+                    if let Some(r) = p.tracks.get_mut(ti).and_then(|t| t.regions.iter_mut().find(|r| r.start == start && r.props.looped)) {
+                        r.props.loop_to = to;
                         any = true;
                     }
                 }

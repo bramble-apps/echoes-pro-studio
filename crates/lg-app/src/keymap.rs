@@ -131,7 +131,15 @@ pub fn shares(a: &str, b: &str) -> bool {
 
 /// macOS's own window keys that Logic's Window menu shows (⌘` Cycle Through Windows): always
 /// bound, as on the Mac, unless the set already uses that spec.
-const SYSTEM: &[(&str, &str, &str)] = &[("Global Commands", "Cycle Through Windows", "⌘`"), ("Global Commands", "Cycle Through Windows (counter-clockwise)", "⇧⌘`")];
+const SYSTEM: &[(&str, &str, &str)] = &[
+    ("Global Commands", "Cycle Through Windows", "⌘`"),
+    ("Global Commands", "Cycle Through Windows (counter-clockwise)", "⇧⌘`"),
+    // (Bramble: the interface size, on presses Logic leaves free; Ctrl and the "+" key itself, on
+    // any keyboard layout, also makes it larger: uiscale.rs)
+    ("Global Commands", "Increase Interface Size", "⇧⌘="),
+    ("Global Commands", "Decrease Interface Size", "⇧⌘-"),
+    ("Global Commands", "Default Interface Size", "⇧⌘0"),
+];
 
 /// Logic's keypad keys that have a main-keyboard twin on the same character (keypad 1–9 Go to
 /// Marker Number, keypad . Pause, keypad / Toggle Replace; the main row's 1–9 recall
@@ -221,6 +229,14 @@ fn key_of(c: char) -> Option<Key> {
         ';' => Key::Semicolon,
         '=' => Key::Equals,
         '-' => Key::Minus,
+        // (keys a non-U.S. keyboard has on their own: Learn by Key Label takes them)
+        '+' => Key::Plus,
+        ':' => Key::Colon,
+        '|' => Key::Pipe,
+        '?' => Key::Questionmark,
+        '!' => Key::Exclamationmark,
+        '{' => Key::OpenCurlyBracket,
+        '}' => Key::CloseCurlyBracket,
         '[' => Key::OpenBracket,
         ']' => Key::CloseBracket,
         '\\' => Key::Backslash,
@@ -456,6 +472,13 @@ pub fn spec_of(key: Key, m: Modifiers) -> Option<String> {
         Key::Semicolon => ';',
         Key::Equals => '=',
         Key::Minus => '-',
+        Key::Plus => '+',
+        Key::Colon => ':',
+        Key::Pipe => '|',
+        Key::Questionmark => '?',
+        Key::Exclamationmark => '!',
+        Key::OpenCurlyBracket => '{',
+        Key::CloseCurlyBracket => '}',
         Key::OpenBracket => '[',
         Key::CloseBracket => ']',
         Key::Backslash => '\\',

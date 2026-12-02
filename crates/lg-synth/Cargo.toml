@@ -1,6 +1,6 @@
 [package]
 name = "lg-synth"
-version = "0.1.8-alpha"
+version = "0.1.9-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Bramble Studio's software instruments: synthesized stand-ins for Logic's keyboards, synths, drums and the Sampler."

@@ -174,6 +174,28 @@ pub fn after_open(app: &mut App, path: &Path) {
     crate::dynload::after_open(app);
 }
 
+/// Echoes' own settings for the project (its folder in the package, which Logic ignores: effects
+/// the Logic file can't take, hosted plug-ins, track and region extras…), written for the
+/// project data `app.file` names. Save writes them; so does autosave, beside its copy.
+pub(crate) fn write_extras(app: &mut App) {
+    crate::hosting::save_sidecar(app);
+    crate::arranging::save_sidecar(app);
+    crate::regionparams::save_sidecar(app);
+    crate::scorefile::save_sidecar(app);
+    crate::tm::save_sidecar(app);
+    crate::playsurface::save_sidecar(app);
+}
+
+/// Those settings read back onto the open project (after opening, reverting, an autosave used).
+pub(crate) fn read_extras(app: &mut App) {
+    crate::hosting::after_open(app);
+    crate::arranging::after_open(app);
+    crate::regionparams::after_open(app);
+    crate::scorefile::after_open(app);
+    crate::tm::after_open(app);
+    crate::playsurface::after_open(app);
+}
+
 /// The app's side of what the project holds: markers, arrangement, audio regions' extras.
 fn take_from_project(app: &mut App) {
     let Some(p) = app.project.as_ref() else { return };
@@ -1016,9 +1038,14 @@ pub(crate) fn revert_to(app: &mut App, data: Vec<u8>, what: &str) {
         Ok(p) => {
             app.stop();
             app.set_project(p, false);
+            // (Echoes' own settings too: an autosave's from beside it, else the last save's;
+            // without them the effects the Logic file can't take were lost, issue 4)
+            let auto = crate::autosave::file_of(&alt).parent().map(Path::to_path_buf).filter(|d| what == "Autosave" && d.join(crate::hosting::OWN_DIR).is_dir());
+            app.file = Some((auto.unwrap_or_else(|| alt.clone()), data.clone()));
+            take_from_project(app);
+            read_extras(app);
             // (Save writes onto the file as it is on disk)
             app.file = std::fs::read(alt.join("ProjectData")).ok().map(|d| (alt, d));
-            take_from_project(app);
             app.dirty = what != "Saved";
             app.tell(format!("Reverted to {what}"));
         }
@@ -2138,6 +2165,107 @@ mod tests {
         let mut want = before.clone();
         want[0] = want[0].replacen("0: Deluxe Classic ", "0: Renamed ", 1);
         assert_eq!(second, want, "a later Save opens as it was too");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Issue 4 again (0.1.8): regions drawn as long loops, a Pedalboard that sometimes comes back
+    /// and sometimes not. Several Save / reopen rounds, a Save As to a new name, loop flags too.
+    #[test]
+    fn many_rounds_keep_loops_and_the_pedalboard() {
+        use crate::newtrack::{create_tracks, Details, Main};
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        app.set_project(crate::demo::empty(), false);
+        app.file = None;
+        app.pf.band = None;
+        app.demo = false;
+        create_tracks(&mut app, &ctx, &Details::default(), 2);
+        let mut d = Details::default();
+        d.main = Main::Player;
+        d.sub = 0;
+        create_tracks(&mut app, &ctx, &d, 1);
+        let mut d = Details::default();
+        d.main = Main::Audio;
+        d.sub = 1;
+        d.load_default_patch = true;
+        create_tracks(&mut app, &ctx, &d, 1);
+        let bar = app.bar_ticks();
+        for t in 0..2usize {
+            let notes: Vec<lg_core::events::Note> = (0..4).map(|i| lg_core::events::Note { channel: 0, pitch: 60 + i, velocity: 100, pos: (t as u32) * bar + i as u32 * 480, len: 400, muted: false }).collect();
+            app.project.as_mut().unwrap().tracks[t].regions.push(lg_core::Region { name: format!("R{t}"), start: t as u32 * bar, length: bar, notes, audio: None, muted: false, source: None, origin: None, props: Default::default(), ext: Default::default() });
+        }
+        // (a looped region whose repetitions end at bar 4, and one looped to the end)
+        {
+            let tr = &mut app.project.as_mut().unwrap().tracks;
+            tr[0].regions[0].props.looped = true;
+            tr[0].regions[0].props.loop_to = 3 * bar;
+            tr[1].regions[0].props.looped = true;
+        }
+        app.after_edit();
+        let sum = |a: &crate::app::App| {
+            let p = a.project.as_ref().unwrap();
+            p.tracks.iter().enumerate().map(|(i, t)| format!("{i}: {:?} fx={:?} regions={:?}", t.kind, crate::mixstate::inserts(a, i).iter().map(|u| u.name.clone()).collect::<Vec<_>>(), t.regions.iter().map(|r| (r.start, r.length, r.props.looped, r.props.loop_to)).collect::<Vec<_>>())).collect::<Vec<_>>()
+        };
+        let before = sum(&app);
+        eprintln!("BEFORE\n{}", before.join("\n"));
+        let dir = tmp("issue4rounds");
+        let dest = dir.join("Rounds.logicx");
+        super::save_new_to(&mut app, &dest, false, false);
+        let mut cur = app;
+        let mut path = dest.clone();
+        for round in 0..4 {
+            let mut b = crate::tm::test_app();
+            b.open_path(&path);
+            let got = sum(&b);
+            eprintln!("ROUND {round} ({})\n{}", path.display(), got.join("\n"));
+            assert_eq!(got, before, "round {round}");
+            b.dirty = true;
+            if round == 1 {
+                path = dir.join("Rounds 2.logicx");
+                super::save_new_to(&mut b, &path, false, false);
+            } else {
+                super::save(&mut b);
+            }
+            cur = b;
+        }
+        let _ = cur;
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Issue 4 (0.1.8: "the Pedalboard sometimes loads, sometimes disappears"): an autosave and a
+    /// revert brought the Logic file back without Echoes' own settings, so effects the Logic
+    /// file can't take (a Pedalboard added after the last save, or any at all) were gone.
+    #[test]
+    fn autosave_and_revert_keep_the_pedalboard() {
+        let mut app = crate::tm::test_app();
+        app.set_project(crate::demo::empty(), false);
+        app.file = None;
+        app.pf.band = None;
+        app.demo = false;
+        let ctx = egui::Context::default();
+        crate::newtrack::create_tracks(&mut app, &ctx, &crate::newtrack::Details::default(), 2);
+        crate::mixstate::edit_inserts(&mut app, 0, |v| v.push(crate::mixstate::new_plugin("Pedalboard")));
+        let dir = tmp("issue4auto");
+        let dest = dir.join("Auto.logicx");
+        save_new_to(&mut app, &dest, false, false);
+        let fx = |a: &App, t: usize| crate::mixstate::inserts(a, t).iter().map(|u| u.name.clone()).collect::<Vec<_>>();
+        // a Pedalboard on the second track too, not saved: autosave only
+        crate::mixstate::edit_inserts(&mut app, 1, |v| v.push(crate::mixstate::new_plugin("Pedalboard")));
+        app.dirty = true;
+        app.automated = false;
+        assert!(crate::autosave::write(&mut app));
+        // reopened: the autosave is used
+        let mut b = crate::tm::test_app();
+        b.open_path(&dest);
+        assert_eq!(fx(&b, 0), vec!["Pedalboard"], "the saved one");
+        let (alt, _) = b.file.clone().unwrap();
+        let data = std::fs::read(crate::autosave::file_of(&alt)).unwrap();
+        revert_to(&mut b, data, "Autosave");
+        assert_eq!((fx(&b, 0), fx(&b, 1)), (vec!["Pedalboard".to_string()], vec!["Pedalboard".to_string()]), "both, from the autosave");
+        // Revert to Saved: the saved one stays
+        let saved = std::fs::read(alt.join("ProjectData")).unwrap();
+        revert_to(&mut b, saved, "Saved");
+        assert_eq!((fx(&b, 0), fx(&b, 1)), (vec!["Pedalboard".to_string()], Vec::<String>::new()));
         let _ = std::fs::remove_dir_all(dir);
     }
 

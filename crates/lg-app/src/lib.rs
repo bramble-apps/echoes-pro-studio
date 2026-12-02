@@ -12,6 +12,7 @@ pub fn shown_name(text: &str) -> String {
 }
 
 pub mod stackbus;
+pub mod uiscale;
 pub mod irasset;
 pub mod projpreview;
 pub mod surflearn;

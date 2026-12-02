@@ -86,7 +86,12 @@ pub fn write(app: &mut App) -> bool {
             let _ = std::fs::create_dir_all(d);
         }
         let _ = std::fs::remove_dir_all(&dest);
-        return lg_core::newproj::save_new(p, &dest, true).is_ok();
+        if lg_core::newproj::save_new(p, &dest, true).is_err() {
+            return false;
+        }
+        // (Echoes' own settings beside it: a recovered project gets its effects back too)
+        extras_beside(app, &dest.join("Alternatives").join("000"));
+        return true;
     }
     let (Some(p), Some((alt, original))) = (app.project.as_ref(), app.file.as_ref()) else { return false };
     let Ok(saved) = lg_core::save::save(p, original) else { return false };
@@ -94,7 +99,23 @@ pub fn write(app: &mut App) -> bool {
     if let Some(d) = f.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    std::fs::write(&f, saved.data).is_ok()
+    if std::fs::write(&f, &saved.data).is_err() {
+        return false;
+    }
+    if let Some(d) = f.parent().map(Path::to_path_buf) {
+        extras_beside(app, &d);
+    }
+    true
+}
+
+/// Echoes' own settings written for the copy in `dir` (its ProjectData), as Save writes them
+/// for the project: "Use Autosave" and a recovered project bring back what the Logic file can't
+/// hold (issue 4: a Pedalboard lost when an autosave was used).
+fn extras_beside(app: &mut App, dir: &Path) {
+    let Ok(data) = std::fs::read(dir.join("ProjectData")) else { return };
+    let keep = app.file.replace((dir.to_path_buf(), data));
+    crate::projfile::write_extras(app);
+    app.file = keep;
 }
 
 /// Saving: the autosave goes.

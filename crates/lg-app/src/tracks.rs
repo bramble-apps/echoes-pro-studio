@@ -1464,10 +1464,14 @@ fn region_tool(app: &mut App, ui: &egui::Ui, tool: Tool, t: usize, r: usize, tic
 
 /// The T menu at the pointer: the tools with their letters (Logic's Tool Menu).
 fn tool_menu(app: &mut App, ui: &mut egui::Ui) {
+    let at_id = egui::Id::unique("tool-menu-at");
     if !app.tool_menu_open {
+        ui.data_mut(|d| d.remove::<egui::Pos2>(at_id));
         return;
     }
-    let at = app.pointer;
+    // (where the pointer was when it opened: the menu stays there, as Logic's; it followed the
+    // pointer before, issue 5)
+    let at = ui.data_mut(|d| *d.get_temp_mut_or_insert_with(at_id, || app.pointer));
     let roll = app.bottom == crate::app::Bottom::PianoRoll && app.editor_rect.contains(at);
     let tools: &[Tool] = if roll { &Tool::PIANO_ROLL } else { &Tool::TRACKS };
     let cur = if roll { app.roll_tool } else { app.tool };

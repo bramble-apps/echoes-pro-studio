@@ -536,7 +536,8 @@ pub fn key_press(app: &mut App, key: egui::Key, m: egui::Modifiers, physical: Op
             s.learn = None;
         } else if l != Learn::Midi {
             let k = if l == Learn::Position { physical.unwrap_or(key) } else { key };
-            if let Some(spec) = keymap::spec_of(k, m) {
+            // (a key with no U.S. name, a Turkish ç or ş say: where it sits)
+            if let Some(spec) = keymap::spec_of(k, m).or_else(|| physical.and_then(|p| keymap::spec_of(p, m))) {
                 s.learn_key(spec);
             }
         }

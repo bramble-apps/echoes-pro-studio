@@ -1633,6 +1633,10 @@ impl App {
             if crate::keycmds::key_press(self, key, m, physical) {
                 continue;
             }
+            // Ctrl and "+" (any layout): the interface larger
+            if crate::uiscale::key_press(self, key, m) {
+                continue;
+            }
             // the lead key (Ctrl+Space, then the key) for Logic keys with no free press: leadkey.rs
             if crate::leadkey::key_press(self, ctx, key, m, focus) {
                 continue;
@@ -1799,6 +1803,9 @@ impl App {
             return true;
         }
         if crate::stdownmix::command(self, name) || crate::outtrack::command(name) || crate::stmidi::command(self, name) || crate::projfile::command(self, name) || crate::keycmds::command(self, name) || crate::prefs::command(self, name) || crate::projsettings::command(self, name) {
+            return true;
+        }
+        if crate::uiscale::command(self, name) {
             return true;
         }
         if crate::mixercmd::run(self, ctx, name) {
@@ -2431,7 +2438,16 @@ pub fn hold_tabs(held: &mut Vec<egui::Event>, typing: bool, events: &mut Vec<egu
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         crate::rmb::raw_input(self, raw_input);
-        hold_tabs(&mut self.held_tabs, ctx.egui_wants_keyboard_input(), &mut raw_input.events);
+        // (typing: a text field has focus; egui counts any focused widget, a clicked button too)
+        let typing = ctx.text_edit_focused();
+        hold_tabs(&mut self.held_tabs, typing, &mut raw_input.events);
+        // (Logic has no keyboard focus on buttons: a widget left focused by a click took Tab,
+        // the arrows and Space from the key commands, issue 5; menus keep theirs for the arrows)
+        if !typing && !egui::Popup::is_any_open(ctx) {
+            if let Some(id) = ctx.memory(|m| m.focused()) {
+                ctx.memory_mut(|m| m.surrender_focus(id));
+            }
+        }
     }
 
     /// Quitting: the window layout is kept for the next start (Logic keeps it in the project).
@@ -2467,6 +2483,7 @@ impl eframe::App for App {
             self.open_path(p);
         }
         crate::launchkeys::frame(self, &ctx);
+        crate::uiscale::frame(self, &ctx);
         self.keys(&ctx);
         crate::nav::frame(self);
         crate::liveloops::update(self);
@@ -2681,6 +2698,72 @@ mod issue5_tests {
         app.kf.area = crate::focus::Area::Editor;
         std::mem::forget(ctx.run_ui(press(egui::Key::E), |ui| app.test_keys(ui.ctx())));
         assert_ne!(app.bottom, crate::app::Bottom::PianoRoll, "E hid the Editors");
+    }
+
+    /// The whole frame, as eframe runs it (raw_input_hook, then App::ui).
+    fn frame(app: &mut crate::app::App, ctx: &egui::Context, events: Vec<egui::Event>, pointer: egui::Pos2) {
+        use eframe::App as _;
+        let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0))), ..Default::default() };
+        input.events.push(egui::Event::PointerMoved(pointer));
+        input.events.extend(events);
+        app.raw_input_hook(ctx, &mut input);
+        let mut f = eframe::Frame::_new_kittest();
+        std::mem::forget(ctx.run_ui(input, |ui| app.ui(ui, &mut f)));
+    }
+
+    fn key(k: egui::Key, pressed: bool) -> egui::Event {
+        egui::Event::Key { key: k, physical_key: Some(k), pressed, repeat: false, modifiers: egui::Modifiers::NONE }
+    }
+
+    /// Issue 5 on 0.1.8, through whole frames: T's menu stays where it opened while the pointer
+    /// moves on; P then picks the Pencil (the Piano Roll stays); Tab never gives a widget focus.
+    #[test]
+    fn whole_frames_t_menu_p_and_tab() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none()).map(|r| (t, r))).unwrap();
+        app.selected_track = Some(t);
+        app.selected_region = Some((t, r));
+        app.selected_regions = vec![(t, r)];
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.roll_tool = crate::edit::Tool::Pointer;
+        let at = egui::pos2(800.0, 800.0);
+        for _ in 0..3 {
+            frame(&mut app, &ctx, vec![], at);
+        }
+        let ed = app.editor_rect;
+        let at = ed.center();
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }], at);
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }], at);
+        frame(&mut app, &ctx, vec![key(egui::Key::T, true), egui::Event::Text("t".into())], at);
+        frame(&mut app, &ctx, vec![key(egui::Key::T, false)], at);
+        assert!(app.tool_menu_open, "T opened the Tool menu");
+        let menu_at = |ctx: &egui::Context| ctx.memory(|m| m.area_rect(egui::Id::unique("tool-menu"))).map(|r| r.min);
+        let first = menu_at(&ctx);
+        frame(&mut app, &ctx, vec![], at + egui::vec2(60.0, 40.0));
+        frame(&mut app, &ctx, vec![], at + egui::vec2(120.0, 80.0));
+        assert!(app.tool_menu_open);
+        assert_eq!(menu_at(&ctx), first, "the menu stays where it opened");
+        let p2 = at + egui::vec2(120.0, 80.0);
+        frame(&mut app, &ctx, vec![key(egui::Key::P, true), egui::Event::Text("p".into())], p2);
+        frame(&mut app, &ctx, vec![key(egui::Key::P, false)], p2);
+        assert!(!app.tool_menu_open);
+        assert_eq!(app.bottom, crate::app::Bottom::PianoRoll, "the Piano Roll stays open");
+        assert_eq!(app.roll_tool, crate::edit::Tool::Pencil, "P picked the Pencil");
+        // Tab (the Play Surface's Sustain), after a click on a button-like widget: no widget
+        // keeps focus, so Tab stays Sustain and the key commands keep working
+        crate::playsurface::command(&mut app, "Show Play Surface");
+        frame(&mut app, &ctx, vec![], p2);
+        let b = egui::Id::new("issue5-focused-button");
+        ctx.memory_mut(|m| m.request_focus(b));
+        frame(&mut app, &ctx, vec![key(egui::Key::Tab, true)], p2);
+        assert_eq!(ctx.memory(|m| m.focused()), None, "a widget left focused gives it up");
+        for _ in 0..3 {
+            frame(&mut app, &ctx, vec![], p2);
+            frame(&mut app, &ctx, vec![key(egui::Key::Tab, true)], p2);
+            frame(&mut app, &ctx, vec![key(egui::Key::Tab, false)], p2);
+            assert_eq!(ctx.memory(|m| m.focused()), None, "Tab moved focus");
+        }
     }
 
     #[test]

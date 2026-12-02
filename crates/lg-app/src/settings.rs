@@ -627,7 +627,7 @@ pub fn window(app: &mut App, ctx: &egui::Context) {
 
 fn bramble_extra_height(tab: &str, sub: &str) -> f32 {
     match (tab, sub) {
-        ("View", "General") => 150.0,
+        ("View", "General") => 181.0,
         ("Audio", "General") => 100.0,
         ("Audio", "Devices") if cfg!(windows) => 100.0,
         _ => 0.0,
@@ -661,6 +661,17 @@ fn bramble_extra(app: &mut App, ui: &mut egui::Ui, p: &egui::Painter, tab: &str,
             if let Some(k) = popup(ui, p, r, ui.scope_id().with("bramble-theme"), cur, &themes) {
                 app.look.color_theme = kn_ui::theme::COLOR_THEMES[k].0.to_string();
                 changed = true;
+            }
+            y += 31.0;
+            // the interface size (the suite's Scaling: Default follows the system)
+            p.text(pos2(label_right, y + 12.0), Align2::RIGHT_CENTER, "Scaling:", look::regular(13.0), c(0xdfdfdf));
+            let r = Rect::from_min_size(pos2(ctrl, y), vec2(235.0, 24.0));
+            let pcts: Vec<u32> = std::iter::once(0).chain(kn_ui::scale::CHOICES).collect();
+            let labels: Vec<String> = pcts.iter().map(|&p| if p == 0 { "Default".to_string() } else { format!("{p}%") }).collect();
+            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let cur = pcts.iter().position(|&p| p == crate::uiscale::pct(app)).unwrap_or(0);
+            if let Some(k) = popup(ui, p, r, ui.scope_id().with("bramble-scale"), cur, &names) {
+                crate::uiscale::set(app, pcts[k]);
             }
             y += 31.0;
             let b = Rect::from_min_size(pos2(ctrl, y + 4.0), vec2(300.0, 16.0));

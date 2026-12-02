@@ -29,6 +29,14 @@ pub fn arrows(content: f32, view: f32, offset: f32) -> (bool, bool) {
 
 /// Shows a menu's items in `ui`, clamped to the screen with macOS scroll arrows when they don't fit.
 pub fn fit<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    // rows as macOS (Logic) spaces a menu's: 22 pt a row at 13 pt text, no gap between them (the
+    // suite's control spacing made them 30 pt, issue 11); larger text (Large menu font) keeps
+    // the same few points around it
+    let text_h = ui.text_style_height(&egui::TextStyle::Button);
+    let row = (text_h + 6.0).max(22.0).round();
+    ui.spacing_mut().item_spacing.y = 0.0;
+    ui.spacing_mut().interact_size.y = row;
+    ui.spacing_mut().button_padding.y = ((row - text_h) / 2.0).max(1.0);
     // (once per popup layer and pass: a menu whose items are already fitted adds them plainly)
     let mark = egui::Id::new(("menuscroll-layer", ui.layer_id())).with(ui.ctx().cumulative_pass_nr());
     if ui.ctx().data(|d| d.get_temp::<bool>(mark)).is_some() {
@@ -37,7 +45,10 @@ pub fn fit<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     ui.ctx().data_mut(|d| d.insert_temp(mark, true));
     let screen = ui.ctx().content_rect();
     let top = ui.min_rect().top();
-    let max_h = max_height(screen, top);
+    // (the popup's own frame below the items counts too: a menu a few points taller than the
+    // room below was pushed up by egui, over the menu bar title that opened it; issue 11)
+    let frame = ui.spacing().menu_margin.bottom as f32 + ui.visuals().window_stroke.width + 1.0;
+    let max_h = (max_height(screen, top) - frame).max(ARROW_H * 3.0);
     // The popup's Ui is only as tall as its area was last frame, and a scroll area never grows past
     // the space it's given, so without this a menu stays condensed even with room below it.
     ui.set_max_height(max_h);
@@ -153,6 +164,56 @@ mod tests {
     }
 
     use super::*;
+
+    /// Issue 11: a long menu from the menu bar on a short window opened over its own title (the
+    /// File title couldn't be clicked again to close it).
+    #[test]
+    fn a_menu_bar_menu_never_covers_the_bar() {
+        use super::UiFit as _;
+        let ctx = egui::Context::default();
+        kn_ui::theme::apply(&ctx);
+        let screen = Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 420.0));
+        let mut title = Rect::NOTHING;
+        let mut menu = Rect::NOTHING;
+        let mut rows = (Rect::NOTHING, Rect::NOTHING);
+        for f in 0..8 {
+            let mut input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+            // click the title once, then hold the pointer on it
+            let at = if title.is_positive() { title.center() } else { egui::pos2(20.0, 10.0) };
+            input.events.push(egui::Event::PointerMoved(at));
+            if f == 1 {
+                input.events.push(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+            }
+            if f == 2 {
+                input.events.push(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
+            }
+            std::mem::forget(ctx.run_ui(input, |ui| {
+                egui::MenuBar::new().ui(ui, |ui| {
+                    let r = ui.menu_button_fit("File", |ui| {
+                        fit(ui, |ui| {
+                            for i in 0..60 {
+                                let r = ui.button(format!("Item {i}")).rect;
+                                if i == 0 {
+                                    rows.0 = r;
+                                } else if i == 1 {
+                                    rows.1 = r;
+                                }
+                            }
+                        });
+                    });
+                    title = r.response.rect;
+                });
+            }));
+            menu = ctx.memory(|m| m.areas().visible_layer_ids().into_iter().filter(|l| l.order == egui::Order::Foreground).filter_map(|l| m.area_rect(l.id)).fold(Rect::NOTHING, |a, b| a.union(b)));
+        }
+        assert!(menu.is_positive(), "the menu opened");
+        assert!(menu.top() >= title.bottom() - 1.0, "menu {menu:?} over its title {title:?}");
+        assert!(menu.bottom() <= screen.bottom(), "and on the screen");
+        // rows a macOS menu's 22 pt apart (Logic's), not the suite's roomier control spacing
+        let pitch = rows.1.top() - rows.0.top();
+        eprintln!("menu row pitch {pitch}");
+        assert!((20.0..=23.0).contains(&pitch), "row pitch {pitch}");
+    }
 
     #[test]
     fn long_menu_is_clamped_on_screen() {
