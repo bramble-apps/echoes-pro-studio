@@ -360,6 +360,8 @@ struct SrcState {
     brown: f32,
     nlo: [dsp::OnePole; 2],
     nhi: [dsp::OnePole; 2],
+    /// The spectral element's inverse-FFT overlap-add (alchemy_osc).
+    ifft: crate::alchemy_osc::SpecIfft,
 }
 
 impl Default for SrcState {
@@ -388,6 +390,7 @@ impl Default for SrcState {
             brown: 0.0,
             nlo: Default::default(),
             nhi: Default::default(),
+            ifft: Default::default(),
         }
     }
 }
@@ -637,6 +640,10 @@ impl Voice<AlchShared> for AlchVoice {
                 s.at = -1.0;
                 s.fg = [-1.0; NP];
                 s.fg2 = [-1.0; NP];
+                // the partials start at their own levels (no ramp from the last note's)
+                s.ps.primed = false;
+                s.ps2.primed = false;
+                s.ifft.reset(self.rng.next_u32());
                 s.adir = 1.0;
                 s.astart = true;
                 if !was {
@@ -897,11 +904,17 @@ impl Voice<AlchShared> for AlchVoice {
                         }
                     }
                     let mut cfg = c.part;
+                    let paths = crate::alchemy_osc::dsp_paths();
+                    let mut noisy = [false; NP];
                     if has {
                         if md::fill(&parts, &mm, at, &mut ba, &mut bq, &mut dpan) {
                             // every bin a sine at its own frequency (transposed by the note against the root)
                             cfg.num = NP;
                             cfg.pvar = 1.0;
+                            // played by inverse FFT: analysed bins at their measured frequencies
+                            if paths.spectral_ifft && spectral {
+                                md::refine_spec(&parts, &mm, at, &mut bq, &mut noisy);
+                            }
                         }
                         if let Some(Part { data: Data::Add(d), .. }) = &heavy
                             && std::mem::take(&mut st.astart)
@@ -963,64 +976,130 @@ impl Voice<AlchShared> for AlchVoice {
                         st.ph = [0.0; NP];
                     }
                     let noise_mode = spectral && c.part.noise_mode;
-                    let mut amps = [0.0f32; NP];
-                    let mut gr = [0.0f32; NP];
-                    let mut incs = [0.0f32; NP];
-                    let mut sel = [0usize; NP];
+                    let (shape, sym) = (if c.part.complex { c.part.shape } else { 0 }, c.part.sym);
+                    let any_shape = c.part.complex || (c.part.sym - 0.5).abs() > 1e-3;
+                    // the spectral element by inverse FFT (sine partials only: Complex shapes
+                    // stay on the oscillators)
+                    let ifft = paths.spectral_ifft && spectral && !any_shape;
+                    st.nf.set((800.0 + 2500.0 * pos).min(rate * 0.4), 0.8, rate);
+                    // the old renderer's breath noise; spectral data played by inverse FFT is
+                    // all that plays (the built-in banks keep it)
+                    let noise_amt = if spectral && !(ifft && has && is_spec) { 0.15 * vol } else { 0.0 };
+                    bl[..n].fill(0.0);
+                    br[..n].fill(0.0);
+                    if ifft {
+                        use crate::alchemy_osc::IPart;
+                        let mut ip = [IPart::default(); NP];
+                        let mut m = 0;
+                        for k in 0..used {
+                            if pa[k] > 2e-4 {
+                                let pn = (c.pan + pp[k] + dpan[k]).clamp(-1.0, 1.0);
+                                let a = pa[k] * vol;
+                                ip[m] = IPart { k, inc: pf[k] / rate, l: a * (1.0 - pn).sqrt(), r: a * (1.0 + pn).sqrt(), noise: noisy[k] };
+                                m += 1;
+                            }
+                        }
+                        st.ifft.render(rate, n, &ip[..m], &st.ph, noise_mode, &mut bl[..n], &mut br[..n]);
+                        for p in &ip[..m] {
+                            let q = st.ph[p.k] + (p.inc * n as f32).fract();
+                            st.ph[p.k] = q - q.floor();
+                        }
+                        st.ps.primed = false;
+                    } else {
+                    if spectral {
+                        st.ifft.idle();
+                    }
+                    // magic circle: levels ramp from the last block's (partials fading out play
+                    // one more block down to silence); the table loop steps them
+                    let ramp = paths.magic_circle;
+                    let primed = ramp && st.ps.primed;
+                    let scan = if primed { used.max(st.ps.prev_n) } else { used };
+                    use crate::alchemy_osc::MPart;
+                    let mut mp = [MPart::default(); NP];
                     let mut shaped = [false; NP];
                     let mut np = 0;
-                    for k in 0..used {
-                        if pa[k] > 2e-4 {
+                    for k in 0..scan {
+                        let live = pa[k] > 2e-4;
+                        let was = primed && (st.ps.prev[0][k] > 0.0 || st.ps.prev[1][k] > 0.0);
+                        if !live && !(was && pf[k] > 0.0 && pf[k] < rate * 0.45) {
+                            continue;
+                        }
+                        let (l1, r1) = if live {
                             // Noise: each bin's level jumps about (filtered-noise-like bands)
                             let nz = if noise_mode { 0.2 + 1.6 * self.rng.unit() } else { 1.0 };
                             let pn = (c.pan + pp[k] + dpan[k]).clamp(-1.0, 1.0);
-                            amps[np] = pa[k] * vol * nz * (1.0 - pn).sqrt();
-                            gr[np] = pa[k] * vol * nz * (1.0 + pn).sqrt();
-                            incs[np] = pf[k] / rate;
-                            shaped[np] = (c.part.complex || (c.part.sym - 0.5).abs() > 1e-3) && pf[k] * 8.0 < rate * 0.45;
-                            sel[np] = k;
-                            np += 1;
-                        }
-                    }
-                    let np_real = np;
-                    // the engine plays partials in groups of four (the last group padded with silence)
-                    while np % 4 != 0 && np > 0 {
-                        amps[np] = 0.0;
-                        gr[np] = 0.0;
-                        incs[np] = 0.0;
-                        sel[np] = sel[np - 1];
-                        shaped[np] = false;
+                            (pa[k] * vol * nz * (1.0 - pn).sqrt(), pa[k] * vol * nz * (1.0 + pn).sqrt())
+                        } else {
+                            (0.0, 0.0)
+                        };
+                        let (l0, r0) = if primed { (st.ps.prev[0][k], st.ps.prev[1][k]) } else { (l1, r1) };
+                        mp[np] = MPart { k, inc: pf[k] / rate, l0, l1, r0, r1 };
+                        shaped[np] = any_shape && pf[k] * 8.0 < rate * 0.45;
                         np += 1;
                     }
-                    let (shape, sym) = (if c.part.complex { c.part.shape } else { 0 }, c.part.sym);
-                    st.nf.set((800.0 + 2500.0 * pos).min(rate * 0.4), 0.8, rate);
-                    let noise_amt = if spectral { 0.15 * vol } else { 0.0 };
-                    // a partial at a time through the block (its phase stays in a register), summed
-                    // in the same order as sample by sample; the silent padding adds nothing
-                    bl[..n].fill(0.0);
-                    br[..n].fill(0.0);
-                    for j in 0..np_real {
-                        let k = sel[j];
-                        let (al, ar, inc) = (amps[j], gr[j], incs[j]);
-                        let mut ph = st.ph[k];
-                        if shaped[j] {
-                            for i in 0..n {
-                                let w = crate::alchemy_partials::shape_at(shape, ph, sym);
-                                bl[i] += al * w;
-                                br[i] += ar * w;
-                                let p = ph + inc;
-                                ph = if p >= 1.0 { p - 1.0 } else { p };
-                            }
-                        } else {
-                            for i in 0..n {
-                                let w = dsp::sin_cycles(ph);
-                                bl[i] += al * w;
-                                br[i] += ar * w;
-                                let p = ph + inc;
-                                ph = if p >= 1.0 { p - 1.0 } else { p };
+                    if ramp {
+                        // sines on the magic circle, shapes (at this block's level) as before
+                        let mut sines = [MPart::default(); NP];
+                        let mut ns = 0;
+                        for j in 0..np {
+                            if shaped[j] {
+                                let p = mp[j];
+                                let mut ph = st.ph[p.k];
+                                for i in 0..n {
+                                    let w = crate::alchemy_partials::shape_at(shape, ph, sym);
+                                    bl[i] += p.l1 * w;
+                                    br[i] += p.r1 * w;
+                                    let q = ph + p.inc;
+                                    ph = if q >= 1.0 { q - 1.0 } else { q };
+                                }
+                                st.ph[p.k] = ph;
+                            } else {
+                                sines[ns] = mp[j];
+                                ns += 1;
                             }
                         }
-                        st.ph[k] = ph;
+                        crate::alchemy_osc::magic_bank(n, &sines[..ns], &mut st.ph, &mut bl[..n], &mut br[..n]);
+                        if !st.ps.primed {
+                            st.ps.prev = [[0.0; NP]; 2];
+                        }
+                        let mut top = 0;
+                        for p in &mp[..np] {
+                            st.ps.prev[0][p.k] = p.l1;
+                            st.ps.prev[1][p.k] = p.r1;
+                            if p.l1 > 0.0 || p.r1 > 0.0 {
+                                top = p.k + 1;
+                            }
+                        }
+                        st.ps.prev_n = top;
+                        st.ps.primed = true;
+                    } else {
+                        st.ps.primed = false;
+                        // a partial at a time through the block (its phase stays in a register),
+                        // summed in the same order as sample by sample
+                        for j in 0..np {
+                            let p = mp[j];
+                            let (al, ar, inc, k) = (p.l1, p.r1, p.inc, p.k);
+                            let mut ph = st.ph[k];
+                            if shaped[j] {
+                                for i in 0..n {
+                                    let w = crate::alchemy_partials::shape_at(shape, ph, sym);
+                                    bl[i] += al * w;
+                                    br[i] += ar * w;
+                                    let p = ph + inc;
+                                    ph = if p >= 1.0 { p - 1.0 } else { p };
+                                }
+                            } else {
+                                for i in 0..n {
+                                    let w = dsp::sin_cycles(ph);
+                                    bl[i] += al * w;
+                                    br[i] += ar * w;
+                                    let p = ph + inc;
+                                    ph = if p >= 1.0 { p - 1.0 } else { p };
+                                }
+                            }
+                            st.ph[k] = ph;
+                        }
+                    }
                     }
                     if noise_amt > 0.0 {
                         for i in 0..n {
@@ -1691,6 +1770,7 @@ impl Alchemy {
     pub fn new(rate: f32) -> Alchemy {
         dsp::warm_tables();
         crate::alchemy_vawaves::warm();
+        crate::alchemy_osc::warm(rate);
         let _ = banks();
         let mut seed = 61;
         let params = Params::new(all_params());

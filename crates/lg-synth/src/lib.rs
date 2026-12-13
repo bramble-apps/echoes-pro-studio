@@ -19,6 +19,7 @@ pub mod alchemy_filter;
 pub mod alchemy_formant;
 pub mod alchemy_gran;
 pub mod alchemy_mdata;
+pub mod alchemy_osc;
 pub mod alchemy_fx;
 pub mod alchemy_mod;
 pub mod alchemy_maxsize;

@@ -128,6 +128,38 @@ pub fn fill(parts: &[Part], mm: &[f32], t: f32, ba: &mut [f32; NP], bq: &mut [f3
     spec
 }
 
+/// Spectral data played by inverse FFT: each analysed bin at its own measured frequency (the
+/// phase advance between columns) rather than the bin's centre, and the bins whose frequency
+/// wanders marked noisy (played with random phases). Bins without analysed phases keep their
+/// centres (`fill`'s ratios).
+pub fn refine_spec(parts: &[Part], mm: &[f32], t: f32, bq: &mut [f32; NP], noisy: &mut [bool; NP]) {
+    let tw: f32 = parts.iter().map(|p| p.w).sum::<f32>().max(1e-6);
+    let twp: f32 = parts.iter().map(|p| p.wp).sum::<f32>();
+    let heavy = parts.iter().enumerate().max_by(|a, b| a.1.w.total_cmp(&b.1.w)).map(|x| x.0);
+    let (mut q, mut any) = ([0.0f32; NP], false);
+    for (i, p) in parts.iter().enumerate().filter(|(_, p)| p.w > 0.0 || p.wp > 0.0) {
+        let Data::Spec(d) = &p.data else { continue };
+        let pm = p.data.markers();
+        let ts = source_time(t, mm, &pm);
+        if pm.len() >= 2 && ts > pm[pm.len() - 1] + 1e-4 {
+            continue;
+        }
+        let wq = if twp > 1e-6 { p.wp / twp } else { p.w / tw };
+        let rh = lg_dsp::midi_hz(d.root as f32);
+        for b in 1..sp::BINS.min(NP) {
+            let (f, steady) = d.true_hz(ts, b).unwrap_or((sp::bin_hz(b), true));
+            q[b] += wq * f.max(1.0) / rh;
+            if Some(i) == heavy {
+                noisy[b] = !steady;
+            }
+        }
+        any = true;
+    }
+    if any {
+        bq[1..sp::BINS.min(NP)].copy_from_slice(&q[1..sp::BINS.min(NP)]);
+    }
+}
+
 /// Each part's own time for morphed time `t`.
 pub fn times(parts: &[Part], mm: &[f32], t: f32) -> Vec<f32> {
     parts.iter().map(|p| source_time(t, mm, &p.data.markers())).collect()

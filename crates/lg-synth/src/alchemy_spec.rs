@@ -195,6 +195,36 @@ impl SpecData {
         let c = ((t / HOP).round().max(0.0) as usize).min(self.cols - 1);
         self.phase.get(c * BINS + b).copied()
     }
+    /// Bin `b`'s frequency at time `t` from the analysed phases (a phase-vocoder estimate: the
+    /// phase advance from one column to the next, unwrapped about the bin's centre, so within
+    /// ±86 Hz of it), and whether it holds steady over the neighbouring columns (a tone) or
+    /// wanders (noise). None without analysed phases.
+    pub fn true_hz(&self, t: f32, b: usize) -> Option<(f32, bool)> {
+        if self.cols < 4 || b == 0 || b >= BINS || self.phase.len() != self.cols * BINS {
+            return None;
+        }
+        let est = |c: usize| {
+            let d = self.phase[(c + 1) * BINS + b] - self.phase[c * BINS + b];
+            let expect = bin_hz(b) * HOP;
+            (expect + (d - expect + 0.5).rem_euclid(1.0) - 0.5) / HOP
+        };
+        // the first and last few columns' analysis windows hang over the audio's ends (their
+        // phases are off): read the nearest whole ones
+        let edge = if self.cols >= 16 { 4 } else { 1 };
+        let c = ((t / HOP).floor().max(0.0) as usize).clamp(edge, self.cols - 2 - edge);
+        let f = est(c);
+        // a tone's estimate moves little from column to column over about an analysis window;
+        // noise's wanders (the windows overlap, so it changes smoothly over a column or two)
+        let (lo, hi) = (c.saturating_sub(4).max(1), (c + 4).min(self.cols - 2));
+        let mut prev = est(lo - 1);
+        let mut steady = true;
+        for j in lo..=hi {
+            let e = est(j);
+            steady &= (e - prev).abs() < 10.0;
+            prev = e;
+        }
+        Some((f, steady))
+    }
     /// An empty canvas `secs` long (painting into a source without data).
     pub fn blank(secs: f32) -> SpecData {
         let mut d = SpecData { root: 60, ..Default::default() };
