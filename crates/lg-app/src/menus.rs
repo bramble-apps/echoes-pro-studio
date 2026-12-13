@@ -183,6 +183,7 @@ pub const IMPLEMENTED: &[&str] = &[
     "Import Sound Pack…",
     "Download Sounds…",
     "About Bramble Studio",
+    "Check for Updates…",
     "General…",
     "Audio…",
     "Recording…",
@@ -417,10 +418,12 @@ pub fn menu_bar(app: &mut App, ui: &mut egui::Ui) -> f32 {
                 crate::screensets::IN_WINDOW_MENU.with(|c| c.set(m.label == "Window"));
                 crate::menuscroll::fit(ui, |ui| {
                     for c in &m.children {
-                        item_ui(app, ui, c, &mut fired);
-                        if app_menu && c.label == "About Bramble Studio" {
+                        // (a newer version found: "Update Available…" with its dot instead)
+                        if app_menu && c.label == "Check for Updates…" && kn_ui::update::available() {
                             kn_ui::update::menu_item(ui, 0.0);
+                            continue;
                         }
+                        item_ui(app, ui, c, &mut fired);
                     }
                 });
             });

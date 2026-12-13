@@ -519,7 +519,22 @@ fn isolate_config() {
 pub fn run() -> eframe::Result {
     isolate_config();
     kn_ui::windows_folders();
-    kn_ui::update::init(kn_ui::update::AppInfo { name: "Echoes Pro Studio", version: env!("CARGO_PKG_VERSION"), bin: "bramble-studio", appimage: "Echoes-Pro-Studio-x86_64.AppImage", mac_bundle: "Echoes Pro Studio.app" });
+    // (update checks: the app's own pre-releases on GitHub; never from a test run: LG_SNAP,
+    // LG_SCRIPT, LG_CMDS… isolate the run, and it stays off the network)
+    if ISOLATED.load(std::sync::atomic::Ordering::Relaxed) {
+        kn_ui::update::set_offline();
+    }
+    kn_ui::update::init(kn_ui::update::AppInfo {
+        name: "Echoes Pro Studio",
+        version: env!("CARGO_PKG_VERSION"),
+        bin: "bramble-studio",
+        appimage: "Echoes-Pro-Studio-x86_64.AppImage",
+        mac_bundle: "Echoes Pro Studio.app",
+        repo: "bramble-apps/echoes-pro-studio",
+        prereleases: true,
+        archive: "Echoes-Pro-Studio",
+        archive_dir: "echoes-pro-studio",
+    });
     let path = kn_ui::args().into_iter().nth(1).filter(|a| !a.starts_with("--")).map(std::path::PathBuf::from);
     use_desktop_cursor_theme();
     let look = look::Look::load();

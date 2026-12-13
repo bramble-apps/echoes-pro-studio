@@ -1541,6 +1541,8 @@ impl App {
         }
         match cmd {
             "About Bramble Studio" => self.show_about = true,
+            // (Bramble: the app's own releases on GitHub, kn_ui::update)
+            "Check for Updates…" => kn_ui::update::check_now(),
             "General…" | "Audio…" | "Recording…" | "MIDI…" | "Score…" | "Movie…" | "Automation…" | "Control Surfaces…" | "View…" | "My Info…" => {
                 self.settings_tab = cmd.trim_end_matches('…').to_string();
                 self.settings_sub.clear();

@@ -9,6 +9,12 @@
 //! `menu_item` in that menu (after About) and `sheet` every frame (its foot thanks the person
 //! and links to Support development).
 //!
+//! Echoes Pro Studio's copy: the app's own GitHub repository and release files (AppInfo), its
+//! pre-releases counted as releases (GitHub's /releases/latest skips them, so the newest
+//! non-draft of /releases is taken), a "Check for Updates…" item that asks at once (`check_now`)
+//! and says when there's nothing newer, and a launch check that opens the sheet once for each
+//! new version (later launches show the dot only).
+//!
 //! Test hooks: BRAMBLE_UPDATE_FAKE=<version> pretends that version is out (no network);
 //! BRAMBLE_UPDATE_OPEN=1 opens the sheet at start; BRAMBLE_NO_UPDATE_CHECK=1 turns checks off;
 //! BRAMBLE_UPDATE_INSTALL=appimage|binary|flatpak|snap|other shows that kind of installation's sheet.
@@ -20,8 +26,8 @@ use std::sync::atomic::{AtomicU64, Ordering as AO};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const LATEST_URL: &str = "https://api.github.com/repos/bramble-apps/echoes-pro-studio/releases/latest";
-const RELEASES_PAGE: &str = "https://github.com/bramble-apps/echoes-pro-studio/releases/latest";
+/// The releases page when the app's own isn't known yet.
+const RELEASES_PAGE: &str = "https://github.com/bramble-apps/echoes-pro-studio/releases";
 /// A generic name, nothing about the person or their computer.
 const UA: &str = "bramble-office-updater";
 const DAY: u64 = 24 * 60 * 60;
@@ -41,6 +47,22 @@ pub struct AppInfo {
     pub appimage: &'static str,
     /// The macOS bundle in the suite zip ("Keydeck.app").
     pub mac_bundle: &'static str,
+    /// The GitHub repository the releases are in ("bramble-apps/echoes-pro-studio").
+    pub repo: &'static str,
+    /// Pre-releases count (Echoes' alphas are GitHub pre-releases).
+    pub prereleases: bool,
+    /// The release archives' names start with this ("Echoes-Pro-Studio": …-linux-x86_64.tar.gz,
+    /// …-windows-x86_64.zip, …-macos-apple-silicon.zip).
+    pub archive: &'static str,
+    /// The folder inside the Linux and Windows archives that holds the binary
+    /// ("echoes-pro-studio"); the macOS zip holds the bundle at its top.
+    pub archive_dir: &'static str,
+}
+
+impl AppInfo {
+    fn releases_page(&self) -> String {
+        format!("https://github.com/{}/releases", self.repo)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -66,12 +88,29 @@ impl Release {
     }
 }
 
-/// GitHub's release JSON (the API's, or the cached copy) -> Release.
+/// GitHub's release JSON (the API's, or the cached copy) -> Release (not a draft or a
+/// pre-release).
 pub fn parse_release(json: &[u8]) -> Option<Release> {
+    release_of(&serde_json::from_slice(json).ok()?, false)
+}
+
+/// GitHub's /releases list -> the newest release by version (drafts never; pre-releases when
+/// `pre`), whatever order the list comes in.
+pub fn newest_release(json: &[u8], pre: bool) -> Option<Release> {
     let v: serde_json::Value = serde_json::from_slice(json).ok()?;
+    let mut best: Option<Release> = None;
+    for r in v.as_array()?.iter().filter_map(|x| release_of(x, pre)) {
+        if parse_version(r.version()).is_some() && best.as_ref().is_none_or(|b| is_newer(r.version(), b.version())) {
+            best = Some(r);
+        }
+    }
+    best
+}
+
+fn release_of(v: &serde_json::Value, pre: bool) -> Option<Release> {
     let s = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let tag = s("tag_name");
-    if tag.is_empty() || v.get("draft").and_then(|d| d.as_bool()) == Some(true) || v.get("prerelease").and_then(|d| d.as_bool()) == Some(true) {
+    if tag.is_empty() || v.get("draft").and_then(|d| d.as_bool()) == Some(true) || (!pre && v.get("prerelease").and_then(|d| d.as_bool()) == Some(true)) {
         return None;
     }
     let assets = v
@@ -100,7 +139,8 @@ fn release_json(r: &Release) -> serde_json::Value {
     })
 }
 
-/// "v1.2.3-beta.1" -> ([1, 2, 3], Some("beta.1")); None when it isn't a version.
+/// "v1.2.3-beta.1" -> ([1, 2, 3], Some("beta.1")); None when it isn't a version. (Pre-release
+/// labels compare part by part, numbers as numbers: alpha.2 < alpha.10 < beta < rc.)
 fn parse_version(s: &str) -> Option<(Vec<u64>, Option<String>)> {
     let s = s.trim().trim_start_matches(['v', 'V']);
     let s = s.split('+').next()?;
@@ -128,8 +168,31 @@ pub fn compare_versions(a: &str, b: &str) -> Option<Ordering> {
         (None, None) => Ordering::Equal,
         (None, Some(_)) => Ordering::Greater,
         (Some(_), None) => Ordering::Less,
-        (Some(x), Some(y)) => x.cmp(&y),
+        (Some(x), Some(y)) => compare_pre(&x, &y),
     })
+}
+
+/// "alpha.10" against "alpha.2": dot-separated parts, numeric ones as numbers (semver's rule).
+fn compare_pre(a: &str, b: &str) -> Ordering {
+    let (mut x, mut y) = (a.split('.'), b.split('.'));
+    loop {
+        match (x.next(), y.next()) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(p), Some(q)) => {
+                let o = match (p.parse::<u64>(), q.parse::<u64>()) {
+                    (Ok(m), Ok(n)) => m.cmp(&n),
+                    (Ok(_), Err(_)) => Ordering::Less,
+                    (Err(_), Ok(_)) => Ordering::Greater,
+                    _ => p.cmp(q),
+                };
+                if o != Ordering::Equal {
+                    return o;
+                }
+            }
+        }
+    }
 }
 
 /// Whether `latest` is newer than `current`.
@@ -374,19 +437,20 @@ pub fn detect_install() -> Install {
     detect_from(env("FLATPAK_ID").as_deref(), env("SNAP_NAME").as_deref(), env("APPIMAGE").as_deref(), exe.as_deref(), home.as_deref(), launcher)
 }
 
-/// The suite download for this computer (None where there is none).
-fn suite_archive() -> Option<&'static str> {
-    if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-        Some("Bramble-Office-linux-x86_64.tar.gz")
+/// The app's download for this computer (None where there is none).
+fn suite_archive(info: &AppInfo) -> Option<String> {
+    let kind = if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        "linux-x86_64.tar.gz"
     } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
-        Some("Bramble-Office-windows-x86_64.zip")
+        "windows-x86_64.zip"
     } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        Some("Bramble-Office-macos-apple-silicon.zip")
+        "macos-apple-silicon.zip"
     } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
-        Some("Bramble-Office-macos-intel.zip")
+        "macos-intel.zip"
     } else {
-        None
-    }
+        return None;
+    };
+    Some(format!("{}-{kind}", info.archive))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -412,12 +476,26 @@ struct State {
     step: Step,
     /// What Restart starts.
     restart: Option<std::process::Command>,
+    /// Check for Updates… is asking GitHub.
+    checking: bool,
+    /// The last Check for Updates… couldn't reach GitHub.
+    check_failed: bool,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 static CTX: OnceLock<egui::Context> = OnceLock::new();
 static GOT: AtomicU64 = AtomicU64::new(0);
 static TOTAL: AtomicU64 = AtomicU64::new(0);
+static OFFLINE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Never contact the network (the app's test runs: snapshots, scripts); before `init`.
+pub fn set_offline() {
+    OFFLINE.store(true, AO::Relaxed);
+}
+
+fn offline() -> bool {
+    OFFLINE.load(AO::Relaxed) || std::env::var_os("BRAMBLE_NO_UPDATE_CHECK").is_some() || cfg!(target_os = "android")
+}
 
 fn with<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
     let mut g = STATE.lock().unwrap_or_else(|e| e.into_inner());
@@ -457,16 +535,16 @@ pub fn init(info: AppInfo) {
         if g.is_some() {
             return;
         }
-        *g = Some(State { info: info.clone(), release: None, install, open: false, step: Step::Info, restart: None });
+        *g = Some(State { info: info.clone(), release: None, install, open: false, step: Step::Info, restart: None, checking: false, check_failed: false });
     }
     if let Ok(v) = std::env::var("BRAMBLE_UPDATE_FAKE") {
         let r = Release {
             tag: format!("v{}", v.trim_start_matches('v')),
             notes: "## What's Changed\n* **Update notices**: a small red dot shows when a new version is out by @someone in https://github.com/x/y/pull/1\n* Faster opening of large documents\n* Fixed: pasting into tables kept the old formatting\n\n**Full Changelog**: https://github.com/bramble-apps/bramble-office/compare/v0.4.2...v0.5.0".into(),
-            page: RELEASES_PAGE.into(),
+            page: info.releases_page(),
             // (names only: nothing is fetched unless Download and Install is pressed, which
             // then fails on the made-up address)
-            assets: [info.appimage, suite_archive().unwrap_or("none")]
+            assets: [info.appimage.to_string(), suite_archive(&info).unwrap_or_else(|| "none".into())]
                 .iter()
                 .map(|n| Asset { name: n.to_string(), url: format!("https://invalid.invalid/{n}"), size: 48 << 20 })
                 .collect(),
@@ -477,32 +555,108 @@ pub fn init(info: AppInfo) {
         });
         return;
     }
-    if std::env::var_os("BRAMBLE_NO_UPDATE_CHECK").is_some() || cfg!(target_os = "android") {
+    if offline() {
         return;
     }
     std::thread::Builder::new()
         .name("update-check".into())
         .spawn(move || {
-            if let Some(r) = check() {
-                with(|s| {
-                    if is_newer(r.version(), s.info.version) {
+            if let Some(r) = check(&info) {
+                if is_newer(r.version(), info.version) {
+                    // (quiet unless there's something new: the sheet once per new version, the
+                    // dot on the app menu after that)
+                    let first = announce_once(&info, &r.tag);
+                    with(|s| {
                         s.release = Some(r);
-                        s.open |= open;
-                    }
-                });
+                        s.open |= open || first;
+                    });
+                }
                 repaint();
             }
         })
         .ok();
 }
 
-fn cache_file() -> PathBuf {
+/// Check for Updates…: asks GitHub now (not the day-old answer) and opens the sheet, which says
+/// what it found: the new version, or that this one is the newest.
+pub fn check_now() {
+    let Some(info) = with(|s| {
+        s.open = true;
+        s.check_failed = false;
+        if matches!(s.step, Step::Failed(_)) {
+            s.step = Step::Info;
+        }
+        s.info.clone()
+    }) else {
+        return;
+    };
+    // (a pretend release, or no network allowed: the answer is what's known already)
+    if std::env::var_os("BRAMBLE_UPDATE_FAKE").is_some() || offline() {
+        repaint();
+        return;
+    }
+    with(|s| s.checking = true);
+    repaint();
+    std::thread::Builder::new()
+        .name("update-check-now".into())
+        .spawn(move || {
+            let fresh = fetch_latest(&info);
+            if let Some(r) = fresh.as_ref() {
+                save_cache(&info, Some(r));
+            }
+            with(|s| {
+                s.checking = false;
+                match fresh {
+                    Some(r) if is_newer(r.version(), info.version) => s.release = Some(r),
+                    Some(_) => s.release = None,
+                    None => s.check_failed = true,
+                }
+            });
+            repaint();
+        })
+        .ok();
+}
+
+fn cache_file(info: &AppInfo) -> PathBuf {
     let base = std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(if cfg!(target_os = "macos") { "Library/Caches" } else { ".cache" })))
         .unwrap_or_else(std::env::temp_dir);
-    base.join("bramble").join("update.json")
+    base.join("bramble").join(format!("update-{}.json", info.repo.replace('/', "-")))
+}
+
+fn read_cache(info: &AppInfo) -> Option<serde_json::Value> {
+    std::fs::read(cache_file(info)).ok().and_then(|b| serde_json::from_slice(&b).ok())
+}
+
+fn write_cache(info: &AppInfo, doc: &serde_json::Value) {
+    let path = cache_file(info);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(&path, doc.to_string());
+}
+
+/// Remembers a fresh answer (checked now), keeping what else the cache holds.
+fn save_cache(info: &AppInfo, r: Option<&Release>) {
+    let mut doc = read_cache(info).filter(|d| d.is_object()).unwrap_or_else(|| serde_json::json!({}));
+    doc["checked"] = serde_json::json!(now());
+    if let Some(r) = r {
+        doc["release"] = release_json(r);
+    }
+    write_cache(info, &doc);
+}
+
+/// True the first time a version's notice is given (the sheet opens at launch then only).
+fn announce_once(info: &AppInfo, tag: &str) -> bool {
+    let mut doc = read_cache(info).filter(|d| d.is_object()).unwrap_or_else(|| serde_json::json!({}));
+    if doc.get("announced").and_then(|a| a.as_str()) == Some(tag) {
+        return false;
+    }
+    doc["announced"] = serde_json::json!(tag);
+    write_cache(info, &doc);
+    true
 }
 
 fn now() -> u64 {
@@ -511,30 +665,28 @@ fn now() -> u64 {
 
 /// The latest release: the cached one when it was checked less than a day ago, else asked of
 /// GitHub (the attempt is remembered either way, so an offline computer asks once a day too).
-fn check() -> Option<Release> {
-    let path = cache_file();
-    let cached: Option<serde_json::Value> = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok());
+fn check(info: &AppInfo) -> Option<Release> {
+    let cached = read_cache(info);
     let checked = cached.as_ref().and_then(|c| c.get("checked")?.as_u64()).unwrap_or(0);
     let old = cached.as_ref().and_then(|c| c.get("release")).and_then(|r| parse_release(r.to_string().as_bytes()));
     let t = now();
     if t >= checked && t - checked < DAY {
         return old;
     }
-    let fresh = fetch_latest();
+    let fresh = fetch_latest(info);
     let keep = fresh.clone().or(old);
-    let doc = serde_json::json!({"checked": t, "release": keep.as_ref().map(release_json)});
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let _ = std::fs::write(&path, doc.to_string());
+    save_cache(info, keep.as_ref());
     keep
 }
 
-fn fetch_latest() -> Option<Release> {
+/// The newest release on GitHub: /releases/latest, or with pre-releases counted the newest
+/// non-draft of /releases (latest skips pre-releases).
+fn fetch_latest(info: &AppInfo) -> Option<Release> {
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(20))).user_agent(UA).build().into();
-    let mut resp = agent.get(LATEST_URL).header("Accept", "application/vnd.github+json").call().ok()?;
-    let body = resp.body_mut().with_config().limit(4 << 20).read_to_vec().ok()?;
-    parse_release(&body)
+    let url = if info.prereleases { format!("https://api.github.com/repos/{}/releases?per_page=30", info.repo) } else { format!("https://api.github.com/repos/{}/releases/latest", info.repo) };
+    let mut resp = agent.get(&url).header("Accept", "application/vnd.github+json").call().ok()?;
+    let body = resp.body_mut().with_config().limit(8 << 20).read_to_vec().ok()?;
+    if info.prereleases { newest_release(&body, true) } else { parse_release(&body) }
 }
 
 /// A newer version is out.
@@ -608,11 +760,11 @@ pub fn paint_heart(p: &egui::Painter, c: egui::Pos2, r: f32, col: egui::Color32)
 }
 
 /// The thank-you line with its Support development link, small and quiet.
-fn thanks(ui: &mut egui::Ui) {
+fn thanks(ui: &mut egui::Ui, name: &str) {
     let weak = ui.visuals().weak_text_color();
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        ui.label(egui::RichText::new("Thank you for using Bramble Office").size(11.5).color(weak));
+        ui.label(egui::RichText::new(format!("Thank you for using {name}")).size(11.5).color(weak));
         // (♥ drawn: not every app's font has the glyph)
         let (r, _) = ui.allocate_exact_size(egui::vec2(10.0, 11.0), egui::Sense::hover());
         paint_heart(ui.painter(), r.center() + egui::vec2(0.0, 0.5), 4.2, weak);
@@ -660,7 +812,7 @@ fn plan(install: &Install, name: &str) -> String {
         Install::AppImage(p) => format!("Update downloads the new AppImage and puts it in place of {}.", p.display()),
         Install::Unpacked(_) => format!("Update downloads the new {name} and puts it where this one is installed."),
         Install::Binary(_) => format!("Update downloads the new {name} and puts it in place of this copy."),
-        Install::Other => "Download it from the Bramble Office releases page.".into(),
+        Install::Other => format!("Download it from the {name} releases page."),
     }
 }
 
@@ -669,6 +821,11 @@ pub fn sheet(ctx: &egui::Context) {
     remember_ctx(ctx);
     let snapshot = with(|s| (s.open, s.release.clone(), s.info.clone(), s.install.clone(), s.step.clone()));
     let fresh_id = egui::Id::unique("kn-update-sheet-frames");
+    // (Check for Updates… with nothing newer: checking, up to date, or GitHub out of reach)
+    if let Some((true, None, info, ..)) = &snapshot {
+        status_sheet(ctx, info);
+        return;
+    }
     let Some((true, Some(rel), info, install, step)) = snapshot else {
         ctx.data_mut(|d| d.remove::<u32>(fresh_id));
         return;
@@ -844,7 +1001,7 @@ pub fn sheet(ctx: &egui::Context) {
             }
             ui.add_space(6.0);
             ui.separator();
-            thanks(ui);
+            thanks(ui, info.name);
         });
     if matches!(step, Step::Working(_)) {
         // the progress bar moves on its own
@@ -874,11 +1031,57 @@ pub fn sheet(ctx: &egui::Context) {
     });
 }
 
+/// The sheet Check for Updates… opens when there is no newer version (yet).
+fn status_sheet(ctx: &egui::Context, info: &AppInfo) {
+    let Some((checking, failed)) = with(|s| (s.checking, s.check_failed)) else { return };
+    let mut open = true;
+    let mut close = false;
+    let width = (ctx.content_rect().width() - 60.0).clamp(260.0, 380.0);
+    egui::Window::new("Software Update")
+        .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+        .collapsible(false)
+        .resizable(false)
+        .open(&mut open)
+        .show(ctx, |ui| {
+            ui.set_width(width);
+            if checking {
+                ui.horizontal(|ui| {
+                    ui.add(egui::Spinner::new());
+                    ui.label("Checking for updates…");
+                });
+            } else if failed {
+                ui.label(egui::RichText::new("Couldn't check for updates").size(16.0).strong());
+                ui.label("GitHub couldn't be reached. Check your internet connection and try again.");
+            } else {
+                ui.label(egui::RichText::new("You're up to date").size(16.0).strong());
+                ui.label(format!("{} {} is the newest version.", info.name, info.version));
+            }
+            ui.add_space(8.0);
+            buttons(ui, |ui| {
+                if primary(ui, if checking { "Cancel" } else { "OK" }) {
+                    close = true;
+                }
+                if failed && secondary(ui, "Try Again") {
+                    check_now();
+                }
+            });
+            ui.add_space(6.0);
+            ui.separator();
+            thanks(ui, info.name);
+        });
+    if checking {
+        ctx.request_repaint_after(Duration::from_millis(200));
+    }
+    if !open || close {
+        with(|s| s.open = false);
+    }
+}
+
 /// The release file this installation updates from.
 fn download_choice<'a>(info: &AppInfo, install: &Install, rel: &'a Release) -> Option<&'a Asset> {
     let want = match install {
         Install::AppImage(_) | Install::Unpacked(_) => info.appimage,
-        Install::Binary(_) => suite_archive()?,
+        Install::Binary(_) => &suite_archive(info)?,
         _ => return None,
     };
     rel.assets.iter().find(|a| a.name == want)
@@ -1058,7 +1261,7 @@ fn install_from_archive(info: &AppInfo, exe: &Path, archive: &Path, work: &Path)
     if cfg!(target_os = "macos") {
         // exe = …/Name.app/Contents/MacOS/bin: the whole bundle is replaced
         let bundle = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")).ok_or_else(|| "Couldn't find the app's bundle.".to_string())?.to_path_buf();
-        let prefix = format!("bramble-office/{}/", info.mac_bundle);
+        let prefix = format!("{}/", info.mac_bundle);
         let out = work.join("new");
         unzip(archive, &prefix, &out)?;
         if !out.exists() {
@@ -1069,13 +1272,13 @@ fn install_from_archive(info: &AppInfo, exe: &Path, archive: &Path, work: &Path)
     }
     let new = work.join("new-bin");
     if cfg!(target_os = "windows") {
-        let name = format!("bramble-office/{}.exe", info.bin);
+        let name = format!("{}/{}.exe", info.archive_dir, info.bin);
         let mut z = zip::ZipArchive::new(std::fs::File::open(archive).map_err(|e| e.to_string())?).map_err(|_| "The download isn't a valid archive.".to_string())?;
         let mut e = z.by_name(&name).map_err(|_| missing())?;
         let mut f = std::fs::File::create(&new).map_err(|e| e.to_string())?;
         std::io::copy(&mut e, &mut f).map_err(|_| "Couldn't unpack the new version.".to_string())?;
     } else {
-        let member = format!("bramble-office/{}", info.bin);
+        let member = format!("{}/{}", info.archive_dir, info.bin);
         let ok = std::process::Command::new("tar").arg("-xzf").arg(archive).arg("-C").arg(work).arg(&member).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().is_ok_and(|s| s.success());
         if !ok {
             return Err(missing());
@@ -1211,17 +1414,17 @@ mod tests {
     fn binary_from_suite_archive() {
         let dir = std::env::temp_dir().join(format!("kn-update-bin-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("pack/bramble-office")).unwrap();
-        std::fs::write(dir.join("pack/bramble-office/keydeck"), "new").unwrap();
-        std::fs::write(dir.join("pack/bramble-office/values"), "other").unwrap();
-        let archive = dir.join("Bramble-Office-linux-x86_64.tar.gz");
-        assert!(std::process::Command::new("tar").arg("-czf").arg(&archive).arg("-C").arg(dir.join("pack")).arg("bramble-office").status().unwrap().success());
+        std::fs::create_dir_all(dir.join("pack/echoes-pro-studio")).unwrap();
+        std::fs::write(dir.join("pack/echoes-pro-studio/keydeck"), "new").unwrap();
+        std::fs::write(dir.join("pack/echoes-pro-studio/values"), "other").unwrap();
+        let archive = dir.join("Echoes-Pro-Studio-linux-x86_64.tar.gz");
+        assert!(std::process::Command::new("tar").arg("-czf").arg(&archive).arg("-C").arg(dir.join("pack")).arg("echoes-pro-studio").status().unwrap().success());
         let exe = dir.join("bin/keydeck");
         std::fs::create_dir_all(dir.join("bin")).unwrap();
         std::fs::write(&exe, "old").unwrap();
         let work = dir.join("work");
         std::fs::create_dir_all(&work).unwrap();
-        let info = AppInfo { name: "Keydeck", version: "0.4.2", bin: "keydeck", appimage: "Keydeck-x86_64.AppImage", mac_bundle: "Keydeck.app" };
+        let info = AppInfo { name: "Keydeck", version: "0.4.2", bin: "keydeck", appimage: "Keydeck-x86_64.AppImage", mac_bundle: "Keydeck.app", repo: "bramble-apps/echoes-pro-studio", prereleases: true, archive: "Echoes-Pro-Studio", archive_dir: "echoes-pro-studio" };
         assert_eq!(install_from_archive(&info, &exe, &archive, &work).unwrap(), exe);
         assert_eq!(std::fs::read_to_string(&exe).unwrap(), "new");
         use std::os::unix::fs::PermissionsExt;
@@ -1232,6 +1435,65 @@ mod tests {
         let info = AppInfo { name: "Calculator", bin: "calculator", ..info };
         assert!(install_from_archive(&info, &calc, &archive, &work).unwrap_err().contains("doesn't include Calculator"));
         assert_eq!(std::fs::read_to_string(&calc).unwrap(), "old");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Echoes' releases are pre-releases: the newest non-draft of /releases, by version (not
+    /// list order), and 0.1.10-alpha is newer than 0.1.9-alpha.
+    #[test]
+    fn prereleases_from_the_releases_list() {
+        let list = br#"[
+            {"tag_name":"v0.1.9-alpha","prerelease":true,"draft":false,"html_url":"h9","body":"","assets":[]},
+            {"tag_name":"v0.2.0-alpha","prerelease":true,"draft":true,"html_url":"draft","body":"","assets":[]},
+            {"tag_name":"v0.1.10-alpha","prerelease":true,"draft":false,"html_url":"h10","body":"","assets":[{"name":"Echoes-Pro-Studio-x86_64.AppImage","browser_download_url":"https://d/a","size":7}]},
+            {"tag_name":"v0.1.8-alpha","prerelease":true,"draft":false,"html_url":"h8","body":"","assets":[]}
+        ]"#;
+        let r = newest_release(list, true).unwrap();
+        assert_eq!(r.version(), "0.1.10-alpha", "drafts never count; versions compare as numbers");
+        assert_eq!(r.assets[0].name, "Echoes-Pro-Studio-x86_64.AppImage");
+        assert!(newest_release(list, false).is_none(), "without pre-releases there's none");
+        assert!(is_newer("0.1.10-alpha", "0.1.9-alpha"));
+        assert!(is_newer("0.2.0-alpha", "0.1.9-alpha"));
+        assert!(!is_newer("0.1.9-alpha", "0.1.9-alpha"));
+        assert!(is_newer("0.1.9", "0.1.9-alpha"), "the release after its alphas");
+        assert!(is_newer("0.1.9-alpha.10", "0.1.9-alpha.2"));
+        assert!(is_newer("0.1.9-beta", "0.1.9-alpha"));
+        // (a cached copy of a pre-release reads back)
+        assert_eq!(parse_release(release_json(&r).to_string().as_bytes()), Some(r));
+    }
+
+    /// The files Echoes' releases have, by how the app was installed.
+    #[test]
+    fn echoes_release_files() {
+        let info = AppInfo { name: "Echoes Pro Studio", version: "0.1.9-alpha", bin: "bramble-studio", appimage: "Echoes-Pro-Studio-x86_64.AppImage", mac_bundle: "Echoes Pro Studio.app", repo: "bramble-apps/echoes-pro-studio", prereleases: true, archive: "Echoes-Pro-Studio", archive_dir: "echoes-pro-studio" };
+        let names = ["Echoes-Pro-Studio-linux-x86_64.tar.gz", "Echoes-Pro-Studio-macos-apple-silicon.zip", "Echoes-Pro-Studio-windows-x86_64.zip", "Echoes-Pro-Studio-x86_64.AppImage"];
+        let rel = Release { tag: "v0.1.10-alpha".into(), notes: String::new(), page: info.releases_page(), assets: names.iter().map(|n| Asset { name: n.to_string(), url: format!("https://d/{n}"), size: 1 }).collect() };
+        let img = download_choice(&info, &Install::AppImage("/home/u/Apps/Echoes-Pro-Studio-x86_64.AppImage".into()), &rel).unwrap();
+        assert_eq!(img.name, "Echoes-Pro-Studio-x86_64.AppImage");
+        if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            assert_eq!(download_choice(&info, &Install::Binary("/home/u/echoes-pro-studio/bramble-studio".into()), &rel).unwrap().name, "Echoes-Pro-Studio-linux-x86_64.tar.gz");
+        }
+        assert_eq!(info.releases_page(), "https://github.com/bramble-apps/echoes-pro-studio/releases");
+    }
+
+    /// The AppImage puts the new one in its own place (a rename over the running file).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn appimage_replaces_itself() {
+        let dir = std::env::temp_dir().join(format!("kn-update-appimage-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("Echoes-Pro-Studio-x86_64.AppImage");
+        std::fs::write(&path, "old").unwrap();
+        // (what run_update does once the download is in: the sibling made executable, renamed in)
+        let tmp = sibling(&path, "download");
+        std::fs::write(&tmp, "new").unwrap();
+        set_exec(&tmp);
+        std::fs::rename(&tmp, &path).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "new");
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o755);
+        assert_eq!(detect_from(None, None, Some(path.to_str().unwrap()), None, None, false), Install::AppImage(path.clone()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
