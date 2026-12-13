@@ -157,6 +157,7 @@ pub fn after_open(app: &mut App, path: &Path) {
     crate::scorefile::after_open(app);
     crate::tm::after_open(app);
     crate::playsurface::after_open(app);
+    crate::cyclefile::after_open(app);
     crate::transportx::after_open(app);
     app.pf.older = package(app).and_then(|pkg| crate::aloops::saved_by(&pkg)).filter(|v| is_older(*v));
     if let Some((a, b)) = app.pf.older {
@@ -184,6 +185,7 @@ pub(crate) fn write_extras(app: &mut App) {
     crate::scorefile::save_sidecar(app);
     crate::tm::save_sidecar(app);
     crate::playsurface::save_sidecar(app);
+    crate::cyclefile::save_sidecar(app);
 }
 
 /// Those settings read back onto the open project (after opening, reverting, an autosave used).
@@ -194,6 +196,7 @@ pub(crate) fn read_extras(app: &mut App) {
     crate::scorefile::after_open(app);
     crate::tm::after_open(app);
     crate::playsurface::after_open(app);
+    crate::cyclefile::after_open(app);
 }
 
 /// The app's side of what the project holds: markers, arrangement, audio regions' extras.
@@ -578,6 +581,7 @@ fn report(app: &mut App, mut left: Vec<String>) {
     crate::assetcopy::save_sidecar(app);
     crate::tm::save_sidecar(app);
     crate::playsurface::save_sidecar(app);
+    crate::cyclefile::save_sidecar(app);
     left.dedup();
     app.pf.last_left_out = left.clone();
     if left.is_empty() {
@@ -2266,6 +2270,64 @@ mod tests {
         let saved = std::fs::read(alt.join("ProjectData")).unwrap();
         revert_to(&mut b, saved, "Saved");
         assert_eq!((fx(&b, 0), fx(&b, 1)), (vec!["Pedalboard".to_string()], Vec::<String>::new()));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Issue 4 (0.1.9): the cycle area (the yellow strip, Logic's cycle locators) and Cycle on
+    /// come back after Save and reopening, after Save As, and with an autosave used.
+    #[test]
+    fn cycle_range_survives_save_and_reopen() {
+        let mut app = crate::tm::test_app();
+        app.set_project(crate::demo::empty(), false);
+        app.file = None;
+        app.pf.band = None;
+        app.demo = false;
+        let ctx = egui::Context::default();
+        crate::newtrack::create_tracks(&mut app, &ctx, &crate::newtrack::Details::default(), 1);
+        let bar = app.bar_ticks();
+        app.set_cycle((2 * bar, 6 * bar));
+        if !app.cycle_on() {
+            app.toggle_cycle();
+        }
+        let dir = tmp("issue4cycle");
+        let dest = dir.join("Cycle.logicx");
+        save_new_to(&mut app, &dest, false, false);
+        let mut b = crate::tm::test_app();
+        b.toggle_cycle();
+        b.toggle_cycle();
+        if b.cycle_on() {
+            b.toggle_cycle();
+        }
+        b.open_path(&dest);
+        assert_eq!((b.cycle, b.cycle_on()), ((2 * bar, 6 * bar), true), "Save, reopen");
+        assert_eq!(b.engine_cycle(), Some((2 * bar, 6 * bar)), "the engine plays that cycle");
+        // moved and turned off, saved again
+        b.set_cycle((bar, 3 * bar));
+        b.toggle_cycle();
+        b.dirty = true;
+        save(&mut b);
+        let mut c = crate::tm::test_app();
+        c.open_path(&dest);
+        assert_eq!((c.cycle, c.cycle_on()), ((bar, 3 * bar), false), "Cycle off is kept too");
+        // Save As to a new name
+        c.set_cycle((4 * bar, 8 * bar));
+        c.toggle_cycle();
+        let other = dir.join("Cycle 2.logicx");
+        save_new_to(&mut c, &other, false, false);
+        let mut d = crate::tm::test_app();
+        d.open_path(&other);
+        assert_eq!((d.cycle, d.cycle_on()), ((4 * bar, 8 * bar), true), "Save As");
+        // an autosave after a change, used on reopening
+        d.set_cycle((5 * bar, 7 * bar));
+        d.dirty = true;
+        d.automated = false;
+        assert!(crate::autosave::write(&mut d));
+        let mut e = crate::tm::test_app();
+        e.open_path(&other);
+        let (alt, _) = e.file.clone().unwrap();
+        let data = std::fs::read(crate::autosave::file_of(&alt)).unwrap();
+        revert_to(&mut e, data, "Autosave");
+        assert_eq!(e.cycle, (5 * bar, 7 * bar), "from the autosave");
         let _ = std::fs::remove_dir_all(dir);
     }
 

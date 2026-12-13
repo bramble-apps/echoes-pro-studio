@@ -146,6 +146,7 @@ pub mod liveloops;
 pub mod llearn;
 pub mod llzoom;
 pub mod cycledrag;
+pub mod cyclefile;
 pub mod llpaste;
 pub mod touchbar;
 pub mod globals;

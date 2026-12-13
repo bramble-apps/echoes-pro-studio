@@ -1178,6 +1178,19 @@ impl App {
         e.cycle_on = !e.cycle_on;
     }
 
+    /// Cycle on or off (the project's saved state, cyclefile.rs).
+    pub fn set_cycle_on(&mut self, on: bool) {
+        let c = self.cycle;
+        let mut e = self.engine();
+        e.cycle = Some(c);
+        e.cycle_on = on;
+    }
+
+    /// The cycle the engine plays (None: none set).
+    pub fn engine_cycle(&self) -> Option<(u32, u32)> {
+        self.engine().cycle
+    }
+
     pub fn set_cycle(&mut self, c: (u32, u32)) {
         self.cycle = c;
         self.engine().cycle = Some(c);
