@@ -666,12 +666,9 @@ fn bramble_extra(app: &mut App, ui: &mut egui::Ui, p: &egui::Painter, tab: &str,
             // the interface size (the suite's Scaling: Default follows the system)
             p.text(pos2(label_right, y + 12.0), Align2::RIGHT_CENTER, "Scaling:", look::regular(13.0), c(0xdfdfdf));
             let r = Rect::from_min_size(pos2(ctrl, y), vec2(235.0, 24.0));
-            let pcts: Vec<u32> = std::iter::once(0).chain(kn_ui::scale::CHOICES).collect();
-            let labels: Vec<String> = pcts.iter().map(|&p| if p == 0 { "Default".to_string() } else { format!("{p}%") }).collect();
-            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
-            let cur = pcts.iter().position(|&p| p == crate::uiscale::pct(app)).unwrap_or(0);
-            if let Some(k) = popup(ui, p, r, ui.scope_id().with("bramble-scale"), cur, &names) {
-                crate::uiscale::set(app, pcts[k]);
+            if let Some(pct) = scale_field(ui, p, r, ui.scope_id().with("bramble-scale"), crate::uiscale::pct(app)) {
+                crate::uiscale::set(app, pct);
+                kn_ui::scale::apply(ui.ctx(), pct);
             }
             y += 31.0;
             let b = Rect::from_min_size(pos2(ctrl, y + 4.0), vec2(300.0, 16.0));
@@ -738,6 +735,53 @@ fn popup(ui: &mut egui::Ui, p: &egui::Painter, pr: Rect, id: egui::Id, cur: usiz
         for (i, ch) in choices.iter().enumerate() {
             if ui.add(egui::Button::selectable(i == cur, *ch)).clicked() {
                 out = Some(i);
+                ui.close();
+            }
+        }
+    });
+    out
+}
+
+/// The Scaling field (issue 12): a percentage typed in (any size, kept inside uiscale's range;
+/// Enter or leaving the field applies it, Esc puts back the size in use) or one of the suite's
+/// sizes from its menu (the arrows at its right end). Returns a new size.
+fn scale_field(ui: &mut egui::Ui, p: &egui::Painter, pr: Rect, id: egui::Id, cur: u32) -> Option<u32> {
+    let fill = c(0x3d3c3b);
+    p.rect_filled(pr, 5.0, fill);
+    let arrows = Rect::from_min_max(pos2(pr.max.x - 28.0, pr.min.y), pr.max);
+    let field = Rect::from_min_max(pos2(pr.min.x + 8.0, pr.min.y + 1.5), pos2(arrows.min.x - 2.0, pr.max.y - 4.5));
+    let text_id = id.with("text");
+    let editing = ui.data(|d| d.get_temp::<String>(text_id));
+    let mut text = editing.clone().unwrap_or_else(|| crate::uiscale::label(cur));
+    let te = ui.put(
+        field,
+        egui::TextEdit::singleline(&mut text).id(id.with("edit")).frame(egui::Frame::NONE).font(look::regular(13.0)).text_color(c(0xdfdfdf)).vertical_align(egui::Align::Center).desired_width(field.width()),
+    );
+    let mut out = None;
+    // (egui's focus itself: the window's layer keeps Response::has_focus false here)
+    if ui.memory(|m| m.has_focus(te.id)) {
+        ui.data_mut(|d| d.insert_temp(text_id, text.clone()));
+    } else if editing.is_some() {
+        // (Enter or a click elsewhere: the typed size applies; Esc: the one in use stays)
+        if !ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            out = crate::uiscale::parse(&text).filter(|&v| v != cur);
+        }
+        ui.data_mut(|d| d.remove::<String>(text_id));
+    }
+    let resp = ui.interact(arrows, id.with("menu"), Sense::click());
+    if resp.hovered() {
+        p.rect_filled(arrows, egui::CornerRadius { nw: 0, sw: 0, ne: 5, se: 5 }, look::mix(fill, Color32::WHITE, 0.06));
+    }
+    let m = pos2(arrows.center().x, pr.center().y);
+    for s in [-1.0f32, 1.0] {
+        p.line_segment([m + vec2(-3.5, s * 1.5), m + vec2(0.0, s * 5.0)], Stroke::new(1.3, c(0xe1e1e1)));
+        p.line_segment([m + vec2(0.0, s * 5.0), m + vec2(3.5, s * 1.5)], Stroke::new(1.3, c(0xe1e1e1)));
+    }
+    egui::Popup::menu(&resp).show_fit(|ui| {
+        ui.set_min_width(pr.width());
+        for pct in std::iter::once(0).chain(kn_ui::scale::CHOICES) {
+            if ui.add(egui::Button::selectable(pct == cur, crate::uiscale::label(pct))).clicked() {
+                out = Some(pct);
                 ui.close();
             }
         }

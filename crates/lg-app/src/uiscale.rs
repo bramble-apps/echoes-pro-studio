@@ -10,6 +10,27 @@ use crate::app::App;
 pub const KEY: &str = "View / Bramble / Scaling";
 pub const COMMANDS: &[&str] = &["Increase Interface Size", "Decrease Interface Size", "Default Interface Size"];
 
+/// The sizes the Scaling field takes (a typed one is kept inside them), as the suite's choices.
+pub const MIN: u32 = 50;
+pub const MAX: u32 = 500;
+
+/// What the Scaling field shows for a size ("Default", "166%").
+pub fn label(pct: u32) -> String {
+    if pct == 0 { "Default".into() } else { format!("{pct}%") }
+}
+
+/// A size typed into the Scaling field ("166", "166 %", "1.66x" is not one): Some(0) for
+/// Default (or an empty field), the percentage kept between MIN and MAX; None for anything
+/// that isn't a number.
+pub fn parse(text: &str) -> Option<u32> {
+    let t = text.trim().trim_end_matches('%').trim();
+    if t.is_empty() || t.eq_ignore_ascii_case("default") {
+        return Some(0);
+    }
+    let v: f32 = t.replace(',', ".").parse().ok()?;
+    v.is_finite().then(|| (v.round() as i64).clamp(MIN as i64, MAX as i64) as u32)
+}
+
 /// The chosen size in percent (0: Default, the system's).
 pub fn pct(app: &App) -> u32 {
     app.logic_settings.0.get(KEY).and_then(|v| v.parse().ok()).unwrap_or(0)
@@ -73,5 +94,25 @@ mod tests {
         assert_eq!(super::step(105, true), 110);
         assert_eq!(super::step(500, true), 500);
         assert_eq!(super::step(50, false), 50);
+        // (a typed size steps to the suite's next choice)
+        assert_eq!(super::step(166, true), 175);
+        assert_eq!(super::step(166, false), 150);
+    }
+
+    /// Issue 12: any percentage can be typed into the Scaling field.
+    #[test]
+    fn typed_sizes() {
+        use super::parse;
+        assert_eq!(parse("166"), Some(166));
+        assert_eq!(parse("166%"), Some(166));
+        assert_eq!(parse(" 166 % "), Some(166));
+        assert_eq!(parse("137.6"), Some(138));
+        assert_eq!(parse("Default"), Some(0));
+        assert_eq!(parse(""), Some(0));
+        assert_eq!(parse("10"), Some(super::MIN), "kept to the smallest size");
+        assert_eq!(parse("9000"), Some(super::MAX), "kept to the largest size");
+        assert_eq!(parse("big"), None);
+        assert_eq!(super::label(166), "166%");
+        assert_eq!(super::label(0), "Default");
     }
 }
