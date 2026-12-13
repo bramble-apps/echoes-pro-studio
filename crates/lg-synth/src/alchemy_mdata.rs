@@ -128,29 +128,49 @@ pub fn fill(parts: &[Part], mm: &[f32], t: f32, ba: &mut [f32; NP], bq: &mut [f3
     spec
 }
 
+/// `refine_spec`'s per-voice memory: each part's last analysed column (data address, column)
+/// and its frequencies and tonality, so a column is worked out once, not every block.
+#[derive(Clone)]
+pub struct PvCache {
+    key: [(usize, usize); 4],
+    freq: [[f32; sp::BINS]; 4],
+    tonal: [[bool; sp::BINS]; 4],
+}
+
+impl Default for PvCache {
+    fn default() -> Self {
+        PvCache { key: [(0, usize::MAX); 4], freq: [[0.0; sp::BINS]; 4], tonal: [[true; sp::BINS]; 4] }
+    }
+}
+
 /// Spectral data played by inverse FFT: each analysed bin at its own measured frequency (the
-/// phase advance between columns) rather than the bin's centre, and the bins whose frequency
-/// wanders marked noisy (played with random phases). Bins without analysed phases keep their
+/// phase advance between columns) rather than the bin's centre, and the bins whose phase is
+/// incoherent marked noisy (played with random phases). Bins without analysed phases keep their
 /// centres (`fill`'s ratios).
-pub fn refine_spec(parts: &[Part], mm: &[f32], t: f32, bq: &mut [f32; NP], noisy: &mut [bool; NP]) {
+pub fn refine_spec(parts: &[Part], mm: &[f32], t: f32, bq: &mut [f32; NP], noisy: &mut [bool; NP], cache: &mut PvCache) {
     let tw: f32 = parts.iter().map(|p| p.w).sum::<f32>().max(1e-6);
     let twp: f32 = parts.iter().map(|p| p.wp).sum::<f32>();
     let heavy = parts.iter().enumerate().max_by(|a, b| a.1.w.total_cmp(&b.1.w)).map(|x| x.0);
     let (mut q, mut any) = ([0.0f32; NP], false);
-    for (i, p) in parts.iter().enumerate().filter(|(_, p)| p.w > 0.0 || p.wp > 0.0) {
+    for (i, p) in parts.iter().enumerate().take(4).filter(|(_, p)| p.w > 0.0 || p.wp > 0.0) {
         let Data::Spec(d) = &p.data else { continue };
         let pm = p.data.markers();
         let ts = source_time(t, mm, &pm);
         if pm.len() >= 2 && ts > pm[pm.len() - 1] + 1e-4 {
             continue;
         }
+        let Some(c) = d.pv_column(ts) else { continue };
+        let key = (Arc::as_ptr(d) as usize, c);
+        if cache.key[i] != key {
+            d.pv(c, &mut cache.freq[i], &mut cache.tonal[i]);
+            cache.key[i] = key;
+        }
         let wq = if twp > 1e-6 { p.wp / twp } else { p.w / tw };
         let rh = lg_dsp::midi_hz(d.root as f32);
         for b in 1..sp::BINS.min(NP) {
-            let (f, steady) = d.true_hz(ts, b).unwrap_or((sp::bin_hz(b), true));
-            q[b] += wq * f.max(1.0) / rh;
+            q[b] += wq * cache.freq[i][b].max(1.0) / rh;
             if Some(i) == heavy {
-                noisy[b] = !steady;
+                noisy[b] = !cache.tonal[i][b];
             }
         }
         any = true;

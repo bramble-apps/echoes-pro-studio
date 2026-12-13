@@ -413,7 +413,69 @@ fn spectral_analysed_noise_plays_as_noise() {
     sorted.sort_by(f32::total_cmp);
     let low = sorted[sorted.len() / 10];
     // exponential (noise-like) power: the 10th percentile is about 0.1 of the mean
+    println!("analysed noise: 10th percentile {} of the mean", low / mean);
     assert!(low / mean > 0.03, "valleys {} of the mean: a comb, not noise", low / mean);
 }
+
+
+
+
+/// Tonality of 1–3 kHz, frame by frame (2048-sample frames, hop 512): (mean spectral flatness in
+/// dB — lower is more tonal; mean peak-to-median in dB — higher is more tonal).
+fn tonality(x: &[f32]) -> (f32, f32) {
+    let (k0, k1) = ((1000.0 / RATE * 2048.0) as usize, (3000.0 / RATE * 2048.0) as usize);
+    let (mut flat, mut ptf, mut n) = (0.0f32, 0.0f32, 0);
+    for s in (0..x.len().saturating_sub(2048)).step_by(512) {
+        let sp = spectrum(&x[s..s + 2048]);
+        let p: Vec<f32> = sp[k0..k1].iter().map(|v| v * v + 1e-20).collect();
+        if p.iter().sum::<f32>() < 1e-12 {
+            continue;
+        }
+        let geo = (p.iter().map(|v| v.ln()).sum::<f32>() / p.len() as f32).exp();
+        let ari = p.iter().sum::<f32>() / p.len() as f32;
+        let mut sorted = p.clone();
+        sorted.sort_by(f32::total_cmp);
+        flat += 10.0 * (geo / ari).log10();
+        ptf += 10.0 * (sorted[sorted.len() - 1] / sorted[sorted.len() / 2]).log10();
+        n += 1;
+    }
+    (flat / n.max(1) as f32, ptf / n.max(1) as f32)
+}
+
+fn vibrato_tone() -> Vec<f32> {
+    // 220 Hz, 6 Hz vibrato ±1 semitone, harmonics up to 4 kHz (1/h), at 44.1 kHz
+    let sr = 44100.0f64;
+    let mut ph = 0.0f64;
+    (0..(sr * 3.0) as usize)
+        .map(|i| {
+            let t = i as f64 / sr;
+            ph += 220.0 * 2f64.powf((std::f64::consts::TAU * 6.0 * t).sin() / 12.0) / sr;
+            let s: f64 = (1..=18).map(|h| (std::f64::consts::TAU * ph * h as f64).sin() / h as f64).sum();
+            (s * 0.3) as f32
+        })
+        .collect()
+}
+
+#[test]
+fn spectral_vibrato_harmonics_stay_tonal() {
+    let d = SpecData::analyze(&vibrato_tone(), None, 44100.0, 57);
+    let run = |paths: DspPaths| {
+        let mut a = with_data(spectral(3.0, &|_| 0.0, false), d.clone());
+        // the data at its own speed, looping
+        a.set(39, 0.2);
+        a.set(lg_synth::alchemy_zones::LOOP_MODE, 1.0);
+        play(paths, a, 57, 2.5, &none).0
+    };
+    let (new, old) = (run(DspPaths::DEFAULT), run(DspPaths::OLD));
+    let src: Vec<f32> = vibrato_tone().iter().step_by(1).cloned().collect();
+    let (tn, to, ts) = (tonality(&new[12000..]), tonality(&old[12000..]), tonality(&src[12000..]));
+    println!("vibrato 1-3 kHz flatness / peak-to-median dB: new {tn:?}, old {to:?}, source (44.1 kHz) {ts:?}");
+    // the harmonics stay narrow lines: clearly more tonal than the old partial renderer (whose
+    // bins sit at their centres and beat); the first inverse-FFT version, which called wobbling
+    // bins noise, measured -3.8 dB flatness / 11.9 dB peak-to-median here (old -6.0 / 16.2)
+    assert!(tn.0 <= to.0 - 1.0 && tn.1 >= to.1 + 1.0, "new {tn:?} old {to:?}");
+    assert!(db(rms(&new[12000..]) / rms(&old[12000..])).abs() < 1.0);
+}
+
 
 

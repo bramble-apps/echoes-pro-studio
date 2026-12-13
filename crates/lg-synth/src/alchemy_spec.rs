@@ -195,36 +195,99 @@ impl SpecData {
         let c = ((t / HOP).round().max(0.0) as usize).min(self.cols - 1);
         self.phase.get(c * BINS + b).copied()
     }
-    /// Bin `b`'s frequency at time `t` from the analysed phases (a phase-vocoder estimate: the
-    /// phase advance from one column to the next, unwrapped about the bin's centre, so within
-    /// ±86 Hz of it), and whether it holds steady over the neighbouring columns (a tone) or
-    /// wanders (noise). None without analysed phases.
-    pub fn true_hz(&self, t: f32, b: usize) -> Option<(f32, bool)> {
-        if self.cols < 4 || b == 0 || b >= BINS || self.phase.len() != self.cols * BINS {
+    /// The analysed column `true_hz` reads at time `t` (None without analysed phases).
+    pub fn pv_column(&self, t: f32) -> Option<usize> {
+        if self.cols < 4 || self.phase.len() != self.cols * BINS {
             return None;
         }
-        let est = |c: usize| {
+        // the first and last few columns' analysis windows hang over the audio's ends (their
+        // phases are off): read the nearest whole ones
+        let edge = if self.cols >= 16 { 4 } else { 1 };
+        Some(((t / HOP).floor().max(0.0) as usize).clamp(edge, self.cols - 2 - edge))
+    }
+
+    /// Every bin's frequency in column `c` (from `pv_column`) from the analysed phases (a
+    /// phase-vocoder estimate: the phase advance from one column to the next, unwrapped about the
+    /// bin's centre, so within ±86 Hz of it), and whether it is a tone (its phase coherent from
+    /// column to column, even while its frequency glides or wobbles) or noise. Bin 0 is left as
+    /// it is.
+    pub fn pv(&self, c: usize, freq: &mut [f32; BINS], tonal: &mut [bool; BINS]) {
+        let est = |c: usize, b: usize| {
             let d = self.phase[(c + 1) * BINS + b] - self.phase[c * BINS + b];
             let expect = bin_hz(b) * HOP;
             (expect + (d - expect + 0.5).rem_euclid(1.0) - 0.5) / HOP
         };
-        // the first and last few columns' analysis windows hang over the audio's ends (their
-        // phases are off): read the nearest whole ones
-        let edge = if self.cols >= 16 { 4 } else { 1 };
-        let c = ((t / HOP).floor().max(0.0) as usize).clamp(edge, self.cols - 2 - edge);
-        let f = est(c);
-        // a tone's estimate moves little from column to column over about an analysis window;
-        // noise's wanders (the windows overlap, so it changes smoothly over a column or two)
-        let (lo, hi) = (c.saturating_sub(4).max(1), (c + 4).min(self.cols - 2));
-        let mut prev = est(lo - 1);
-        let mut steady = true;
-        for j in lo..=hi {
-            let e = est(j);
-            steady &= (e - prev).abs() < 10.0;
-            prev = e;
+        let peak = self.peaks(c);
+        // coherence, not steadiness: a tone's estimate follows a smooth path (steady, gliding or
+        // with vibrato: small second differences, with now and then a glitch where it hands over
+        // between FFT bins), noise's jumps about; and a prominent spectral peak (`peaks`) is a
+        // tone whatever its estimate does while it changes bins. Noise only when neither holds
+        let (lo, hi) = (c.saturating_sub(4).max(1), (c + 4).min(self.cols - 3));
+        for b in 1..BINS {
+            freq[b] = est(c, b);
+            if peak[b] {
+                tonal[b] = true;
+                continue;
+            }
+            let mut d2 = [0.0f32; 9];
+            let mut m = 0;
+            let (mut a, mut b2) = (est(lo - 1, b), est(lo, b));
+            for j in lo..=hi {
+                let e = est(j + 1, b);
+                d2[m] = (e - 2.0 * b2 + a).abs();
+                m += 1;
+                (a, b2) = (b2, e);
+            }
+            let d2 = &mut d2[..m];
+            d2.sort_unstable_by(f32::total_cmp);
+            tonal[b] = d2[m / 2] < 5.0;
         }
-        Some((f, steady))
     }
+
+    /// Bin `b`'s frequency and tonality at time `t` (see `pv`); None without analysed phases.
+    pub fn true_hz(&self, t: f32, b: usize) -> Option<(f32, bool)> {
+        let c = self.pv_column(t)?;
+        if b == 0 || b >= BINS {
+            return None;
+        }
+        let (mut f, mut tn) = ([0.0; BINS], [false; BINS]);
+        self.pv(c, &mut f, &mut tn);
+        Some((f[b], tn[b]))
+    }
+
+    /// The bins of column `c` on a prominent peak: the column split at its level valleys, a
+    /// region's peak standing 9 dB over the higher of its two valleys, and the region's bins
+    /// within 6 dB of the top.
+    fn peaks(&self, c: usize) -> [bool; BINS] {
+        let mut lv = [0.0f32; BINS];
+        for (b, v) in lv.iter_mut().enumerate() {
+            *v = self.cell(Chan::Both, c, b);
+        }
+        let mut out = [false; BINS];
+        let mut lo = 0;
+        while lo < BINS {
+            let mut k = lo;
+            while k + 1 < BINS && lv[k + 1] >= lv[k] {
+                k += 1;
+            }
+            let p = k;
+            while k + 1 < BINS && lv[k + 1] < lv[k] {
+                k += 1;
+            }
+            let hi = k;
+            let top = lv[p];
+            // the left valley is the last bin of the region before
+            let left = if lo > 0 { lv[lo - 1].min(lv[lo]) } else { lv[lo] };
+            if top - left.max(lv[hi]) > 0.15 {
+                for b in lo..=hi {
+                    out[b] = lv[b] >= top - 0.1;
+                }
+            }
+            lo = hi + 1;
+        }
+        out
+    }
+
     /// An empty canvas `secs` long (painting into a source without data).
     pub fn blank(secs: f32) -> SpecData {
         let mut d = SpecData { root: 60, ..Default::default() };
@@ -459,7 +522,11 @@ impl SpecData {
                     let i = c * BINS + b;
                     if ci == 0 {
                         // the bin's phase (its strongest FFT bin's), with its level
-                        d.phase[i] = if at < n { (im[at].atan2(re[at]) / std::f32::consts::TAU).rem_euclid(1.0) } else { 0.0 };
+                        // the bin's phase at the frame's centre (the column's own time): the
+                        // transform measures it at the frame's start, n/2 earlier, so odd FFT
+                        // bins turn half a cycle; then a tone's phase is the same in whichever
+                        // FFT bin of its main lobe is strongest
+                        d.phase[i] = if at < n { (im[at].atan2(re[at]) / std::f32::consts::TAU + 0.5 * (at % 2) as f32).rem_euclid(1.0) } else { 0.0 };
                         d.l[i] = m;
                         d.r[i] = m;
                     } else {
