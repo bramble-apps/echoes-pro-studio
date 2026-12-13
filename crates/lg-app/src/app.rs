@@ -281,6 +281,8 @@ pub struct App {
     /// between buttons: it is a key command here (Cycle Through Window Views, the Play
     /// Surface's Sustain); given back to the frame's input after egui's focus step (issue 5).
     pub held_tabs: Vec<egui::Event>,
+    /// A text field was being edited last frame (app.rs `text_being_edited`): Tab is its then.
+    pub typing: bool,
     /// The Right-click tool (Settings ▸ Editing ▸ Right Mouse Button: Is Assignable to a Tool).
     pub rmb: crate::rmb::State,
     /// Points per bar in the tracks area, and its scroll (bars, rows in points).
@@ -573,6 +575,7 @@ impl App {
             renaming_marker: None,
             tool_menu_open: false,
             held_tabs: Vec::new(),
+            typing: false,
             rmb: Default::default(),
             recorded: Vec::new(),
             live: crate::live::Live::new(),
@@ -1668,11 +1671,7 @@ impl App {
                     continue;
                 }
                 if let Some(t) = crate::keymap::tool_for(key, m.shift) {
-                    // (the Score's own tools — Layout, Voice Separation, Resize, Camera — while
-                    // it has key focus: scoreattr.rs)
-                    if !self.key_command(ctx, &format!("Set {t}")) {
-                        self.edit_command(ctx, t);
-                    }
+                    self.pick_tool(ctx, t);
                     continue;
                 }
                 if key == egui::Key::Escape {
@@ -1722,10 +1721,24 @@ impl App {
                 continue;
             }
             for c in cmds {
+                // (an editor's tool key: P the Pencil in the Piano Roll, keymap::editor_tools)
+                if crate::keymap::is_tool(c) {
+                    self.pick_tool(ctx, c);
+                    break;
+                }
                 if self.key_command(ctx, c) {
                     break;
                 }
             }
+        }
+    }
+
+    /// Picks a Tool Menu tool ("Pencil Tool") for the area with key focus.
+    fn pick_tool(&mut self, ctx: &egui::Context, t: &str) {
+        // (the Score's own tools — Layout, Voice Separation, Resize, Camera — while it has key
+        // focus: scoreattr.rs)
+        if !self.key_command(ctx, &format!("Set {t}")) {
+            self.edit_command(ctx, t);
         }
     }
 
@@ -2453,8 +2466,11 @@ pub fn hold_tabs(held: &mut Vec<egui::Event>, typing: bool, events: &mut Vec<egu
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         crate::rmb::raw_input(self, raw_input);
-        // (typing: a text field has focus; egui counts any focused widget, a clicked button too)
-        let typing = ctx.text_edit_focused();
+        // (typing: a text field is being edited, as last frame showed it; egui counts any
+        // focused widget, a clicked button too, and its text_edit_focused also any widget that
+        // was ever typed into under the same id, a drag value once given a number, so a field
+        // left focused after a drag took Tab to egui's focus and moved it to the menus, issue 5)
+        let typing = self.typing;
         hold_tabs(&mut self.held_tabs, typing, &mut raw_input.events);
         // (Logic has no keyboard focus on buttons: a widget left focused by a click took Tab,
         // the arrows and Space from the key commands, issue 5; menus keep theirs for the arrows)
@@ -2483,6 +2499,9 @@ impl eframe::App for App {
             let tabs = std::mem::take(&mut self.held_tabs);
             ctx.input_mut(|i| i.events.extend(tabs));
         }
+        // (Key Commands learning takes its key before anything else reads it; key commands'
+        // typed characters dropped)
+        crate::keycmds::begin_frame(self, &ctx);
         // (the Mastering Assistant's button reads Reanalyze Section while a cycle is set)
         let cycle_now = self.cycle_on();
         ctx.data_mut(|d| d.insert_temp(egui::Id::unique("studio-cycle-on"), cycle_now));
@@ -2532,7 +2551,14 @@ impl eframe::App for App {
         if m > 0.0 {
             kn_ui::winframe::paint_outline(&ctx, inner, self.corner, dark);
         }
+        self.typing = text_being_edited(&ctx);
     }
+}
+
+/// A text field is being edited this frame: one has focus and was drawn (egui asks the system
+/// for the input method only then).
+pub fn text_being_edited(ctx: &egui::Context) -> bool {
+    ctx.text_edit_focused() && ctx.output(|o| o.ime.is_some())
 }
 
 pub fn db_to_gain(db: f32) -> f32 {
@@ -2704,15 +2730,20 @@ mod issue5_tests {
         assert_eq!(app.roll_tool, crate::edit::Tool::Pencil, "P picked the Pencil");
     }
 
-    /// E closes the Editors from the Piano Roll, as the toolbar's button says.
+    /// E in the Piano Roll is its Eraser (issue 5, 0.1.9: the reporter's tool keys); from the
+    /// Tracks area E closes the Editors, as the toolbar's button says.
     #[test]
-    fn e_in_the_piano_roll_toggles_the_editors() {
+    fn e_in_the_piano_roll_is_the_eraser() {
         let ctx = egui::Context::default();
         let mut app = crate::tm::test_app();
         app.bottom = crate::app::Bottom::PianoRoll;
         app.kf.area = crate::focus::Area::Editor;
         std::mem::forget(ctx.run_ui(press(egui::Key::E), |ui| app.test_keys(ui.ctx())));
-        assert_ne!(app.bottom, crate::app::Bottom::PianoRoll, "E hid the Editors");
+        assert_eq!(app.bottom, crate::app::Bottom::PianoRoll, "E left the Editors open");
+        assert_eq!(app.roll_tool, crate::edit::Tool::Eraser, "E picked the Eraser");
+        app.kf.area = crate::focus::Area::Tracks;
+        std::mem::forget(ctx.run_ui(press(egui::Key::E), |ui| app.test_keys(ui.ctx())));
+        assert_ne!(app.bottom, crate::app::Bottom::PianoRoll, "E hid the Editors from the Tracks area");
     }
 
     /// The whole frame, as eframe runs it (raw_input_hook, then App::ui).
@@ -2777,6 +2808,80 @@ mod issue5_tests {
             frame(&mut app, &ctx, vec![], p2);
             frame(&mut app, &ctx, vec![key(egui::Key::Tab, true)], p2);
             frame(&mut app, &ctx, vec![key(egui::Key::Tab, false)], p2);
+            assert_eq!(ctx.memory(|m| m.focused()), None, "Tab moved focus");
+        }
+    }
+
+    /// Issue 5 on 0.1.9, through whole frames. With the Piano Roll clicked (key focus): P, E, M,
+    /// R and S pick its tools and never show/hide the editors, mute, record or solo the track.
+    /// Back in the Tracks area, P shows/hides the Piano Roll again. Tab with a drag value left
+    /// focused (one typed into before, so egui counts it as a text field): no focus moves to
+    /// the menus, and Tab reaches the Play Surface's Sustain.
+    #[test]
+    fn whole_frames_piano_roll_tool_keys_and_tab() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none()).map(|r| (t, r))).unwrap();
+        app.selected_track = Some(t);
+        app.selected_region = Some((t, r));
+        app.selected_regions = vec![(t, r)];
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.roll_tool = crate::edit::Tool::Pointer;
+        let at = egui::pos2(800.0, 800.0);
+        for _ in 0..3 {
+            frame(&mut app, &ctx, vec![], at);
+        }
+        let at = app.editor_rect.center();
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }], at);
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }], at);
+        assert!(crate::focus::editor(&app), "the click gave the Piano Roll key focus");
+        let tool = |app: &mut crate::app::App, k: egui::Key, ch: &str| {
+            frame(app, &ctx, vec![key(k, true), egui::Event::Text(ch.into())], at);
+            frame(app, &ctx, vec![key(k, false)], at);
+            app.roll_tool
+        };
+        let muted = |a: &crate::app::App| a.project.as_ref().unwrap().tracks[t].mute;
+        let solo = |a: &crate::app::App| a.project.as_ref().unwrap().tracks[t].solo;
+        let (m0, s0) = (muted(&app), solo(&app));
+        use crate::edit::Tool;
+        assert_eq!(tool(&mut app, egui::Key::P, "p"), Tool::Pencil, "P: the Pencil");
+        assert_eq!(app.bottom, crate::app::Bottom::PianoRoll, "P left the Piano Roll open");
+        assert_eq!(tool(&mut app, egui::Key::E, "e"), Tool::Eraser, "E: the Eraser");
+        assert_eq!(app.bottom, crate::app::Bottom::PianoRoll, "E left the Editors open");
+        assert_eq!(tool(&mut app, egui::Key::M, "m"), Tool::Mute, "M: the Mute tool");
+        assert_eq!(muted(&app), m0, "M didn't mute the track");
+        assert_eq!(tool(&mut app, egui::Key::R, "r"), Tool::Marquee, "R: the Marquee tool");
+        assert!(!app.recording(), "R didn't record");
+        assert_eq!(tool(&mut app, egui::Key::S, "s"), Tool::Solo, "S: the Solo tool");
+        assert_eq!(solo(&app), s0, "S didn't solo the track");
+        // T, T: the Pointer
+        frame(&mut app, &ctx, vec![key(egui::Key::T, true)], at);
+        frame(&mut app, &ctx, vec![key(egui::Key::T, false)], at);
+        assert!(app.tool_menu_open);
+        assert_eq!(tool(&mut app, egui::Key::T, "t"), Tool::Pointer);
+        // the Tracks area clicked: P is Show/Hide Piano Roll there
+        let tracks = app.kf.tracks_rect.unwrap().center();
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: tracks, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }], tracks);
+        frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: tracks, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }], tracks);
+        assert!(crate::focus::tracks(&app));
+        frame(&mut app, &ctx, vec![key(egui::Key::P, true)], tracks);
+        frame(&mut app, &ctx, vec![key(egui::Key::P, false)], tracks);
+        assert_ne!(app.bottom, crate::app::Bottom::PianoRoll, "P in the Tracks area hid the Piano Roll");
+        // Tab with a drag value left focused that was once typed into
+        crate::playsurface::command(&mut app, "Show Play Surface");
+        frame(&mut app, &ctx, vec![], tracks);
+        let dv = egui::Id::new("issue5-typed-drag-value");
+        egui::text_edit::TextEditState::default().store(&ctx, dv);
+        ctx.memory_mut(|m| m.request_focus(dv));
+        assert!(ctx.text_edit_focused(), "egui counts it as a text field");
+        let before = crate::playsurface::sustain_down(&app).expect("the Play Surface is open");
+        frame(&mut app, &ctx, vec![key(egui::Key::Tab, true)], tracks);
+        assert_eq!(ctx.memory(|m| m.focused()), None, "the drag value gave up focus; Tab didn't move it to the menus");
+        assert_ne!(crate::playsurface::sustain_down(&app), Some(before), "Tab reached the Play Surface's Sustain");
+        frame(&mut app, &ctx, vec![key(egui::Key::Tab, false)], tracks);
+        for _ in 0..2 {
+            frame(&mut app, &ctx, vec![key(egui::Key::Tab, true)], tracks);
+            frame(&mut app, &ctx, vec![key(egui::Key::Tab, false)], tracks);
             assert_eq!(ctx.memory(|m| m.focused()), None, "Tab moved focus");
         }
     }

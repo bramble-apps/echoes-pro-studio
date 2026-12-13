@@ -813,6 +813,11 @@ fn set_sustain(app: &mut App, w: usize, on: bool) {
     control(app, 64, if on { 127 } else { 0 });
 }
 
+/// The open Play Surface's sustain pedal is down (Tab).
+pub fn sustain_down(app: &App) -> Option<bool> {
+    app.ps.wins.iter().find(|w| w.open).map(|w| w.rt.sustain_down)
+}
+
 /// Opens (or, open, closes) the Play Surface.
 pub fn command(app: &mut App, name: &str) -> bool {
     match name {

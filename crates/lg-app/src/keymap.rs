@@ -48,6 +48,26 @@ pub struct Binding {
     pub lead: bool,
 }
 
+impl Binding {
+    /// A press of `key` with `p` runs it (by key label: a symbol's own Shift doesn't count).
+    pub fn presses(&self, key: Key, p: Press) -> bool {
+        self.key == key && self.cmd == p.ctrl && self.alt == p.alt && (self.shift == p.shift || shift_free(key))
+    }
+}
+
+/// Symbols that need Shift on some layouts and not on others ("+" is Shift+= on a U.S. keyboard,
+/// Shift+4 on a Turkish one, a key of its own on a German one): bound and matched by their label,
+/// whether Shift was held or not (issue 5).
+pub fn shift_free(key: Key) -> bool {
+    matches!(key, Key::Plus | Key::Colon | Key::Pipe | Key::Questionmark | Key::Exclamationmark | Key::OpenCurlyBracket | Key::CloseCurlyBracket)
+}
+
+/// Some key command (in any area, or the interface size's Ctrl and "+") is on this press.
+pub fn is_bound(key: Key, m: Modifiers) -> bool {
+    let p = Press::of(m);
+    (key == Key::Plus && p.ctrl && !p.alt) || bindings().iter().any(|b| b.presses(key, p))
+}
+
 /// Studio's lead key command: pressed and released, the next press is a lead binding's.
 pub const LEAD: &str = "Control Key (Lead)";
 
@@ -511,7 +531,7 @@ pub fn spec_of(key: Key, m: Modifiers) -> Option<String> {
     if m.alt {
         s.push('⌥');
     }
-    if m.shift {
+    if m.shift && !shift_free(key) {
         s.push('⇧');
     }
     if m.command || m.ctrl || m.mac_cmd {
@@ -649,7 +669,7 @@ pub enum Focus {
 
 /// The Tool Menu's letter for a tool (T, then the letter).
 pub fn tool_for(key: Key, shift: bool) -> Option<&'static str> {
-    bindings().iter().find(|b| b.area == "Tool Menu" && b.key == key && b.shift == shift && !b.cmd && !b.alt).map(|b| b.command.as_str())
+    bindings().iter().find(|b| b.area == "Tool Menu" && b.key == key && (b.shift == shift || shift_free(key)) && !b.cmd && !b.alt).map(|b| b.command.as_str())
 }
 
 /// The commands bound to a press after the lead key, in the order they should be tried.
@@ -658,7 +678,7 @@ pub fn lead_commands_for(key: Key, m: Modifiers, focus: Focus) -> Vec<&'static s
     let mut out = Vec::new();
     for area in areas(focus) {
         for b in lead_bindings().iter().filter(|b| b.area == *area) {
-            if b.key == key && b.cmd == p.ctrl && b.alt == p.alt && b.shift == p.shift {
+            if b.presses(key, p) {
                 out.push(b.command.as_str());
             }
         }
@@ -666,18 +686,56 @@ pub fn lead_commands_for(key: Key, m: Modifiers, focus: Focus) -> Vec<&'static s
     out
 }
 
+/// The window-wide groups an editor's tool keys win over (issue 5): the Piano Roll's P is the
+/// Pencil there, not Show/Hide Piano Roll; its own groups (Q Quantize, A Show/Hide Automation)
+/// still come first.
+const OUTRANKED_BY_TOOLS: &[&str] = &["Various Windows", "Global Commands"];
+
+/// The tools an editor with key focus picks by their Tool Menu letter alone, without T first
+/// (issue 5: P Pencil, E Eraser, M Mute, R Marquee, S Solo… in the Piano Roll, as its Tool menu
+/// shows them). T itself stays Show Tool Menu (T T: the Pointer).
+pub fn editor_tools(focus: Focus) -> Vec<&'static str> {
+    match focus {
+        Focus::PianoRoll => crate::edit::Tool::PIANO_ROLL.iter().map(|t| t.name()).filter(|n| *n != "Pointer Tool").collect(),
+        Focus::Score => crate::scoreattr::COMMANDS.iter().filter_map(|c| c.strip_prefix("Set ")).filter(|n| n.ends_with(" Tool") && *n != "Pointer Tool").collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The tool an editor's key picks (its Tool Menu letter, no Ctrl or Alt), if it has one.
+pub fn editor_tool_for(key: Key, m: Modifiers, focus: Focus) -> Option<&'static str> {
+    let p = Press::of(m);
+    if p.ctrl || p.alt {
+        return None;
+    }
+    let t = tool_for(key, p.shift)?;
+    editor_tools(focus).contains(&t).then_some(t)
+}
+
+/// A Tool Menu command ("Pencil Tool"), as `commands_for` gives it for an editor's tool key.
+pub fn is_tool(command: &str) -> bool {
+    bindings().iter().any(|b| b.area == "Tool Menu" && b.command == command)
+}
+
 /// The commands bound to a key press, in the order they should be tried.
 pub fn commands_for(key: Key, m: Modifiers, focus: Focus) -> Vec<&'static str> {
     // (each binding has its own Linux press: exact matches, most specific group first)
     let p = Press::of(m);
     let mut out = Vec::new();
+    let mut tool = editor_tool_for(key, m, focus);
     for area in areas(focus) {
+        if OUTRANKED_BY_TOOLS.contains(area)
+            && let Some(t) = tool.take()
+        {
+            out.push(t);
+        }
         for b in bindings().iter().filter(|b| b.area == *area) {
-            if b.key == key && b.cmd == p.ctrl && b.alt == p.alt && b.shift == p.shift {
+            if b.presses(key, p) {
                 out.push(b.command.as_str());
             }
         }
     }
+    out.extend(tool);
     // (an editor or the Mixer in the main window: the main window's own Show/Hide keys still
     // work when that area doesn't use the press, as the toolbar's buttons say: E closes the
     // Editors from the Piano Roll; issue 5)
@@ -689,7 +747,7 @@ pub fn commands_for(key: Key, m: Modifiers, focus: Focus) -> Vec<&'static str> {
 
 /// The main window's Show/Hide commands (its "Main Window Tracks" group) bound to a press.
 fn main_window_toggles(key: Key, p: Press) -> impl Iterator<Item = &'static str> {
-    bindings().iter().filter(move |b| b.area == "Main Window Tracks" && b.command.starts_with("Show/Hide ") && b.key == key && b.cmd == p.ctrl && b.alt == p.alt && b.shift == p.shift).map(|b| b.command.as_str())
+    bindings().iter().filter(move |b| b.area == "Main Window Tracks" && b.command.starts_with("Show/Hide ") && b.presses(key, p)).map(|b| b.command.as_str())
 }
 
 #[cfg(test)]
@@ -899,10 +957,17 @@ mod conflict_tests {
     #[test]
     fn main_window_toggles_work_from_the_editors() {
         let none = Modifiers::NONE;
-        for f in [Focus::Tracks, Focus::PianoRoll, Focus::Score, Focus::StepSeq, Focus::EventList, Focus::Mixer] {
+        for f in [Focus::Tracks, Focus::StepSeq, Focus::EventList, Focus::Mixer] {
             assert!(commands_for(Key::E, none, f).contains(&"Show/Hide Editor"), "E in {f:?}");
             assert!(commands_for(Key::P, none, f).contains(&"Show/Hide Piano Roll"), "P in {f:?}");
+        }
+        for f in [Focus::Tracks, Focus::PianoRoll, Focus::Score, Focus::StepSeq, Focus::EventList, Focus::Mixer] {
             assert!(commands_for(Key::X, none, f).contains(&"Show/Hide Mixer"), "X in {f:?}");
+        }
+        // (the Piano Roll's and the Score's E and P are their tools: issue 5, 0.1.9)
+        for f in [Focus::PianoRoll, Focus::Score] {
+            assert_eq!(commands_for(Key::E, none, f).first(), Some(&"Eraser Tool"), "E in {f:?}");
+            assert_eq!(commands_for(Key::P, none, f).first(), Some(&"Pencil Tool"), "P in {f:?}");
         }
         // (the Piano Roll's own keys still win there)
         assert_eq!(commands_for(Key::T, none, Focus::PianoRoll).first(), Some(&"Show Tool Menu"));
@@ -938,5 +1003,108 @@ mod conflict_tests {
             let key = Key::from_name(letter).unwrap();
             assert!(tool_for(key, shift).is_some(), "the menu shows {k} for {t:?} but the key picks nothing");
         }
+    }
+
+    /// Issue 5 (0.1.9, the reporter asked for this test): for each area with key focus, the
+    /// command a key runs. In the Piano Roll (and the Score) the Tool menu's letters pick the
+    /// tool; the editor's own keys (Q Quantize) and the transport stay; the Tracks area keeps
+    /// Logic's window-wide keys.
+    #[test]
+    fn each_area_runs_its_own_command_for_a_key() {
+        let none = Modifiers::NONE;
+        let shift = Modifiers::SHIFT;
+        let ctrl = Modifiers::COMMAND;
+        let table: &[(Focus, Key, Modifiers, &str)] = &[
+            // the Piano Roll: its tools
+            (Focus::PianoRoll, Key::P, none, "Pencil Tool"),
+            (Focus::PianoRoll, Key::E, none, "Eraser Tool"),
+            (Focus::PianoRoll, Key::M, none, "Mute Tool"),
+            (Focus::PianoRoll, Key::R, none, "Marquee Tool"),
+            (Focus::PianoRoll, Key::S, none, "Solo Tool"),
+            (Focus::PianoRoll, Key::I, none, "Scissors Tool"),
+            (Focus::PianoRoll, Key::J, none, "Join Tool"),
+            (Focus::PianoRoll, Key::F, none, "Finger Tool"),
+            (Focus::PianoRoll, Key::V, none, "Velocity Tool"),
+            (Focus::PianoRoll, Key::Y, none, "Zoom Tool"),
+            (Focus::PianoRoll, Key::B, none, "Brush Tool"),
+            (Focus::PianoRoll, Key::U, none, "Automation Select Tool"),
+            // … T the Tool menu (T again: the Pointer), its own and the transport keys
+            (Focus::PianoRoll, Key::T, none, "Show Tool Menu"),
+            (Focus::PianoRoll, Key::Q, none, "Quantize Selected Regions/Cells/Events"),
+            (Focus::PianoRoll, Key::A, none, "Show/Hide Automation"),
+            (Focus::PianoRoll, Key::Space, none, "Play or Stop"),
+            (Focus::PianoRoll, Key::K, none, "Toggle Metronome Click"),
+            (Focus::PianoRoll, Key::C, none, "Toggle Cycle Mode"),
+            (Focus::PianoRoll, Key::X, none, "Show/Hide Mixer"),
+            // the Score: its tools too (no Marquee there: R records)
+            (Focus::Score, Key::P, none, "Pencil Tool"),
+            (Focus::Score, Key::E, none, "Eraser Tool"),
+            (Focus::Score, Key::S, none, "Solo Tool"),
+            (Focus::Score, Key::R, none, "Record"),
+            (Focus::Score, Key::T, none, "Show Tool Menu"),
+            // the Tracks area: Logic's window-wide keys
+            (Focus::Tracks, Key::P, none, "Show/Hide Piano Roll"),
+            (Focus::Tracks, Key::E, none, "Show/Hide Editor"),
+            (Focus::Tracks, Key::M, none, "Toggle Channel Strip Mute"),
+            (Focus::Tracks, Key::R, none, "Record"),
+            (Focus::Tracks, Key::S, none, "Toggle Channel Strip Solo"),
+            (Focus::Tracks, Key::T, none, "Show Tool Menu"),
+            (Focus::Tracks, Key::Space, none, "Play or Stop"),
+            // the Mixer, the Step Sequencer and the Event List: no tool letters
+            (Focus::Mixer, Key::R, none, "Record"),
+            (Focus::Mixer, Key::P, none, "Show/Hide Piano Roll"),
+            (Focus::StepSeq, Key::E, none, "Show/Hide Editor"),
+            (Focus::EventList, Key::R, none, "Record"),
+        ];
+        let mut bad = Vec::new();
+        for &(f, k, m, want) in table {
+            let got = commands_for(k, m, f);
+            if got.first() != Some(&want) {
+                bad.push(format!("{f:?} {k:?} {m:?}: wants {want}, runs {got:?}"));
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+        // tool letters only alone: with Ctrl or Alt the press is the key command's
+        for f in [Focus::PianoRoll, Focus::Score] {
+            for k in [Key::P, Key::E, Key::M, Key::R, Key::S] {
+                for m in [ctrl, Modifiers::ALT] {
+                    assert!(commands_for(k, m, f).iter().all(|c| !is_tool(c)), "{f:?} {m:?} {k:?} picked a tool");
+                }
+            }
+            // (Shift+T is the Text Tool's letter, Shift+M MIDI Thru: neither is a Piano Roll tool)
+            assert!(commands_for(Key::M, shift, Focus::PianoRoll).iter().all(|c| !is_tool(c)));
+        }
+        // every Piano Roll tool with a letter is reachable by it alone
+        for t in crate::edit::Tool::PIANO_ROLL {
+            let k = t.key();
+            if k.is_empty() || k == "T" {
+                continue;
+            }
+            let key = Key::from_name(k).unwrap();
+            let got = commands_for(key, none, Focus::PianoRoll);
+            // (Q is the editor's own Quantize; the Quantize Tool stays T then Q)
+            if t == crate::edit::Tool::Quantize {
+                assert_eq!(got.first(), Some(&"Quantize Selected Regions/Cells/Events"));
+                continue;
+            }
+            assert_eq!(got.first(), Some(&t.name()), "{k} in the Piano Roll");
+        }
+    }
+
+    /// Non-U.S. layouts (issue 5): a symbol's key matches by its label, Shift or not ("+" is
+    /// Shift+4 on a Turkish keyboard); learnt specs don't carry that Shift.
+    #[test]
+    fn symbols_match_by_label() {
+        let b = Binding { area: "Global Commands".into(), command: "X".into(), key: Key::Plus, cmd: true, alt: false, shift: false, ctrl: false, spec: "⌘+".into(), lead: false };
+        assert!(b.presses(Key::Plus, Press { ctrl: true, alt: false, shift: true }));
+        assert!(b.presses(Key::Plus, Press { ctrl: true, alt: false, shift: false }));
+        assert!(!b.presses(Key::Plus, Press { ctrl: false, alt: false, shift: true }));
+        assert_eq!(spec_of(Key::Plus, Modifiers::COMMAND | Modifiers::SHIFT).as_deref(), Some("⌘+"));
+        assert_eq!(spec_of(Key::Questionmark, Modifiers::SHIFT).as_deref(), Some("?"));
+        // (letters keep their Shift)
+        assert_eq!(spec_of(Key::K, Modifiers::SHIFT).as_deref(), Some("⇧K"));
+        // Ctrl and "+" (any layout) is the interface size: a bound press
+        assert!(is_bound(Key::Plus, Modifiers::COMMAND | Modifiers::SHIFT));
+        assert!(is_bound(Key::Space, Modifiers::NONE));
     }
 }

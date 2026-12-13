@@ -521,6 +521,86 @@ fn more(app: &mut App, ctx: &egui::Context, what: &str) {
     }
 }
 
+/// Ctrl, Shift, Alt, Super and the lock keys on their own (egui reports them as keys): never a
+/// key command by themselves, so learning waits for the key they go with.
+pub fn is_modifier(key: egui::Key) -> bool {
+    use egui::Key as K;
+    matches!(key, K::ShiftLeft | K::ShiftRight | K::ControlLeft | K::ControlRight | K::AltLeft | K::AltRight | K::SuperLeft | K::SuperRight | K::CapsLock | K::NumLock | K::ScrollLock)
+}
+
+/// The window waits for a key: Learn by Key Label / Position, or the Pressed view (unless its
+/// search field is being typed in).
+fn waiting(app: &App) -> bool {
+    let s = &app.keycmds;
+    s.open && s.conflict.is_none() && s.save_as.is_none() && (matches!(s.learn, Some(Learn::Label | Learn::Position)) || (s.learn.is_none() && s.filter == Filter::Pressed && !app.typing))
+}
+
+/// First thing each frame (App::ui, before anything reads the keys): while the window waits for
+/// a key, the press is taken here and learnt, so no key command, menu shortcut, musical typing or
+/// Play Surface acts on it (Ctrl+S saved instead of being learnt). Otherwise, when no text field
+/// is being edited, the character a key command's press also typed (Alt+/ sends "/") is dropped,
+/// keeping the press for the key commands: a field a command opens never gets it.
+pub fn begin_frame(app: &mut App, ctx: &egui::Context) {
+    if waiting(app) {
+        if let Some((key, m, physical)) = ctx.input_mut(|i| take_press(&mut i.events)) {
+            key_press(app, key, m, physical);
+        }
+        return;
+    }
+    if !app.typing {
+        ctx.input_mut(|i| drop_shortcut_text(&mut i.events, keymap::is_bound));
+    }
+}
+
+/// The first key press among `events` that isn't a modifier alone (with its modifiers and the
+/// key where it sits); every press and typed character is taken so nothing else acts on them.
+/// Releases stay (a note held on the Play Surface still ends).
+pub fn take_press(events: &mut Vec<egui::Event>) -> Option<(egui::Key, egui::Modifiers, Option<egui::Key>)> {
+    let mut out = None;
+    let mut clip = None;
+    events.retain(|e| match e {
+        egui::Event::Key { key, pressed: true, modifiers, physical_key, .. } => {
+            if out.is_none() && !is_modifier(*key) {
+                out = Some((*key, *modifiers, *physical_key));
+            }
+            false
+        }
+        // (Ctrl+C / X / V may come only as these)
+        egui::Event::Copy => {
+            clip = clip.or(Some(egui::Key::C));
+            false
+        }
+        egui::Event::Cut => {
+            clip = clip.or(Some(egui::Key::X));
+            false
+        }
+        egui::Event::Paste(_) => {
+            clip = clip.or(Some(egui::Key::V));
+            false
+        }
+        egui::Event::Text(_) => false,
+        _ => true,
+    });
+    out.or(clip.map(|k| (k, egui::Modifiers::COMMAND, Some(k))))
+}
+
+/// Removes the character typed by each press `bound` says runs a key command (the Text event
+/// after its key event, before the next press).
+pub fn drop_shortcut_text(events: &mut Vec<egui::Event>, bound: impl Fn(egui::Key, egui::Modifiers) -> bool) {
+    let mut k = 0;
+    while k < events.len() {
+        if let egui::Event::Key { key, pressed: true, modifiers, .. } = &events[k]
+            && bound(*key, *modifiers)
+        {
+            let next_key = events[k + 1..].iter().position(|e| matches!(e, egui::Event::Key { pressed: true, .. })).map_or(events.len(), |n| k + 1 + n);
+            if let Some(t) = events[k + 1..next_key].iter().position(|e| matches!(e, egui::Event::Text(_))) {
+                events.remove(k + 1 + t);
+            }
+        }
+        k += 1;
+    }
+}
+
 /// Keys while the window is open: learning takes the next key (with any modifiers), Pressed lists
 /// the commands on it, ↑ ↓ move the selection; the window keeps them from running commands.
 pub fn key_press(app: &mut App, key: egui::Key, m: egui::Modifiers, physical: Option<egui::Key>) -> bool {
@@ -529,6 +609,10 @@ pub fn key_press(app: &mut App, key: egui::Key, m: egui::Modifiers, physical: Op
         return false;
     }
     if s.conflict.is_some() || s.save_as.is_some() {
+        return true;
+    }
+    // (a modifier on its own: wait for the key it goes with)
+    if is_modifier(key) {
         return true;
     }
     if let Some(l) = s.learn {
@@ -1093,6 +1177,61 @@ mod tests {
         assert!(Set::from_text("not a set").is_none());
         // clipboard: tab-separated, a row per command
         assert_eq!(a.clipboard_text(&[rec]).lines().nth(1).unwrap(), "Global Commands\tRecord\t⌥⇧R\t");
+    }
+
+    fn press(key: egui::Key, m: egui::Modifiers) -> egui::Event {
+        egui::Event::Key { key, physical_key: Some(key), pressed: true, repeat: false, modifiers: m }
+    }
+
+    /// Learn by Key Label (issue 5): Ctrl pressed alone isn't learnt (egui reports it as a key);
+    /// the key with it is, taken at the frame's start so no key command (Ctrl+S: Save) acts on
+    /// it, and its typed character goes too.
+    #[test]
+    fn learning_waits_for_the_real_key_and_takes_it_first() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let all = keymap::all_commands();
+        let play = all.iter().position(|c| c.0 == "Global Commands" && c.1 == "Play or Stop").unwrap();
+        app.keycmds.open = true;
+        app.keycmds.selected = vec![play];
+        app.keycmds.learn = Some(Learn::Label);
+        let ctrl = egui::Modifiers::COMMAND;
+        let shift = egui::Modifiers::SHIFT;
+        // a modifier alone: still learning, nothing taken as the key
+        let mut out = ctx.run_ui(egui::RawInput { events: vec![press(egui::Key::ShiftLeft, shift), press(egui::Key::ControlLeft, ctrl)], ..Default::default() }, |ui| {
+            begin_frame(&mut app, ui.ctx());
+        });
+        out.textures_delta.clear();
+        assert_eq!(app.keycmds.learn, Some(Learn::Label), "Shift and Ctrl alone wait for the key");
+        assert!(app.keycmds.conflict.is_none());
+        // Ctrl, then Ctrl+S (Save's key): learnt (it asks first, Save has it), and gone from input
+        let events = vec![press(egui::Key::ControlLeft, ctrl), press(egui::Key::S, ctrl), egui::Event::Text("s".into())];
+        let mut left = Vec::new();
+        let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
+            begin_frame(&mut app, ui.ctx());
+            left = ui.ctx().input(|i| i.events.iter().filter(|e| matches!(e, egui::Event::Key { pressed: true, .. } | egui::Event::Text(_))).cloned().collect());
+        });
+        out.textures_delta.clear();
+        assert!(left.is_empty(), "the press and its character were taken: {left:?}");
+        assert_eq!(app.keycmds.conflict.as_ref().map(|c| c.spec.as_str()), Some("⌘S"), "Ctrl+S was learnt, not Ctrl");
+        assert_eq!(app.keycmds.learn, None);
+    }
+
+    /// A key command's press doesn't also type its character (Alt+/ sends "/"): dropped at the
+    /// frame's start, the press kept; plain typing after it stays.
+    #[test]
+    fn shortcut_presses_type_nothing() {
+        let alt = egui::Modifiers::ALT;
+        let mut events = vec![press(egui::Key::Slash, alt), egui::Event::Text("/".into()), press(egui::Key::A, egui::Modifiers::NONE), egui::Event::Text("a".into())];
+        drop_shortcut_text(&mut events, |k, m| k == egui::Key::Slash && m.alt);
+        let texts: Vec<_> = events.iter().filter_map(|e| if let egui::Event::Text(t) = e { Some(t.as_str()) } else { None }).collect();
+        assert_eq!(texts, vec!["a"]);
+        assert_eq!(events.len(), 3, "both presses stay for the key commands");
+        // modifiers alone are never a key
+        assert!(is_modifier(egui::Key::ControlLeft) && is_modifier(egui::Key::SuperRight) && !is_modifier(egui::Key::K));
+        let mut ev = vec![press(egui::Key::AltLeft, alt), egui::Event::Text("x".into())];
+        assert_eq!(take_press(&mut ev), None);
+        assert!(ev.is_empty());
     }
 
     #[test]
