@@ -245,11 +245,17 @@ pub struct PartState {
     pub ph: [f32; 2],
     /// Smear with Phase off: the voice lines the partials' phases up.
     pub lock_phase: bool,
+    /// The levels (left, right) each partial played at the end of the last block, so the next
+    /// block ramps from them; `primed` false: none yet (the first block plays at its own levels);
+    /// `prev_n`: partials up to here may still be sounding.
+    pub prev: [[f32; NP]; 2],
+    pub primed: bool,
+    pub prev_n: usize,
 }
 
 impl Default for PartState {
     fn default() -> Self {
-        PartState { t: 0.0, seed: 1, anoise: [(1.0, 1.0); NP], pnoise: [(0.0, 0.0); NP], acc: 0.0, pacc: 0.0, hold: [[0.0; NP]; 2], env: [[0.0; NP]; 2], ph: [0.0; 2], lock_phase: false }
+        PartState { t: 0.0, seed: 1, anoise: [(1.0, 1.0); NP], pnoise: [(0.0, 0.0); NP], acc: 0.0, pacc: 0.0, hold: [[0.0; NP]; 2], env: [[0.0; NP]; 2], ph: [0.0; 2], lock_phase: false, prev: [[0.0; NP]; 2], primed: false, prev_n: 0 }
     }
 }
 
