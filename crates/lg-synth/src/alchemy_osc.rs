@@ -388,6 +388,51 @@ impl SpecIfft {
     }
 }
 
+/// Phase locking for spectral data: the partials (bins) `0..n` split at the level valleys into
+/// regions around each peak; a tonal bin in a peak's region playing within 0.5 % (or 8 Hz) of
+/// the peak's frequency (bins without measured frequencies sit 86 Hz apart and never are) is the same tone leaking into its neighbour: it takes the peak's
+/// frequency and phase, and the region's locked levels are scaled so their coherent sum has the
+/// power they had apart.
+pub fn lock_peaks(n: usize, amp: &mut [f32; NP], freq: &mut [f32; NP], noisy: &[bool; NP], ph: &mut [f32; NP]) {
+    let n = n.min(NP);
+    let mut lo = 0;
+    while lo < n {
+        // the region: up to the next valley after a peak
+        let mut p = lo;
+        let mut k = lo;
+        while k + 1 < n && amp[k + 1] >= amp[k] {
+            k += 1;
+        }
+        p = p.max(k);
+        while k + 1 < n && amp[k + 1] < amp[k] {
+            k += 1;
+        }
+        let hi = k;
+        if amp[p] > 2e-4 && !noisy[p] {
+            let fp = freq[p];
+            let tol = (fp * 0.005).max(8.0);
+            let (mut pow, mut sum) = (0.0f32, 0.0f32);
+            for j in lo..=hi {
+                if amp[j] > 2e-4 && !noisy[j] && (freq[j] - fp).abs() < tol {
+                    pow += amp[j] * amp[j];
+                    sum += amp[j];
+                }
+            }
+            if sum > amp[p] {
+                let g = pow.sqrt() / sum;
+                for j in lo..=hi {
+                    if amp[j] > 2e-4 && !noisy[j] && (freq[j] - fp).abs() < tol {
+                        amp[j] *= g;
+                        freq[j] = fp;
+                        ph[j] = ph[p];
+                    }
+                }
+            }
+        }
+        lo = hi + 1;
+    }
+}
+
 /// Warms the FFT plans (call off the audio thread).
 pub fn warm(rate: f32) {
     let _ = Plan::get(ifft_size(rate));

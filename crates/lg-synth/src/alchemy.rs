@@ -360,8 +360,9 @@ struct SrcState {
     brown: f32,
     nlo: [dsp::OnePole; 2],
     nhi: [dsp::OnePole; 2],
-    /// The spectral element's inverse-FFT overlap-add (alchemy_osc).
+    /// The spectral element's inverse-FFT overlap-add (alchemy_osc) and its analysed columns.
     ifft: crate::alchemy_osc::SpecIfft,
+    pv: crate::alchemy_mdata::PvCache,
 }
 
 impl Default for SrcState {
@@ -391,6 +392,7 @@ impl Default for SrcState {
             nlo: Default::default(),
             nhi: Default::default(),
             ifft: Default::default(),
+            pv: Default::default(),
         }
     }
 }
@@ -913,7 +915,7 @@ impl Voice<AlchShared> for AlchVoice {
                             cfg.pvar = 1.0;
                             // played by inverse FFT: analysed bins at their measured frequencies
                             if paths.spectral_ifft && spectral {
-                                md::refine_spec(&parts, &mm, at, &mut bq, &mut noisy);
+                                md::refine_spec(&parts, &mm, at, &mut bq, &mut noisy, &mut st.pv);
                             }
                         }
                         if let Some(Part { data: Data::Add(d), .. }) = &heavy
@@ -989,6 +991,13 @@ impl Voice<AlchShared> for AlchVoice {
                     br[..n].fill(0.0);
                     if ifft {
                         use crate::alchemy_osc::IPart;
+                        // analysed data: the bins around a spectral peak that play its frequency
+                        // are one tone seen through several bins; they take the peak's phase
+                        // (phase locking), so a harmonic handed from bin to bin in a vibrato or
+                        // glide stays one coherent line; their levels keep the group's power
+                        if has && is_spec && !noise_mode {
+                            crate::alchemy_osc::lock_peaks(used, &mut pa, &mut pf, &noisy, &mut st.ph);
+                        }
                         let mut ip = [IPart::default(); NP];
                         let mut m = 0;
                         for k in 0..used {
