@@ -115,7 +115,21 @@ mod imp {
                 &format!("uint32:{p}"),
             ]))
         };
-        (busctl() || dbus_send()) && is_realtime(tid)
+        // (in the Flatpak the system bus's rtkit is out of reach and busctl isn't there: the desktop's
+        // Realtime portal asks rtkit for it, with the sandbox's process and thread ids)
+        let portal = || {
+            quiet(Command::new("dbus-send").args([
+                "--session",
+                "--print-reply",
+                "--dest=org.freedesktop.portal.Desktop",
+                "/org/freedesktop/portal/desktop",
+                "org.freedesktop.portal.Realtime.MakeThreadRealtimeWithPID",
+                &format!("uint64:{pid}"),
+                &format!("uint64:{t}"),
+                &format!("uint32:{p}"),
+            ]))
+        };
+        (busctl() || dbus_send() || portal()) && is_realtime(tid)
     }
 
     /// Makes thread `tid` (of this process) real-time; may block (rtkit's round trip), so never

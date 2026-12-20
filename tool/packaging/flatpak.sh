@@ -2,15 +2,19 @@
 # Echoes Pro Studio as a Flatpak: flatpak.sh <version> <bramble-studio binary> <repo folder> <out.flatpak>
 #
 # Wraps the Linux build's program (built on Ubuntu 22.04) for the org.freedesktop.Platform runtime,
-# which has everything it calls (ffmpeg with MP3 and AAC, curl, tar, unzip). Exports it into the
+# which has everything it calls (ffmpeg with MP3 and AAC, curl, tar, unzip) except lilv for LV2,
+# bundled below. Exports it into the
 # Flatpak repository <repo folder> (made if missing), signed when FLATPAK_GPG_KEY names a key in
 # FLATPAK_GPG_HOME, and writes a single-file bundle whose updates come from that repository
 # (FLATPAK_REPO_URL). Needs flatpak and the runtime installed; no flatpak-builder or SDK.
 # Run from the repository's root.
 #
-# Sandbox: sound (PulseAudio/PipeWire), MIDI and audio devices, the graphics card, the network (the
-# sound library and update checks), and the Music, Documents and Downloads folders. Other folders open
-# through the file chooser; Flatseal or `flatpak override` changes any of it.
+# Sandbox: sound (PulseAudio/PipeWire), MIDI and audio devices, the graphics card, X11 as well as
+# Wayland (plug-in editors are X11 windows), the network (the sound library and update checks), the
+# Music, Documents and Downloads folders, Echoes' own settings and sound library folders (shared with
+# the AppImage and .deb), and read-only: the plug-in folders (~/.lv2, ~/.vst3, ~/.clap, ~/.ladspa)
+# and the system's (host-os, seen under /run/host). Other folders open through the file chooser;
+# Flatseal or `flatpak override` changes any of it.
 set -eu
 RUNTIME=26.08
 ID=io.github.bramble_apps.EchoesProStudio
@@ -27,6 +31,14 @@ for s in 16 24 32 48 64 128 256 512; do
   f=crates/lg-app/data/icons/studio-$s.png
   [ -f "$f" ] && install -Dm644 "$f" "$d/app/files/share/icons/hicolor/${s}x$s/apps/$ID.png"
 done
+# (LV2 plug-ins load through lilv, which the runtime lacks: the build machine's, with serd, sord,
+# sratom and zix, in /app/lib, where the app finds it)
+lilv=$(ldconfig -p | awk '/liblilv-0.so.0 / && /x86-64/ {print $NF; exit}')
+[ -n "$lilv" ] || { echo "liblilv-0.so.0 not installed (apt install liblilv-0-0)"; exit 1; }
+mkdir -p "$d/app/files/lib"
+for lib in "$lilv" $(ldd "$lilv" | awk '/lib(serd|sord|sratom|zix)-/ {print $3}'); do
+  cp -L "$lib" "$d/app/files/lib/$(basename "$lib")"
+done
 mkdir -p "$d/app/files/share/mime/packages"
 cat > "$d/app/files/share/mime/packages/$ID.xml" <<MIME
 <?xml version="1.0" encoding="UTF-8"?>
@@ -38,9 +50,11 @@ cat > "$d/app/files/share/mime/packages/$ID.xml" <<MIME
 </mime-info>
 MIME
 flatpak build-finish "$d/app" --command=bramble-studio \
-  --share=ipc --socket=wayland --socket=fallback-x11 --device=all \
+  --share=ipc --socket=wayland --socket=x11 --device=all \
   --socket=pulseaudio --share=network \
-  --filesystem=xdg-music --filesystem=xdg-documents --filesystem=xdg-download
+  --filesystem=xdg-music --filesystem=xdg-documents --filesystem=xdg-download \
+  --filesystem=~/.config/bramble-studio:create --filesystem=~/.local/share/bramble-studio:create --filesystem=xdg-data/Trash \
+  --filesystem=~/.lv2:ro --filesystem=~/.vst3:ro --filesystem=~/.clap:ro --filesystem=~/.ladspa:ro --filesystem=host-os:ro
 sign=""
 [ -n "${FLATPAK_GPG_KEY:-}" ] && sign="--gpg-sign=$FLATPAK_GPG_KEY --gpg-homedir=${FLATPAK_GPG_HOME:-$HOME/.gnupg}"
 # shellcheck disable=SC2086

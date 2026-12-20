@@ -95,6 +95,11 @@ pub fn folders(f: Format) -> Vec<PathBuf> {
         }
     }
     v.extend(env_list("LG_PLUGIN_PATH"));
+    // (in the Flatpak the system's own folders are under /run/host, read-only: host-os)
+    if in_flatpak() {
+        let host: Vec<PathBuf> = v.iter().filter(|p| p.starts_with("/usr")).map(|p| Path::new("/run/host").join(p.strip_prefix("/").unwrap_or(p))).collect();
+        v.extend(host);
+    }
     let mut seen = HashSet::new();
     v.retain(|p| seen.insert(p.clone()));
     v
@@ -149,6 +154,11 @@ fn mtime(p: &Path) -> u64 {
         }
     }
     m
+}
+
+/// Running inside the Flatpak (its sandbox has /.flatpak-info).
+pub fn in_flatpak() -> bool {
+    std::env::var_os("FLATPAK_ID").is_some() || Path::new("/.flatpak-info").exists()
 }
 
 fn config_dir() -> Option<PathBuf> {
@@ -228,7 +238,9 @@ pub fn cache_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("LG_PLUGIN_CACHE") {
         return Some(PathBuf::from(p));
     }
-    Some(config_dir()?.join("plug-ins.txt"))
+    // (the Flatpak finds the system's plug-ins under /run/host: its own list, so the paths of the
+    // AppImage's or .deb's scan and its own never mix)
+    Some(config_dir()?.join(if in_flatpak() { "plug-ins-flatpak.txt" } else { "plug-ins.txt" }))
 }
 
 pub fn load_cache() -> Vec<Entry> {

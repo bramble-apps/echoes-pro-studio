@@ -1180,8 +1180,8 @@ impl Drop for Vst3Plugin {
     }
 }
 
-/// Every audio plug-in class in a bundle, each made once to read its buses, parameters,
-/// latency and editor (the scan, in its own process).
+/// Every audio plug-in class in a bundle, each made once to read its buses, parameters
+/// and latency (the scan, in its own process).
 pub fn describe(path: &Path) -> Result<Vec<PluginInfo>, String> {
     let m = module(path)?;
     let mut out = Vec::new();
@@ -1209,11 +1209,10 @@ pub fn describe(path: &Path) -> Result<Vec<PluginInfo>, String> {
             let id = hex(&ci.cid);
             let kind = if sub.split('|').any(|s| s == "Instrument") { Kind::Instrument } else { Kind::Effect };
             let p = Vst3Plugin::open(path, &id, 48000.0)?;
-            let has_editor = p.controller.as_ref().is_some_and(|c| {
-                let v = c.createView(ViewType::kEditor);
-                drop(ComPtr::<IPlugView>::from_raw(v));
-                !v.is_null()
-            });
+            // (not by making its view: some, e.g. LSP's, open an X display and a GL context
+            // for each, which for a bundle of ~200 took the scan past its time limit; the
+            // same answer as Vst3Plugin::has_editor)
+            let has_editor = p.controller.is_some();
             out.push(PluginInfo { format: Format::Vst3, id, name: cchars(&ci.name), vendor, version, kind, category: sub, path: path.to_path_buf(), inputs: p.in_counts.first().copied().unwrap_or(0).max(0) as u32, outputs: p.out_counts.first().copied().unwrap_or(0).max(0) as u32, params: p.infos.iter().filter(|x| !x.hidden).count() as u32, latency: p.latency, has_editor });
         }
     }

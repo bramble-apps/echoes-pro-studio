@@ -40,7 +40,7 @@ jobs:
         timeout-minutes: 20
         run: |
           for i in 1 2 3 4 5; do
-            sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=5 install -y flatpak && break
+            sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=5 install -y flatpak liblilv-0-0 && break
             echo "attempt $i failed; retrying in 30 s"; sleep 30
           done
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

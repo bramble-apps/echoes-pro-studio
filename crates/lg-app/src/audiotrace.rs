@@ -11,7 +11,7 @@
 //! Off (the default) it costs a flag read per lock and per block.
 
 use crate::audio::Engine;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU32, AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, LockResult, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -36,6 +36,8 @@ struct Stats {
     overloads: AtomicU64,
     frames: AtomicU64,
     frame_max: AtomicU64,
+    /// The loudest output sample this second (f32 bits), to see that sound comes out.
+    peak: AtomicU32,
 }
 
 fn stats() -> &'static Stats {
@@ -47,6 +49,30 @@ static TOTALS: OnceLock<Mutex<[u64; 6]>> = OnceLock::new();
 
 /// One block on the audio thread: the wait for the lock, its render, its length (µs) and the
 /// time owed after it.
+/// LG_AUDIO_TRACE_TONE=1: a quiet 440 Hz tone added to every stereo block, so a check can hear the
+/// way from the engine to the sound system (a sandbox, a device) without a project that plays.
+pub fn tone(buf: &mut [f32], rate: u32) {
+    static ON: OnceLock<bool> = OnceLock::new();
+    if !*ON.get_or_init(|| std::env::var_os("LG_AUDIO_TRACE_TONE").is_some()) {
+        return;
+    }
+    static PHASE: AtomicU64 = AtomicU64::new(0);
+    let mut n = PHASE.load(Relaxed);
+    for f in buf.chunks_mut(2) {
+        let x = 0.2 * (std::f64::consts::TAU * 440.0 * n as f64 / rate.max(1) as f64).sin() as f32;
+        for c in f {
+            *c += x;
+        }
+        n += 1;
+    }
+    PHASE.store(n, Relaxed);
+}
+
+/// A rendered block's loudest sample (the output level in the per-second line).
+pub fn peak(x: f32) {
+    stats().peak.fetch_max(x.to_bits(), Relaxed);
+}
+
 pub fn block(wait: Duration, render: Duration, budget_us: u64, owed: u32, overload: bool) {
     let s = stats();
     let (w, r) = (wait.as_micros() as u64, render.as_micros() as u64);
@@ -204,8 +230,9 @@ pub fn start() {
             }
             let _ = writeln!(
                 out,
-                "t{:>4}s blocks {blocks} late {late} | lock wait max {:.2}ms avg {:.0}us >=1ms {w1} | render max {:.2}ms avg {:.0}us | callbacks {cb} late {cbl} worst +{:.2}ms | owed max {:.1}ms overloads {ov} | ui frames {fr} max {:.1}ms | holds: {}",
+                "t{:>4}s peak {:.3} blocks {blocks} late {late} | lock wait max {:.2}ms avg {:.0}us >=1ms {w1} | render max {:.2}ms avg {:.0}us | callbacks {cb} late {cbl} worst +{:.2}ms | owed max {:.1}ms overloads {ov} | ui frames {fr} max {:.1}ms | holds: {}",
                 t_start.elapsed().as_secs(),
+                f32::from_bits(stats().peak.swap(0, Relaxed)),
                 wmax as f64 / 1e3,
                 wsum as f64 / blocks.max(1) as f64,
                 rmax as f64 / 1e3,

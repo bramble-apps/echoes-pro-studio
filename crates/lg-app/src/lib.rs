@@ -518,7 +518,26 @@ fn isolate_config() {
     ISOLATED.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// In the Flatpak: settings, the sound library, templates and recordings in the same folders as
+/// the AppImage's and the .deb's (~/.config/bramble-studio, ~/.local/share/bramble-studio, which the
+/// sandbox is given), not the sandbox's own, so switching keeps everything and the 2.1 GB library
+/// isn't downloaded twice.
+fn flatpak_folders() {
+    if std::env::var_os("FLATPAK_ID").is_none() {
+        return;
+    }
+    let Some(home) = std::env::var_os("HOME").map(std::path::PathBuf::from) else { return };
+    let host = |name: &str, dflt: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(std::path::PathBuf::from).unwrap_or_else(|| home.join(dflt));
+    let (config, data) = (host("HOST_XDG_CONFIG_HOME", ".config"), host("HOST_XDG_DATA_HOME", ".local/share"));
+    // (start of main, before any thread)
+    unsafe {
+        std::env::set_var("XDG_CONFIG_HOME", config);
+        std::env::set_var("XDG_DATA_HOME", data);
+    }
+}
+
 pub fn run() -> eframe::Result {
+    flatpak_folders();
     isolate_config();
     kn_ui::windows_folders();
     // (update checks: the app's own pre-releases on GitHub; never from a test run: LG_SNAP,

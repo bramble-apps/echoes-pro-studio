@@ -1816,6 +1816,8 @@ impl Iterator for Stream {
             let playing = e.playing;
             crate::settings8::rendered(&mut e.ext, t0.elapsed().as_secs_f64(), budget, playing);
             if crate::audiotrace::on() {
+                crate::audiotrace::tone(&mut self.buf, crate::audio::rate());
+                crate::audiotrace::peak(self.buf.iter().fold(0.0f32, |m, x| m.max(x.abs())));
                 let (owed, overload) = (e.ext.over, e.ext.overload);
                 drop(e);
                 self.trace(t0, t1, budget, owed, overload);

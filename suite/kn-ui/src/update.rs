@@ -806,7 +806,7 @@ fn secondary(ui: &mut egui::Ui, label: &str) -> bool {
 /// What Update will do, in a sentence.
 fn plan(install: &Install, name: &str) -> String {
     match install {
-        Install::Flatpak(_) => "Update installs it through Flatpak.".into(),
+        Install::Flatpak(_) => "Update opens your software centre, where Flatpaks are updated.".into(),
         Install::Snap(_) => "Update asks the Snap Store for it (snaps also update by themselves).".into(),
         Install::Dev => format!("This is a development build of {name}, so it doesn't update itself: pull the latest code and rebuild."),
         Install::AppImage(p) => format!("Update downloads the new AppImage and puts it in place of {}.", p.display()),
@@ -1121,8 +1121,14 @@ fn run_update(info: &AppInfo, install: &Install, rel: &Release) -> Result<(Strin
     match install {
         Install::Flatpak(id) => {
             // inside the sandbox flatpak runs on the host through flatpak-spawn
-            let out = quiet(Command::new("flatpak-spawn").args(["--host", "flatpak", "update", "-y", "--noninteractive", id]))
-                .or_else(|_| quiet(Command::new("flatpak").args(["update", "-y", "--noninteractive", id])))?;
+            // (a sandbox without permission to run flatpak on the host, as ours ship: the software
+            // centre's page for the app, opened through the portal, has the Update button)
+            let host = quiet(Command::new("flatpak-spawn").args(["--host", "true"])).is_ok_and(|o| o.status.success());
+            if !host {
+                let _ = crate::open_command(format!("appstream://{id}")).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+                return Err(format!("Flatpaks update through your software centre: choose Update on {}'s page there. Or run “flatpak update {id}” in a terminal.", info.name));
+            }
+            let out = quiet(Command::new("flatpak-spawn").args(["--host", "flatpak", "update", "-y", "--noninteractive", id]))?;
             if !out.status.success() {
                 return Err(format!("Flatpak couldn't update {}. You can run “flatpak update {id}” in a terminal, or use your software centre.", info.name));
             }
