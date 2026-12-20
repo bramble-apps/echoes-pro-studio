@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Echoes Pro Studio
+GenericName=Music production
+Comment=Opens your Logic Pro and GarageBand projects
+Exec=bramble-studio %F
+Icon=io.github.bramble_apps.EchoesProStudio
+Terminal=false
+Categories=AudioVideo;Audio;Midi;Sequencer;Music;
+MimeType=application/x-logicx;
+StartupWMClass=io.github.bramble_apps.EchoesProStudio

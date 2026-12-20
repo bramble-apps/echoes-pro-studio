@@ -70,6 +70,7 @@
 | System | File |
 |---|---|
 | Debian, Ubuntu, Mint | `echoes-pro-studio_<version>_amd64.deb` from the [apt release](https://github.com/bramble-apps/echoes-pro-studio/releases/tag/apt): open it, or `sudo apt install ./echoes-pro-studio_*_amd64.deb`. New versions then come with system updates |
+| Flatpak (any distro) | `flatpak install --user https://bramble-apps.github.io/echoes-pro-studio/echoes-pro-studio.flatpakref`, or open that file in your software centre. New versions then come with `flatpak update` and your software centre. It can use your Music, Documents and Downloads folders, sound and MIDI devices and the network; change that with Flatseal or `flatpak override`. Plug-ins installed on the system aren't visible inside the Flatpak: use the .deb or AppImage for those |
 | Linux (any distro) | `Echoes-Pro-Studio-x86_64.AppImage`, or `Echoes-Pro-Studio-linux-x86_64.tar.gz` |
 | Windows 10/11 | `Echoes-Pro-Studio-windows-x86_64.zip`: unzip and run |
 | macOS (Apple Silicon) | `Echoes-Pro-Studio-macos-apple-silicon.zip` |
@@ -87,7 +88,7 @@ Every page of the Logic Pro user guide, split into facts and each one tested in 
 - Testing the Windows and Mac builds on real machines
 - Direct PipeWire and JACK audio on Linux
 - Smoother playback on big projects
-- Flatpak, .deb and .rpm packages
+- .rpm packages
 - Third-party plug-ins in their own process, so one that crashes can't take Echoes down
 - Audio Unit plug-ins on Mac, and a fuller Plug-in Manager
 - More of Logic's projects opening as made: Sampler instruments in patches, MIDI FX slots, the rarer plug-ins

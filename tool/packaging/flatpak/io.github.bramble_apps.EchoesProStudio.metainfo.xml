@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.bramble_apps.EchoesProStudio</id>
+  <name>Echoes Pro Studio</name>
+  <summary>Music production that opens your Logic Pro and GarageBand projects</summary>
+  <developer id="io.github.bramble_apps">
+    <name>Bramble Apps</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>Echoes Pro Studio is a free music production app. It opens .logicx and .band projects with their tracks, regions, instruments and mix, and saves them so they open back in Logic.</p>
+    <p>It is an alpha: many things work, some are still missing.</p>
+  </description>
+  <launchable type="desktop-id">io.github.bramble_apps.EchoesProStudio.desktop</launchable>
+  <url type="homepage">https://github.com/bramble-apps/echoes-pro-studio</url>
+  <url type="bugtracker">https://github.com/bramble-apps/echoes-pro-studio/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

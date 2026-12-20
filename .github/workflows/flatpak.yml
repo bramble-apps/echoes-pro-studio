@@ -1,0 +1,60 @@
+# The Flatpak: after a release's build, its signed Flatpak repository goes on GitHub Pages
+# (bramble-apps.github.io/echoes-pro-studio), where installed copies look for updates, and the bundle
+# and .flatpakref go on the release (tool/packaging/flatpak_publish.sh). Run by hand to publish a given
+# release again.
+name: Flatpak
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to publish (e.g. v0.1.11-alpha; empty = the newest)
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flatpak
+  cancel-in-progress: false
+
+jobs:
+  flatpak:
+    # (a tag's successful build, or by hand)
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flatpak and its runtime
+        timeout-minutes: 20
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=5 install -y flatpak && break
+            echo "attempt $i failed; retrying in 30 s"; sleep 30
+          done
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.freedesktop.Platform//26.08
+      - name: Build
+        run: |
+          if [ -z "$APT_SIGNING_KEY" ]; then echo "no APT_SIGNING_KEY secret"; exit 1; fi
+          tag="${{ inputs.tag }}"
+          [ -n "$tag" ] || tag="${{ github.event.workflow_run.head_branch }}"
+          [ -n "$tag" ] || tag=$(gh release list --exclude-drafts --limit 20 --json tagName --jq '[.[] | select(.tagName != "apt")][0].tagName')
+          echo "publishing $tag"
+          tool/packaging/flatpak_publish.sh "$tag" site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
