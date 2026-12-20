@@ -1668,7 +1668,22 @@ pub fn offline(app: &App) -> Option<crate::audio::Engine> {
         let e = app.engine.lock().ok()?;
         (e.tracks.clone(), e.auxes.clone(), e.track_out.clone(), e.track_bypass.clone(), e.master_inserts.clone(), e.master_bypass.clone(), e.compensate, e.param_auto.clone(), e.timeline.clone(), e.tempo, e.tempo_map.clone(), e.master, e.soundfont.clone())
     };
+    let (side_src, fx_side) = {
+        let e = app.engine.lock().ok()?;
+        (e.side_src.clone(), e.fx_side.clone())
+    };
     let mut e = crate::audio::Engine::new();
+    // (what playback has besides the tracks, as App::load_engine sets it: the bar for
+    // instruments that loop per bar, the strips' formats, pan modes, Stereo Out fader and
+    // frozen tracks, the regions' controllers (sustain pedal, pitch bend, modulation, volume)
+    // and MIDI FX, the Arpeggiators, Multi Output and side chains; without them a bounce
+    // sounded unlike playback, issue 20)
+    if let Some(p) = app.project.as_ref() {
+        e.beats_per_bar = p.signature.0.max(1) as u32;
+        e.bar_quarters = p.signature.0.max(1) as f64 * 4.0 / p.signature.1.max(1) as f64;
+    }
+    e.side_src = side_src;
+    e.fx_side = fx_side;
     e.tempo = tempo;
     e.tempo_map = map;
     e.tracks = tracks;
@@ -1681,6 +1696,14 @@ pub fn offline(app: &App) -> Option<crate::audio::Engine> {
     e.param_auto = pa;
     e.timeline = tl;
     e.master = master;
+    crate::mixengine::to_engine(app, &mut e);
+    // (monitoring settings are for what's played live, never the bounce)
+    e.ext.low_latency = false;
+    e.ext.dim = false;
+    crate::instfmt::to_engine(app, &mut e);
+    crate::multiout::to_engine(app, &mut e);
+    crate::midifx::to_engine(app, &mut e);
+    crate::arp::to_engine(app, &mut e);
     e.load_soundfont(sf.as_deref());
     s::to_engine(app, &mut e);
     Some(e)

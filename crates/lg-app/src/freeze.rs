@@ -294,6 +294,9 @@ pub fn job(app: &App, what: &What) -> Job {
     engine.tracks = prepare(tracks, what);
     apply_multi(&mut engine, what, &live_multi, &live_aux);
     engine.param_auto = param_auto;
+    // (the regions' controllers, sustain pedal and pitch bend among them, and the MIDI FX, as
+    // they play: issue 20)
+    crate::midifx::to_engine(app, &mut engine);
     // (the tracks' outputs: straight to the Stereo Out, without the Mixer's routing)
     engine.load_soundfont(sf.as_deref());
     Job { engine, from: what.from, to: what.to, tail_secs: what.tail_secs, until_silent: what.until_silent }

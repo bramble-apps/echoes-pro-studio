@@ -1720,6 +1720,27 @@ fn progress(app: &mut App, ctx: &egui::Context) {
 
 #[cfg(test)]
 mod tests {
+    /// Issue 20: the engine a bounce renders with has what playback has: the regions'
+    /// controllers (here a sustain pedal), the strips' settings and the time signature.
+    #[test]
+    fn the_bounce_engine_plays_as_playback() {
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none()).map(|r| (t, r))).unwrap();
+        app.project.as_mut().unwrap().tracks[t].regions[r].ext.events.push(lg_core::events::Control { kind: 0xB0, channel: 0, pos: 0, number: 64, value: 127 });
+        app.project.as_mut().unwrap().signature = (6, 8);
+        app.load_engine();
+        let (controls, strips, bq) = {
+            let e = app.engine.lock().unwrap();
+            (e.fx.controls.iter().map(|c| c.len()).collect::<Vec<_>>(), e.ext.tracks.len(), e.bar_quarters)
+        };
+        assert!(controls[t] > 0, "playback has the sustain pedal");
+        let off = crate::surround_ui::offline(&app).unwrap();
+        assert_eq!(off.fx.controls.iter().map(|c| c.len()).collect::<Vec<_>>(), controls, "the bounce has the regions' controllers");
+        assert_eq!(off.ext.tracks.len(), strips, "the bounce has the strips' settings");
+        assert_eq!(off.bar_quarters, bq);
+        assert!(!off.ext.low_latency && !off.ext.dim);
+    }
+
     #[test]
     fn mono_output_and_new_folder() {
         assert_eq!(mono_mix(&[1.0, 0.0], &[0.0, 1.0]), vec![0.5, 0.5]);

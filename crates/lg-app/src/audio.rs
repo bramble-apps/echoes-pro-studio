@@ -468,7 +468,9 @@ impl Engine {
                 self.sf = Some(sf);
                 self.soundfont = Some(p);
             }
-            Ok(None) => return,
+            // (no SoundFont: the instruments are still built; an engine made for a bounce got
+            // none, and its notes played the fallback beep, issue 20)
+            Ok(None) => {}
             Err(e) => self.error = Some(e),
         }
         self.program_changes();
