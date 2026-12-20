@@ -818,6 +818,11 @@ pub fn sustain_down(app: &App) -> Option<bool> {
     app.ps.wins.iter().find(|w| w.open).map(|w| w.rt.sustain_down)
 }
 
+/// The open Play Surface's octave (the C its note keys start at: Z / X).
+pub fn octave(app: &App) -> Option<u8> {
+    app.ps.wins.iter().find(|w| w.open).map(|w| w.s.octave_c)
+}
+
 /// Opens (or, open, closes) the Play Surface.
 pub fn command(app: &mut App, name: &str) -> bool {
     match name {
@@ -922,7 +927,12 @@ pub fn keys(app: &mut App, ctx: &egui::Context) -> Vec<egui::Key> {
             }
             continue;
         }
+        // (a held key's repeats: still the Play Surface's, so holding Tab as the sustain pedal
+        // never runs Tab's key command, Cycle Through Window Views, issue 5)
         if repeat {
+            if own_key(key) {
+                used.push(key);
+            }
             continue;
         }
         let ps = &mut app.ps.wins[w].s;
@@ -957,6 +967,13 @@ pub fn keys(app: &mut App, ctx: &egui::Context) -> Vec<egui::Key> {
         used.push(key);
     }
     used
+}
+
+/// The side controls' keys (besides the notes): Z / X octave, C / V velocity, Tab sustain, 1-8
+/// pitch bend and modulation.
+fn own_key(key: egui::Key) -> bool {
+    use egui::Key::*;
+    matches!(key, Z | X | C | V | Tab | Num1 | Num2 | Num3 | Num4 | Num5 | Num6 | Num7 | Num8)
 }
 
 /// Each frame: the drum pads' note repeat.

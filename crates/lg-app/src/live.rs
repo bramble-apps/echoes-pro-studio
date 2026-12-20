@@ -450,6 +450,10 @@ fn keys_frame(app: &mut App, ctx: &egui::Context, t: usize) -> Vec<egui::Key> {
             continue;
         }
         if !pressed || repeat {
+            // (a held key's repeats stay Musical Typing's: held Tab never cycles the key focus)
+            if repeat && matches!(key, egui::Key::Z | egui::Key::X | egui::Key::C | egui::Key::V | egui::Key::Tab | egui::Key::Num1 | egui::Key::Num2 | egui::Key::Num3 | egui::Key::Num4 | egui::Key::Num5 | egui::Key::Num6 | egui::Key::Num7 | egui::Key::Num8) {
+                used.push(key);
+            }
             if matches!(key, egui::Key::Num1 | egui::Key::Num2) && !pressed {
                 // (the bend springs back when the key is let go, as a wheel does)
                 app.live.bend = 0;
