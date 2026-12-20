@@ -519,7 +519,7 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
             if resp.hovered() && selected {
                 hovered_selected = true;
             }
-            let near_end = resp.hover_pos().is_some_and(|h| h.x > rect.max.x - 5.0 && rect.width() > 10.0);
+            let near_end = resp.hover_pos().and_then(|h| crate::pianoroll::note_edge(rect, h.x)) == Some(true);
             if resp.hovered() && matches!(tool, Tool::Pointer | Tool::Pencil) && near_end {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
             }
@@ -530,7 +530,10 @@ fn draw(app: &mut App, ui: &mut egui::Ui, area: Rect, regs: &[(usize, usize)]) {
             if resp.double_clicked() {
                 double = Some(id);
             } else if resp.clicked() || resp.drag_started() {
-                pressed = Some((id, resp.drag_started(), near_end, resp.interact_pointer_pos()));
+                // (where the button went down decides: issue 22)
+                let at = ui.input(|i| i.pointer.press_origin()).filter(|o| rect.expand(1.0).contains(*o)).or(resp.interact_pointer_pos());
+                let near_end = at.and_then(|p| crate::pianoroll::note_edge(rect, p.x)) == Some(true);
+                pressed = Some((id, resp.drag_started(), near_end, at));
             }
             if resp.drag_stopped() {
                 with(|m| {

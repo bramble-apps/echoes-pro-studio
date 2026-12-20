@@ -402,14 +402,16 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             app.selected_notes = vec![k];
         }
         crate::menus::context_menu(app, &resp, "pianoroll-note");
-        let near_end = resp.hover_pos().is_some_and(|h| h.x > r.max.x - 5.0 && r.width() > 10.0);
-        // (the left edge resizes too: the note's start moves, its end stays)
-        let near_start = !near_end && resp.hover_pos().is_some_and(|h| h.x < r.min.x + 5.0 && r.width() > 10.0);
-        if resp.hovered() && matches!(tool, Tool::Pointer | Tool::Pencil | Tool::Finger) && (near_end || near_start) {
+        // (the right edge resizes, the left edge too: the note's start moves, its end stays)
+        if resp.hovered() && matches!(tool, Tool::Pointer | Tool::Pencil | Tool::Finger) && resp.hover_pos().and_then(|h| note_edge(r, h.x)).is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
         }
         if resp.clicked() || resp.drag_started() {
-            pressed_note = Some((k, resp.drag_started(), resp.interact_pointer_pos(), near_end, near_start));
+            // (where the button went down decides, not where egui reports the drag a few points
+            // on, often already off the edge or the note: issue 22)
+            let at = ui.input(|i| i.pointer.press_origin()).filter(|o| r.expand(1.0).contains(*o)).or(resp.interact_pointer_pos());
+            let edge = at.and_then(|p| note_edge(r, p.x));
+            pressed_note = Some((k, resp.drag_started(), at, edge == Some(true), edge == Some(false)));
         }
         // a double-click: the note in the Event Float (Logic)
         if resp.double_clicked() && matches!(tool, Tool::Pointer | Tool::Pencil) {
@@ -526,6 +528,8 @@ fn show_linked(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             app.load_engine();
         }
     }
+    #[cfg(test)]
+    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("test-roll-note-rects"), note_rects.clone()));
     if let Some((k, drag, pp, near_end, near_start)) = pressed_note {
         let shift = ui.input(|i| i.modifiers.shift);
         if shift && !drag && matches!(tool, Tool::Pointer | Tool::Pencil | Tool::Velocity) {
@@ -1092,6 +1096,23 @@ pub fn pitch_with_deviation(now: u8, from: u8) -> String {
     if d == 0 { crate::app::note_name(now) } else { format!("{}  {d:+}", crate::app::note_name(now)) }
 }
 
+/// Which end of a note drawn at `r` a press at `x` grabs: `Some(true)` its end (the length),
+/// `Some(false)` its start (the start moves, the end stays), `None` its body (the note moves).
+/// 5 pt at each end, a third of a short note each, so a short note keeps a body to move it by.
+pub fn note_edge(r: Rect, x: f32) -> Option<bool> {
+    if r.width() < 6.0 {
+        return None;
+    }
+    let zone = (r.width() / 3.0).min(5.0);
+    if x >= r.max.x - zone {
+        Some(true)
+    } else if x <= r.min.x + zone {
+        Some(false)
+    } else {
+        None
+    }
+}
+
 /// A note resized at its left edge by `dt` ticks: the start moves, the end stays (at least a
 /// tick long, not before the song's start).
 pub fn left_resized(pos: u32, len: u32, dt: f32) -> (u32, u32) {
@@ -1510,6 +1531,26 @@ mod tests {
         assert!(super::quantize_stroke_end(&mut app, crate::edit::Tool::Quantize));
         let pos: Vec<u32> = app.project.as_ref().unwrap().tracks[0].regions[0].notes.iter().map(|n| n.pos).collect();
         assert_eq!(pos, vec![0, 480]);
+    }
+
+    #[test]
+    fn note_edges() {
+        use egui::{pos2, Rect};
+        // (issue 22: the press decides; a wide note: 5 pt at each end, the body between)
+        let r = Rect::from_min_max(pos2(100.0, 0.0), pos2(200.0, 10.0));
+        assert_eq!(super::note_edge(r, 198.0), Some(true));
+        assert_eq!(super::note_edge(r, 195.0), Some(true));
+        assert_eq!(super::note_edge(r, 102.0), Some(false));
+        assert_eq!(super::note_edge(r, 150.0), None);
+        assert_eq!(super::note_edge(r, 194.0), None);
+        // a short note: a third at each end, so it can still be moved by its middle
+        let s = Rect::from_min_max(pos2(100.0, 0.0), pos2(109.0, 10.0));
+        assert_eq!(super::note_edge(s, 108.0), Some(true));
+        assert_eq!(super::note_edge(s, 104.5), None);
+        assert_eq!(super::note_edge(s, 101.0), Some(false));
+        // too short for ends: it moves
+        let t = Rect::from_min_max(pos2(100.0, 0.0), pos2(104.0, 10.0));
+        assert_eq!(super::note_edge(t, 103.5), None);
     }
 
     #[test]
