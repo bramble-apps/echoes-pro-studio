@@ -23,7 +23,7 @@
 
 ![Echoes Pro Studio: Now that's logical](docs/banner.jpg)
 
-> **Alpha (0.1.11).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
+> **Alpha (0.1.12).** Expect rough edges, and keep a copy of projects you care about. Bug reports are very welcome.
 
 ## Features
 
@@ -70,7 +70,7 @@
 | System | File |
 |---|---|
 | Debian, Ubuntu, Mint | `echoes-pro-studio_<version>_amd64.deb` from the [apt release](https://github.com/bramble-apps/echoes-pro-studio/releases/tag/apt): open it, or `sudo apt install ./echoes-pro-studio_*_amd64.deb`. New versions then come with system updates |
-| Flatpak (any distro) | `flatpak install --user https://bramble-apps.github.io/echoes-pro-studio/echoes-pro-studio.flatpakref`, or open that file in your software centre. New versions then come with `flatpak update` and your software centre. It can use your Music, Documents and Downloads folders, sound and MIDI devices and the network; change that with Flatseal or `flatpak override`. Plug-ins installed on the system aren't visible inside the Flatpak: use the .deb or AppImage for those |
+| Flatpak (any distro) | `flatpak install --user https://bramble-apps.github.io/echoes-pro-studio/echoes-pro-studio.flatpakref`, or open that file in your software centre. New versions then come with `flatpak update` and your software centre. It can use your Music, Documents and Downloads folders, sound and MIDI devices, the network, and (read-only) your plug-in folders and the system's; change that with Flatseal or `flatpak override`. Settings and the sound library are shared with the .deb and AppImage. Windows plug-ins through yabridge need the .deb or AppImage |
 | Linux (any distro) | `Echoes-Pro-Studio-x86_64.AppImage`, or `Echoes-Pro-Studio-linux-x86_64.tar.gz` |
 | Windows 10/11 | `Echoes-Pro-Studio-windows-x86_64.zip`: unzip and run |
 | macOS (Apple Silicon) | `Echoes-Pro-Studio-macos-apple-silicon.zip` |
