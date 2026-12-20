@@ -1,6 +1,6 @@
 [package]
 name = "lg-dsp"
-version = "0.1.12-alpha"
+version = "0.1.13-alpha"
 edition = "2024"
 license = "GPL-3.0-only"
 
