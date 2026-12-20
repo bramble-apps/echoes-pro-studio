@@ -155,13 +155,17 @@ impl Snap {
 }
 
 impl eframe::App for Snap {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         if self.frames >= 3 {
             if let Some((m, ev)) = self.script.pop_front() {
                 raw.events.push(egui::Event::ModifiersChanged(m));
                 raw.events.extend(ev);
             }
         }
+        // (the app's own: Tab kept from egui's focus, focus left by a click dropped, right-button
+        // gestures; this wrapper is always in front of it, and without this the running app never
+        // had them, only the checks that call the app directly, issue 5)
+        eframe::App::raw_input_hook(&mut self.app, ctx, raw);
     }
 
     fn clear_color(&self, v: &egui::Visuals) -> [f32; 4] {
@@ -448,4 +452,22 @@ fn save_png(path: &std::path::Path, w: u32, h: u32, rgba: &[u8]) -> std::io::Res
     put(b"IDAT", &z);
     put(b"IEND", &[]);
     std::fs::write(path, out)
+}
+
+#[cfg(test)]
+mod tests {
+    /// The running app is always inside Snap: its input step reaches the app's own, so Tab is
+    /// kept from egui's focus there too (issue 5: before, only checks that called the app
+    /// directly had it, and in the app Tab moved the focus under the Play Surface).
+    #[test]
+    fn the_wrapper_passes_input_to_the_app() {
+        use eframe::App as _;
+        let ctx = egui::Context::default();
+        let mut snap = super::Snap::new(crate::tm::test_app());
+        let tab = egui::Event::Key { key: egui::Key::Tab, physical_key: Some(egui::Key::Tab), pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        let mut raw = egui::RawInput { events: vec![tab], ..Default::default() };
+        snap.raw_input_hook(&ctx, &mut raw);
+        assert!(raw.events.iter().all(|e| !matches!(e, egui::Event::Key { key: egui::Key::Tab, .. })), "Tab reached egui's focus step");
+        assert_eq!(snap.app.held_tabs.len(), 1, "Tab kept for the key commands and the Play Surface");
+    }
 }

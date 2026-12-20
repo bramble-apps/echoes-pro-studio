@@ -2730,6 +2730,26 @@ mod issue5_tests {
         assert_eq!(app.roll_tool, crate::edit::Tool::Pencil, "P picked the Pencil");
     }
 
+    /// T twice in the Piano Roll picks the Pointer, as in Logic (issue 5 on 0.1.12: "pressing
+    /// T twice doesn't select anything"), with another tool chosen before.
+    #[test]
+    fn t_then_t_in_the_piano_roll_picks_the_pointer() {
+        let ctx = egui::Context::default();
+        let mut app = crate::tm::test_app();
+        let (t, r) = app.project.as_ref().unwrap().tracks.iter().enumerate().find_map(|(t, tr)| tr.regions.iter().position(|g| g.audio.is_none()).map(|r| (t, r))).unwrap();
+        app.selected_track = Some(t);
+        app.selected_region = Some((t, r));
+        app.selected_regions = vec![(t, r)];
+        app.bottom = crate::app::Bottom::PianoRoll;
+        app.kf.area = crate::focus::Area::Editor;
+        app.roll_tool = crate::edit::Tool::Pencil;
+        std::mem::forget(ctx.run_ui(press(egui::Key::T), |ui| app.test_keys(ui.ctx())));
+        assert!(app.tool_menu_open, "T opens the Tool menu");
+        std::mem::forget(ctx.run_ui(press(egui::Key::T), |ui| app.test_keys(ui.ctx())));
+        assert!(!app.tool_menu_open, "the second T closed the menu");
+        assert_eq!(app.roll_tool, crate::edit::Tool::Pointer, "T T picked the Pointer");
+    }
+
     /// E in the Piano Roll is its Eraser (issue 5, 0.1.9: the reporter's tool keys); from the
     /// Tracks area E closes the Editors, as the toolbar's button says.
     #[test]
