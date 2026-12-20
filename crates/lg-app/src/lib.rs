@@ -20,6 +20,8 @@ pub mod allfiles;
 pub mod allfilters;
 pub mod lgpopover;
 pub mod app;
+#[cfg(test)]
+mod issue_checks;
 pub mod arp;
 pub mod arpzones;
 pub mod midifxviz;
