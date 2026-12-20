@@ -69,6 +69,7 @@
 
 | System | File |
 |---|---|
+| Debian, Ubuntu, Mint | `echoes-pro-studio_<version>_amd64.deb` from the [apt release](https://github.com/bramble-apps/echoes-pro-studio/releases/tag/apt): open it, or `sudo apt install ./echoes-pro-studio_*_amd64.deb`. New versions then come with system updates |
 | Linux (any distro) | `Echoes-Pro-Studio-x86_64.AppImage`, or `Echoes-Pro-Studio-linux-x86_64.tar.gz` |
 | Windows 10/11 | `Echoes-Pro-Studio-windows-x86_64.zip`: unzip and run |
 | macOS (Apple Silicon) | `Echoes-Pro-Studio-macos-apple-silicon.zip` |
