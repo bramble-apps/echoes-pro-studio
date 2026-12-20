@@ -1059,6 +1059,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                 return;
             }
         }
+        // (a region clicked: the marquee and any selected automation points go, as in Logic;
+        // Delete removed what the marquee left behind instead of the region, issue 21)
+        app.ta.regions.marquee = None;
+        app.ta.auto.sel = None;
         if !app.selected_regions.contains(&(t, r)) {
             app.selected_regions = vec![(t, r)];
         }
