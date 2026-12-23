@@ -18,7 +18,8 @@
   <a href="#feature-map">Feature map</a> •
   <a href="#planned">Planned</a> •
   <a href="#build">Build</a> •
-  <a href="https://github.com/bramble-apps/echoes-pro-studio/discussions">Discussions</a>
+  <a href="https://github.com/bramble-apps/echoes-pro-studio/discussions">Discussions</a> •
+  <a href="https://discord.gg/rauFYYYDTp">Discord</a>
 </p>
 
 ![Echoes Pro Studio: Now that's logical](docs/banner.jpg)
