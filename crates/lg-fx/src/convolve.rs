@@ -19,43 +19,56 @@ impl C {
 /// An in-place radix-2 FFT of a fixed size.
 pub struct Fft {
     n: usize,
-    tw: Vec<C>,
+    /// Unit-stride twiddles packed per butterfly stage (length n - 1).
+    tw_fwd: Vec<C>,
+    tw_inv: Vec<C>,
     rev: Vec<u32>,
 }
 
 impl Fft {
     pub fn new(n: usize) -> Fft {
         assert!(n.is_power_of_two());
-        let tw = (0..n / 2).map(|k| {
-            let a = -std::f64::consts::TAU * k as f64 / n as f64;
-            C { re: a.cos() as f32, im: a.sin() as f32 }
-        }).collect();
+        let mut tw_fwd = Vec::with_capacity(n.saturating_sub(1));
+        let mut tw_inv = Vec::with_capacity(n.saturating_sub(1));
+        let mut len = 2;
+        while len <= n {
+            let half = len / 2;
+            for k in 0..half {
+                let a = -std::f64::consts::TAU * k as f64 / len as f64;
+                let (s, c) = a.sin_cos();
+                tw_fwd.push(C { re: c as f32, im: s as f32 });
+                tw_inv.push(C { re: c as f32, im: -s as f32 });
+            }
+            len *= 2;
+        }
         let bits = n.trailing_zeros();
         let rev = (0..n as u32).map(|i| if bits == 0 { 0 } else { i.reverse_bits() >> (32 - bits) }).collect();
-        Fft { n, tw, rev }
+        Fft { n, tw_fwd, tw_inv, rev }
     }
 
     /// Forward (inverse = false) or inverse (unscaled) transform.
     pub fn run(&self, x: &mut [C], inverse: bool) {
         let n = self.n;
-        for i in 0..n {
-            let j = self.rev[i] as usize;
+        for (i, &rev) in self.rev.iter().enumerate().take(n) {
+            let j = rev as usize;
             if j > i {
                 x.swap(i, j);
             }
         }
-        let sign = if inverse { -1.0 } else { 1.0 };
+        let tw_all = if inverse { &self.tw_inv } else { &self.tw_fwd };
+        let mut tw_off = 0;
         let mut len = 2;
         while len <= n {
-            let step = n / len;
-            for s in (0..n).step_by(len) {
-                for k in 0..len / 2 {
-                    let mut w = self.tw[k * step];
-                    w.im *= sign;
-                    let a = x[s + k];
-                    let b = x[s + k + len / 2].mul(w);
-                    x[s + k] = C { re: a.re + b.re, im: a.im + b.im };
-                    x[s + k + len / 2] = C { re: a.re - b.re, im: a.im - b.im };
+            let half = len / 2;
+            let tw = &tw_all[tw_off..tw_off + half];
+            tw_off += half;
+            for chunk in x[..n].chunks_exact_mut(len) {
+                let (lo, hi) = chunk.split_at_mut(half);
+                for k in 0..half {
+                    let a = lo[k];
+                    let b = hi[k].mul(tw[k]);
+                    lo[k] = C { re: a.re + b.re, im: a.im + b.im };
+                    hi[k] = C { re: a.re - b.re, im: a.im - b.im };
                 }
             }
             len *= 2;
@@ -63,83 +76,208 @@ impl Fft {
     }
 }
 
-/// One level of uniformly partitioned convolution (overlap-save, FFT size 2B), for the taps
+/// Real-to-complex / complex-to-real transform of size 2B backed by a half-size complex FFT(B).
+struct RealFft {
+    b: usize,
+    fft: Fft,
+    /// W_{2B}^k = exp(-i * pi * k / B) for k = 0..=B/2.
+    tw: Vec<C>,
+}
+
+impl RealFft {
+    fn new(b: usize) -> RealFft {
+        assert!(b >= 2 && b.is_power_of_two());
+        let tw = (0..=b / 2)
+            .map(|k| {
+                let a = -std::f64::consts::PI * k as f64 / b as f64;
+                C { re: a.cos() as f32, im: a.sin() as f32 }
+            })
+            .collect();
+        RealFft { b, fft: Fft::new(b), tw }
+    }
+
+    /// Forward DFT of `2*b` real samples into `b + 1` non-redundant complex bins.
+    fn forward(&self, input: &[f32], scratch: &mut [C], out: &mut [C]) {
+        let b = self.b;
+        for (dst, &[re, im]) in scratch[..b].iter_mut().zip(input[..2 * b].as_chunks::<2>().0) {
+            *dst = C { re, im };
+        }
+        self.fft.run(scratch, false);
+        let z0 = scratch[0];
+        out[0] = C { re: z0.re + z0.im, im: 0.0 };
+        out[b] = C { re: z0.re - z0.im, im: 0.0 };
+        let mid = b / 2;
+        for k in 1..mid {
+            let zk = scratch[k];
+            let zm = scratch[b - k];
+            let a = C { re: 0.5 * (zk.re + zm.re), im: 0.5 * (zk.im - zm.im) };
+            let d = C { re: 0.5 * (zk.re - zm.re), im: 0.5 * (zk.im + zm.im) };
+            // O[k] = -i * d = (d.im, -d.re)
+            let odd = C { re: d.im, im: -d.re };
+            let t = self.tw[k].mul(odd);
+            out[k] = C { re: a.re + t.re, im: a.im + t.im };
+            out[b - k] = C { re: a.re - t.re, im: -(a.im - t.im) };
+        }
+        let zmid = scratch[mid];
+        out[mid] = C { re: zmid.re, im: -zmid.im };
+    }
+
+    /// Inverse DFT of `b + 1` conjugate-symmetric bins, adding the second half (`b` real samples)
+    /// scaled by `1/(2b)` into power-of-two ring buffer `out` starting at `start`.
+    fn inverse_second_half_add(&self, spec: &[C], scratch: &mut [C], out: &mut [f32], start: usize) {
+        let b = self.b;
+        let mid = b / 2;
+        scratch[0] = C { re: spec[0].re + spec[b].re, im: spec[0].re - spec[b].re };
+        for k in 1..mid {
+            let xk = spec[k];
+            let xm = spec[b - k];
+            let a = C { re: xk.re + xm.re, im: xk.im - xm.im };
+            let t = C { re: xk.re - xm.re, im: xk.im + xm.im };
+            let w = self.tw[k];
+            let w_conj = C { re: w.re, im: -w.im };
+            let u = w_conj.mul(t);
+            // d = i * u = (-u.im, u.re)
+            let d = C { re: -u.im, im: u.re };
+            scratch[k] = C { re: a.re + d.re, im: a.im + d.im };
+            scratch[b - k] = C { re: a.re - d.re, im: -(a.im - d.im) };
+        }
+        let xmid = spec[mid];
+        scratch[mid] = C { re: 2.0 * xmid.re, im: -2.0 * xmid.im };
+        self.fft.run(scratch, true);
+        let scale = 0.5 / b as f32;
+        let mask = out.len() - 1;
+        debug_assert!(out.len().is_power_of_two());
+        for m in 0..mid {
+            let c = scratch[mid + m];
+            let idx = start + 2 * m;
+            out[idx & mask] += c.re * scale;
+            out[(idx + 1) & mask] += c.im * scale;
+        }
+    }
+}
+
+#[inline]
+fn mac_add(acc: &mut [C], xs: &[C], hs: &[C]) {
+    for ((a, x), h) in acc.iter_mut().zip(xs).zip(hs) {
+        a.re += x.re * h.re - x.im * h.im;
+        a.im += x.re * h.im + x.im * h.re;
+    }
+}
+
+/// One level of uniformly partitioned convolution (overlap-save, real FFT size 2B), for the taps
 /// from `offset` on (offset >= B), into an output ring.
 struct Level {
     b: usize,
+    stride: usize,
     offset: usize,
     parts: usize,
     used: usize,
-    fft: Fft,
-    /// partition spectra (parts x 2B)
+    rfft: RealFft,
+    /// partition spectra (parts x (B + 1))
     h: Vec<C>,
-    /// frequency-domain delay line of input spectra (parts x 2B), newest at `fdl_pos`
+    /// frequency-domain delay line of input spectra (parts x (B + 1)), newest at `fdl_pos`
     fdl: Vec<C>,
     fdl_pos: usize,
     /// the last 2B input samples
     inbuf: Vec<f32>,
     fill: usize,
+    /// next past-partition index (1..used) to accumulate during the current B-sample window
+    sched_p: usize,
     work: Vec<C>,
     acc: Vec<C>,
 }
 
+const SLICE: usize = 64;
+
 impl Level {
     fn new(b: usize, offset: usize, max_taps: usize) -> Level {
         let parts = max_taps.saturating_sub(offset).div_ceil(b).max(1);
+        let stride = b + 1;
         Level {
             b,
+            stride,
             offset,
             parts,
             used: 0,
-            fft: Fft::new(2 * b),
-            h: vec![C::default(); parts * 2 * b],
-            fdl: vec![C::default(); parts * 2 * b],
+            rfft: RealFft::new(b),
+            h: vec![C::default(); parts * stride],
+            fdl: vec![C::default(); parts * stride],
             fdl_pos: 0,
             inbuf: vec![0.0; 2 * b],
             fill: 0,
-            work: vec![C::default(); 2 * b],
-            acc: vec![C::default(); 2 * b],
+            sched_p: 1,
+            work: vec![C::default(); b],
+            acc: vec![C::default(); stride],
         }
     }
 
     /// Loads the taps [offset, offset + parts*B) of `ir`.
     fn load(&mut self, ir: &[f32]) {
         let b = self.b;
+        let stride = self.stride;
         self.used = 0;
         for p in 0..self.parts {
             let start = self.offset + p * b;
-            let seg = &mut self.h[p * 2 * b..(p + 1) * 2 * b];
-            seg.iter_mut().for_each(|c| *c = C::default());
+            let seg = &mut self.h[p * stride..(p + 1) * stride];
+            seg.fill(C::default());
             if start >= ir.len() {
                 continue;
             }
             let end = (start + b).min(ir.len());
+            self.inbuf.fill(0.0);
             let mut any = false;
-            for (k, v) in ir[start..end].iter().enumerate() {
-                seg[k].re = *v;
-                any |= *v != 0.0;
+            for (k, &v) in ir[start..end].iter().enumerate() {
+                self.inbuf[k] = v;
+                any |= v != 0.0;
             }
             if any {
                 self.used = p + 1;
+                self.rfft.forward(&self.inbuf, &mut self.work, seg);
             }
-            self.fft.run(seg, false);
         }
+        self.inbuf.fill(0.0);
     }
 
     fn clear(&mut self) {
-        self.fdl.iter_mut().for_each(|c| *c = C::default());
-        self.inbuf.iter_mut().for_each(|x| *x = 0.0);
+        self.fdl.fill(C::default());
+        self.inbuf.fill(0.0);
+        self.acc.fill(C::default());
+        self.fdl_pos = 0;
         self.fill = 0;
+        self.sched_p = 1;
     }
 
-    /// Takes one input sample; when a block is complete, adds its contribution into `out`
-    /// (a ring of output samples; `now` = the ring index of the next output sample).
+    /// Accumulates past partitions `self.sched_p..target_p` using the delay line before it rotates.
+    #[inline]
+    fn mac_past(&mut self, target_p: usize) {
+        let stride = self.stride;
+        for p in self.sched_p..target_p {
+            let xi = (self.fdl_pos + p - 1) % self.parts;
+            let xs = &self.fdl[xi * stride..(xi + 1) * stride];
+            let hs = &self.h[p * stride..(p + 1) * stride];
+            mac_add(&mut self.acc, xs, hs);
+        }
+        self.sched_p = target_p;
+    }
+
+    /// Takes one input sample; spreads past-partition MACs across 64-sample slices and finishes
+    /// the current block's FFT/IFFT when B samples are collected.
     #[inline]
     fn push(&mut self, x: f32, out: &mut [f32], now: usize) {
         let b = self.b;
         self.inbuf[b + self.fill] = x;
         self.fill += 1;
         if self.fill < b {
+            // Spread past partitions (p = 1..used) evenly across 64-sample slices so long
+            // Level-2 IRs do not spike on a single audio block.
+            if self.used > 1 && self.fill & (SLICE - 1) == 0 {
+                let slices = b / SLICE;
+                let done = self.fill / SLICE;
+                let target = 1 + ((self.used - 1) * done) / slices;
+                if target > self.sched_p {
+                    self.mac_past(target);
+                }
+            }
             return;
         }
         self.fill = 0;
@@ -147,42 +285,19 @@ impl Level {
             self.inbuf.copy_within(b.., 0);
             return;
         }
-        // spectrum of the last 2B inputs into the delay line
+        if self.sched_p < self.used {
+            self.mac_past(self.used);
+        }
+        // Rotate delay line so `fdl_pos` holds the new spectrum X_m (prior X_{m-p} sits at fdl_pos + p).
         self.fdl_pos = (self.fdl_pos + self.parts - 1) % self.parts;
-        let slot = &mut self.fdl[self.fdl_pos * 2 * b..(self.fdl_pos + 1) * 2 * b];
-        for k in 0..2 * b {
-            slot[k] = C { re: self.inbuf[k], im: 0.0 };
-        }
-        self.fft.run(slot, false);
+        let stride = self.stride;
+        let slot = &mut self.fdl[self.fdl_pos * stride..(self.fdl_pos + 1) * stride];
+        self.rfft.forward(&self.inbuf, &mut self.work, slot);
         self.inbuf.copy_within(b.., 0);
-        // sum of spectra times partitions: input and taps are real, so their spectra (and the
-        // sum) are conjugate-symmetric; only bins 0..=B are worked out, the rest mirrored
-        let half = b + 1;
-        let acc = &mut self.acc[..half];
-        acc.iter_mut().for_each(|c| *c = C::default());
-        for p in 0..self.used {
-            let xi = (self.fdl_pos + p) % self.parts;
-            let xs = &self.fdl[xi * 2 * b..xi * 2 * b + half];
-            let hs = &self.h[p * 2 * b..p * 2 * b + half];
-            for ((a, x), h) in acc.iter_mut().zip(xs).zip(hs) {
-                a.re += x.re * h.re - x.im * h.im;
-                a.im += x.re * h.im + x.im * h.re;
-            }
-        }
-        self.work[..half].copy_from_slice(&self.acc[..half]);
-        for k in 1..b {
-            let c = self.acc[k];
-            self.work[2 * b - k] = C { re: c.re, im: -c.im };
-        }
-        self.fft.run(&mut self.work, true);
-        let scale = 1.0 / (2 * b) as f32;
-        // the last B outputs belong to the block just taken in; with the taps offset by
-        // `offset`, they sound from now + (offset - B) on
-        let n = out.len();
-        let start = now + self.offset - b;
-        for k in 0..b {
-            out[(start + k) % n] += self.work[b + k].re * scale;
-        }
+        mac_add(&mut self.acc, slot, &self.h[..stride]);
+        self.rfft.inverse_second_half_add(&self.acc, &mut self.work, out, now + self.offset - b);
+        self.acc.fill(C::default());
+        self.sched_p = 1;
     }
 }
 
