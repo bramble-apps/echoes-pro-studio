@@ -493,16 +493,27 @@ pub fn read_caf(path: &Path) -> io::Result<(u32, Vec<Vec<f32>>)> {
         let id = &b[p..p + 4];
         let size = i64::from_be_bytes(b[p + 4..p + 12].try_into().unwrap());
         let body = p + 12;
-        let end = if size < 0 { b.len() } else { (body + size as usize).min(b.len()) };
+        let end = if size < 0 {
+            b.len()
+        } else {
+            usize::try_from(size)
+                .ok()
+                .and_then(|s| body.checked_add(s))
+                .map_or(b.len(), |e| e.min(b.len()))
+        };
         if id == b"desc" && end - body >= 32 {
             rate = f64::from_be_bytes(b[body..body + 8].try_into().unwrap()) as u32;
             float = u32::from_be_bytes(b[body + 12..body + 16].try_into().unwrap()) & 1 == 1;
             k = u32::from_be_bytes(b[body + 24..body + 28].try_into().unwrap()) as usize;
             bits = u32::from_be_bytes(b[body + 28..body + 32].try_into().unwrap());
-        } else if id == b"data" && k > 0 && bits >= 8 {
+        } else if id == b"data" && k > 0 && k <= 256 && matches!((bits, float), (16, _) | (24, _) | (32, true)) {
+            if end.saturating_sub(body) < 4 {
+                return Err(bad());
+            }
             let d = &b[body + 4..end];
             let w = (bits / 8) as usize;
-            let n = d.len() / (w * k);
+            let frame_bytes = w.checked_mul(k).ok_or_else(bad)?;
+            let n = d.len() / frame_bytes;
             let mut out = vec![Vec::with_capacity(n); k];
             for f in 0..n {
                 for (c, o) in out.iter_mut().enumerate() {

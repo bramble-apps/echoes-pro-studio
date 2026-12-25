@@ -246,7 +246,8 @@ pub fn decode(b: &[u8]) -> io::Result<AudioFile> {
         && p.valid_frames > 0
     {
         let start = (p.priming.max(0) as usize).min(out.frames());
-        let end = (start + p.valid_frames as usize).min(out.frames());
+        let valid = usize::try_from(p.valid_frames).unwrap_or(usize::MAX);
+        let end = start.saturating_add(valid).min(out.frames());
         out.data = out.data[start * ch..end * ch].to_vec();
     }
     out.extra = c.chunks.clone();
