@@ -80,7 +80,9 @@ pub fn save(p: &Project, pkg: &Path) -> Result<Saved, String> {
         if !backup.exists() {
             std::fs::copy(&file, &backup).map_err(|e| e.to_string())?;
         }
-        archive.to_file_xml(&file).map_err(|e| e.to_string())?;
+        let mut buf = Vec::new();
+        archive.to_writer_xml(&mut buf).map_err(|e| e.to_string())?;
+        crate::save::write_atomic(&file, &buf).map_err(|e| e.to_string())?;
     }
     update_metadata(pkg, p, &opened);
     Ok(saved)
@@ -111,7 +113,10 @@ fn update_metadata(pkg: &Path, p: &Project, opened: &Project) {
         changed = true;
     }
     if changed {
-        let _ = plist::Value::Dictionary(d).to_file_xml(&path);
+        let mut buf = Vec::new();
+        if plist::Value::Dictionary(d).to_writer_xml(&mut buf).is_ok() {
+            let _ = crate::save::write_atomic(&path, &buf);
+        }
     }
 }
 

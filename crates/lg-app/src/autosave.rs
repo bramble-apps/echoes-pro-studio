@@ -81,17 +81,17 @@ pub fn frame(app: &mut App, ctx: &egui::Context) {
 /// Writes the autosave (the project as Save would write it, into Autosave/).
 pub fn write(app: &mut App) -> bool {
     if let lg_core::session::Target::Central(dest) = target(app) {
-        let Some(p) = app.project.as_ref() else { return false };
+        let Some(p) = app.project.as_ref().cloned() else { return false };
         if let Some(d) = dest.parent() {
             let _ = std::fs::create_dir_all(d);
         }
-        let _ = std::fs::remove_dir_all(&dest);
-        if lg_core::newproj::save_new(p, &dest, true).is_err() {
-            return false;
-        }
-        // (Echoes' own settings beside it: a recovered project gets its effects back too)
-        extras_beside(app, &dest.join("Alternatives").join("000"));
-        return true;
+        return replace_dir_staged(&dest, |stage| {
+            lg_core::newproj::save_new(&p, stage, true).map_err(std::io::Error::other)?;
+            // (Echoes' own settings beside it: a recovered project gets its effects back too)
+            extras_beside(app, &stage.join("Alternatives").join("000"));
+            Ok(())
+        })
+        .is_ok();
     }
     let (Some(p), Some((alt, original))) = (app.project.as_ref(), app.file.as_ref()) else { return false };
     let Ok(saved) = lg_core::save::save(p, original) else { return false };
@@ -99,13 +99,51 @@ pub fn write(app: &mut App) -> bool {
     if let Some(d) = f.parent() {
         let _ = std::fs::create_dir_all(d);
     }
-    if std::fs::write(&f, &saved.data).is_err() {
+    if lg_core::save::write_atomic(&f, &saved.data).is_err() {
         return false;
     }
     if let Some(d) = f.parent().map(Path::to_path_buf) {
         extras_beside(app, &d);
     }
     true
+}
+
+/// Builds a replacement directory in a sibling staging path (hidden `.tmp` name so recovery
+/// scans ignore it) and swaps it into `dest`, preserving the previous `dest` if `build` fails.
+pub(crate) fn replace_dir_staged(dest: &Path, build: impl FnOnce(&Path) -> std::io::Result<()>) -> std::io::Result<()> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let parent = dest.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
+    let name = dest.file_name().and_then(|n| n.to_str()).unwrap_or("autosave");
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
+    let stage = parent.join(format!(".{name}.{pid}.{seq}.stage.tmp"));
+    let backup = parent.join(format!(".{name}.{pid}.{seq}.prev.tmp"));
+    let _ = std::fs::remove_dir_all(&stage);
+    let _ = std::fs::remove_dir_all(&backup);
+    if let Err(e) = build(&stage) {
+        let _ = std::fs::remove_dir_all(&stage);
+        return Err(e);
+    }
+    let had_dest = dest.exists();
+    if had_dest {
+        if let Err(e) = std::fs::rename(dest, &backup) {
+            let _ = std::fs::remove_dir_all(&stage);
+            return Err(e);
+        }
+    }
+    if let Err(e) = std::fs::rename(&stage, dest) {
+        if had_dest {
+            let _ = std::fs::rename(&backup, dest);
+        }
+        let _ = std::fs::remove_dir_all(&stage);
+        return Err(e);
+    }
+    if had_dest {
+        let _ = std::fs::remove_dir_all(&backup);
+    }
+    Ok(())
 }
 
 /// Echoes' own settings written for the copy in `dir` (its ProjectData), as Save writes them
@@ -243,6 +281,10 @@ fn ask_window(app: &mut App, ctx: &egui::Context) {
         None => {}
     }
 }
+
+#[cfg(test)]
+#[path = "autosave_tests.rs"]
+mod atomic_tests;
 
 #[cfg(test)]
 mod tests {
