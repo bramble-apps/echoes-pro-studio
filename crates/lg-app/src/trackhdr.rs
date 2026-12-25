@@ -305,7 +305,14 @@ pub fn chosen_glyph(t: &lg_core::Track) -> Option<&'static str> {
 /// The header's left edge: the colour bar, the groove track's star / Match checkbox, and the
 /// corner where dragging zooms the track. Returns how far the rest moves right.
 pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect, i: usize) -> f32 {
-    let Some(t) = app.project.as_ref().and_then(|p| p.tracks.get(i)).cloned() else { return 0.0 };
+    let Some((color, groove, match_groove, zoom, kind)) = app
+        .project
+        .as_ref()
+        .and_then(|p| p.tracks.get(i))
+        .map(|t| (color_of(t), t.extra.set.groove, t.extra.set.match_groove, t.zoom(), t.kind))
+    else {
+        return 0.0;
+    };
     let mut x = 0.0;
     // control surface bars: the surface's colour along the left of the tracks it controls
     if app.tm.hdr.surface_bars {
@@ -315,7 +322,7 @@ pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect
     }
     if app.tm.hdr.color_bars {
         let bar = Rect::from_min_max(pos2(row.min.x + 1.0, row.min.y + 1.0), pos2(row.min.x + 6.0, row.max.y - 1.0));
-        hp.rect_filled(bar, 2.0, color_of(&t));
+        hp.rect_filled(bar, 2.0, color);
         let resp = ui.interact(bar.expand2(vec2(1.0, 0.0)), ui.scope_id().with(("colorbar", i)), Sense::click());
         if resp.clicked() || resp.secondary_clicked() {
             if !app.ta.selected.contains(&i) {
@@ -329,8 +336,7 @@ pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect
         let any = app.project.as_ref().is_some_and(|p| p.tracks.iter().any(|t| t.extra.set.groove));
         let r = Rect::from_min_size(pos2(row.min.x + x + 2.0, row.min.y + 4.0), vec2(14.0, 14.0));
         let resp = ui.interact(r, ui.scope_id().with(("groove", i)), Sense::click());
-        let set = &t.extra.set;
-        if set.groove {
+        if groove {
             glyphs::paint(hp, r, ph_fill::STAR, 13.0, Color32::from_rgb(0xf0, 0xc0, 0x30));
             if resp.on_hover_text("Groove Track (click to turn off)").clicked() {
                 if let Some(s) = crate::tm::set_mut(app, i) {
@@ -341,7 +347,7 @@ pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect
         } else if any {
             // the others: a Match Groove Track checkbox
             hp.rect_stroke(r.shrink(1.5), 2.0, Stroke::new(1.0, look::text_dim()), egui::StrokeKind::Inside);
-            if set.match_groove {
+            if match_groove {
                 glyphs::paint(hp, r, ph::CHECK, 11.0, look::text());
             }
             if resp.on_hover_text("Match Groove Track").clicked() {
@@ -366,7 +372,7 @@ pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect
         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
     }
     if resp.drag_started() {
-        app.tm.ui.zoom_from = Some((t.zoom(), if app.ta.v_zoom > 0.0 { app.ta.v_zoom } else { 1.0 }));
+        app.tm.ui.zoom_from = Some((zoom, if app.ta.v_zoom > 0.0 { app.ta.v_zoom } else { 1.0 }));
     }
     if resp.dragged() {
         let (shift, cmd) = ui.input(|i| (i.modifiers.shift, i.modifiers.command));
@@ -379,7 +385,7 @@ pub fn left_edge(app: &mut App, ui: &mut egui::Ui, hp: &egui::Painter, row: Rect
                 // Command-drag: every track of this track's type takes the new zoom
                 let z = (z0 + total / crate::tracks::ROW_H).clamp(0.5, 6.0);
                 if let Some(p) = app.project.as_mut() {
-                    for tr in p.tracks.iter_mut().filter(|o| o.kind == t.kind) {
+                    for tr in p.tracks.iter_mut().filter(|o| o.kind == kind) {
                         tr.extra.height = z;
                     }
                 }
@@ -554,11 +560,20 @@ pub fn solo_state(app: &App) -> (bool, Vec<usize>) {
 /// The header's buttons in Logic's order: On/Off, Mute, Solo, Protect, Freeze, Record Enable,
 /// Input Monitoring (each when its component is on).
 pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, by: f32) -> Pressed {
-    let Some(t) = app.project.as_ref().and_then(|p| p.tracks.get(i)).cloned() else { return Pressed { mute: false, solo: false, changed: false, end_x: bx } };
+    let Some((t_mute, t_solo, t_kind, t_id, t_hidden, s_off, s_solo_safe, s_ext, s_protected, s_frozen, s_freeze_mode)) = app
+        .project
+        .as_ref()
+        .and_then(|p| p.tracks.get(i))
+        .map(|t| {
+            let s = &t.extra.set;
+            (t.mute, t.solo, t.kind, t.extra.id, t.extra.hidden, s.off, s.strip.solo_safe, s.external.is_some(), s.protected, s.frozen, s.freeze_mode)
+        })
+    else {
+        return Pressed { mute: false, solo: false, changed: false, end_x: bx };
+    };
     let _ = row;
     let cfg = app.tm.hdr.clone();
-    let set = t.extra.set.clone();
-    let mut out = Pressed { mute: t.mute, solo: t.solo, changed: false, end_x: bx };
+    let mut out = Pressed { mute: t_mute, solo: t_solo, changed: false, end_x: bx };
     let (alt, cmd) = ui.input(|i| (i.modifiers.alt, i.modifiers.command));
     let down = ui.input(|i| i.pointer.primary_down());
     let pointer = ui.ctx().pointer_latest_pos();
@@ -629,7 +644,7 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
     let cr = |c: &std::cell::Cell<egui::CornerRadius>| c.get();
     if cfg.on_off {
         let r = next(&mut x);
-        let on = !set.off;
+        let on = !s_off;
         paint(ui, r, look::header_pill(), cr(&corners));
         glyphs::paint(ui.painter(), r, ph::POWER, 12.0, if on { Color32::from_rgb(0x52, 0xc0, 0x3c) } else { look::text_dim().gamma_multiply(0.6) });
         if let Some(state) = press(app, ui, r, Btn::OnOff, on, "onoff") {
@@ -654,11 +669,11 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
     if cfg.mute {
         let r = next(&mut x);
         // (while something is soloed: the tracks it silences flash their M blue)
-        let silenced = any_solo && !t.solo && !t.mute && !set.strip.solo_safe && !flow.contains(&i) && set.external.is_none();
+        let silenced = any_solo && !t_solo && !t_mute && !s_solo_safe && !flow.contains(&i) && !s_ext;
         let blue = Color32::from_rgb(0x4f, 0xa8, 0xe8);
-        paint(ui, r, if t.mute { blue } else if silenced && blink { blue.gamma_multiply(0.45) } else { look::header_pill() }, cr(&corners));
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, "M", look::semibold(12.0), if t.mute { Color32::BLACK } else { look::text() });
-        if let Some(state) = press(app, ui, r, Btn::Mute, t.mute, "mute") {
+        paint(ui, r, if t_mute { blue } else if silenced && blink { blue.gamma_multiply(0.45) } else { look::header_pill() }, cr(&corners));
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, "M", look::semibold(12.0), if t_mute { Color32::BLACK } else { look::text() });
+        if let Some(state) = press(app, ui, r, Btn::Mute, t_mute, "mute") {
             if cmd {
                 // Command-click: every track's Mute on or off (the Tracks area has no output /
                 // master tracks in its list)
@@ -685,17 +700,17 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
         let r = next(&mut x);
         let yellow = Color32::from_rgb(0xe8, 0xc8, 0x3c);
         let in_flow = flow.contains(&i);
-        paint(ui, r, if t.solo { yellow } else if in_flow && blink { yellow.gamma_multiply(0.5) } else { look::header_pill() }, cr(&corners));
-        ui.painter().text(r.center(), Align2::CENTER_CENTER, "S", look::semibold(12.0), if t.solo { Color32::BLACK } else { look::text() });
-        if set.strip.solo_safe {
+        paint(ui, r, if t_solo { yellow } else if in_flow && blink { yellow.gamma_multiply(0.5) } else { look::header_pill() }, cr(&corners));
+        ui.painter().text(r.center(), Align2::CENTER_CENTER, "S", look::semibold(12.0), if t_solo { Color32::BLACK } else { look::text() });
+        if s_solo_safe {
             ui.painter().line_segment([r.left_bottom() + vec2(3.0, -3.0), r.right_top() + vec2(-3.0, 3.0)], Stroke::new(1.5, look::record_red()));
         }
         let resp = ui.interact(r, ui.scope_id().with(("solo-menu", i)), Sense::hover());
         if resp.hovered() && ui.input(|i| i.pointer.secondary_clicked()) {
             // Control-click: solo-safe
-            let was = set.strip.solo_safe;
+            let was = s_solo_safe;
             crate::tm::edit_strip(app, i, |s| s.solo_safe = !was);
-        } else if let Some(state) = press(app, ui, r, Btn::Solo, t.solo, "solo") {
+        } else if let Some(state) = press(app, ui, r, Btn::Solo, t_solo, "solo") {
             if cmd {
                 // Command-click: every track's solo on or off
                 if let Some(p) = app.project.as_mut() {
@@ -706,7 +721,7 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
                 out.solo = state;
             } else if alt {
                 // Option-click: this track alone; on a soloed one: every solo off
-                let clear = t.solo;
+                let clear = t_solo;
                 if let Some(p) = app.project.as_mut() {
                     for (k, o) in p.tracks.iter_mut().enumerate() {
                         o.solo = !clear && k == i;
@@ -725,8 +740,8 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
     if cfg.protect {
         let r = next(&mut x);
         paint(ui, r, look::header_pill(), cr(&corners));
-        glyphs::paint(ui.painter(), r, if set.protected { ph_fill::LOCK } else { ph::LOCK_OPEN }, 12.0, if set.protected { Color32::from_rgb(0x52, 0xc0, 0x3c) } else { look::text_dim() });
-        if let Some(state) = press(app, ui, r, Btn::Protect, set.protected, "protect") {
+        glyphs::paint(ui.painter(), r, if s_protected { ph_fill::LOCK } else { ph::LOCK_OPEN }, 12.0, if s_protected { Color32::from_rgb(0x52, 0xc0, 0x3c) } else { look::text_dim() });
+        if let Some(state) = press(app, ui, r, Btn::Protect, s_protected, "protect") {
             if cmd {
                 if let Some(p) = app.project.as_mut() {
                     for o in &mut p.tracks {
@@ -744,31 +759,31 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
     }
     if cfg.freeze {
         let r = next(&mut x);
-        let col = match set.freeze_mode {
+        let col = match s_freeze_mode {
             FreezeMode::SourceOnly => Color32::from_rgb(0x52, 0xc0, 0x3c),
             FreezeMode::PreFader => Color32::from_rgb(0x4f, 0xa8, 0xe8),
         };
-        paint(ui, r, if set.frozen { col } else { look::header_pill() }, cr(&corners));
-        glyphs::paint(ui.painter(), r, ph::SNOWFLAKE, 12.0, if set.frozen { Color32::WHITE } else { look::text_dim() });
-        if let Some(state) = press(app, ui, r, Btn::Freeze, set.frozen, "freeze") {
+        paint(ui, r, if s_frozen { col } else { look::header_pill() }, cr(&corners));
+        glyphs::paint(ui.painter(), r, ph::SNOWFLAKE, 12.0, if s_frozen { Color32::WHITE } else { look::text_dim() });
+        if let Some(state) = press(app, ui, r, Btn::Freeze, s_frozen, "freeze") {
             crate::freeze::set_frozen(app, i, state);
         }
     }
-    let locked = set.protected || set.frozen;
-    if cfg.record && !no_input(app, i) && set.external.as_ref().is_none_or(|e| !e.use_plugin || true) {
+    let locked = s_protected || s_frozen;
+    if cfg.record && !no_input(app, i) {
         let r = next(&mut x);
         let armed = app.armed.contains(&i);
         let red = look::record_red();
         // off: grey; record-ready: blinking red on audio tracks, solid red on software
         // instrument tracks (guide: armed audio tracks blink, instrument tracks show solid red);
         // recording: solid red; the focused track when none is armed: grey with a red R
-        let recording = app.recording() && armed || armed && solid_arm(t.kind);
+        let recording = app.recording() && armed || armed && solid_arm(t_kind);
         let implied = !armed && crate::autoarm::implied(app).contains(&i);
         paint(ui, r, if recording || (armed && blink) { red } else if armed { red.gamma_multiply(0.55) } else { look::header_pill() }, cr(&corners));
         ui.painter().text(r.center(), Align2::CENTER_CENTER, "R", look::semibold(12.0), if armed { Color32::WHITE } else if implied { Color32::from_rgb(0xfe, 0x6e, 0x6e) } else { look::text() });
         if ui.interact(r, ui.scope_id().with(("rec", i)), Sense::click()).clicked() {
             if locked {
-                app.tm.ui.alert = Some(if set.frozen { "The track is frozen.".into() } else { "The track is locked.\nTurn off its Protect button to record on it.".into() });
+                app.tm.ui.alert = Some(if s_frozen { "The track is frozen.".into() } else { "The track is locked.\nTurn off its Protect button to record on it.".into() });
             } else if alt {
                 // Option-click: only this one record-ready; on an armed one: none
                 app.armed.clear();
@@ -785,11 +800,11 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
         let r = next(&mut x);
         // (Logic's I: #F2A33C)
         let orange = Color32::from_rgb(0xf2, 0xa3, 0x3c);
-        let inst = t.kind != TrackKind::Audio;
+        let inst = t_kind != TrackKind::Audio;
         // instrument tracks: monitored while focused or record-enabled (an orange I); Option-click
         // turns that off (a white I)
         let auto = inst && (app.selected_track == Some(i) || app.armed.contains(&i));
-        let off = app.tm.ui.monitor_off.contains(&t.extra.id);
+        let off = app.tm.ui.monitor_off.contains(&t_id);
         let mon = app.monitoring.contains(&i);
         // (GarageBand-style monitoring: a selected I on a track that isn't focused stays gray
         // with an orange I, as it isn't heard)
@@ -798,21 +813,21 @@ pub fn buttons(app: &mut App, ui: &mut egui::Ui, row: Rect, i: usize, bx: f32, b
         ui.painter().text(r.center(), Align2::CENTER_CENTER, "I", look::semibold(12.0), if mon_lit { Color32::WHITE } else if mon || auto && !off { orange } else if inst { look::text() } else { orange });
         if ui.interact(r, ui.scope_id().with(("mon", i)), Sense::click()).clicked() {
             if inst && alt {
-                if !app.tm.ui.monitor_off.remove(&t.extra.id) {
-                    app.tm.ui.monitor_off.insert(t.extra.id);
+                if !app.tm.ui.monitor_off.remove(&t_id) {
+                    app.tm.ui.monitor_off.insert(t_id);
                 }
             } else if mon {
                 app.monitoring.remove(&i);
             } else {
                 app.monitoring.insert(i);
-                app.tm.ui.monitor_off.remove(&t.extra.id);
+                app.tm.ui.monitor_off.remove(&t_id);
             }
         }
     }
     // Hide: only while the Hide button over the headers is green
     if app.ta.show_hidden && app.tm.ui.hide_button {
         let r = next(&mut x);
-        let on = t.extra.hidden;
+        let on = t_hidden;
         paint(ui, r, if on { Color32::from_rgb(0x52, 0xc0, 0x3c) } else { look::header_pill() }, cr(&corners));
         ui.painter().text(r.center(), Align2::CENTER_CENTER, "H", look::semibold(12.0), if on { Color32::BLACK } else { look::text() });
         if let Some(state) = press(app, ui, r, Btn::Hide, on, "hide") {
@@ -886,7 +901,7 @@ pub fn cap_highlight(hp: &egui::Painter, c: egui::Pos2, r: f32, col: Color32) {
 }
 
 pub fn volume_meter(app: &App, hp: &egui::Painter, vr: Rect, i: usize) {
-    let lv = app.engine.lock().map(|e| e.meters.get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+    let lv = app.track_meter(i);
     if lv > 0.003 {
         let f = crate::tracks::db_to_frac(20.0 * lv.log10()).clamp(0.0, 1.0);
         let col = if lv > 0.98 { look::record_red() } else { Color32::from_rgb(0x4c, 0xd9, 0x64) };

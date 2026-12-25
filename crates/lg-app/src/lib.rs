@@ -22,6 +22,8 @@ pub mod lgpopover;
 pub mod app;
 #[cfg(test)]
 mod issue_checks;
+#[cfg(test)]
+mod ui_snap_tests;
 pub mod arp;
 pub mod arpzones;
 pub mod midifxviz;

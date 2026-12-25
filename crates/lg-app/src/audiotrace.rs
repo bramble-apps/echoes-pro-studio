@@ -127,12 +127,34 @@ impl std::ops::Deref for EngineHandle {
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    static LOCK_CALLERS: std::cell::RefCell<Vec<(&'static str, u32)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+pub fn lock_count() -> u64 {
+    LOCK_CALLERS.with(|c| c.borrow().len() as u64)
+}
+
+#[cfg(test)]
+pub fn lock_callers() -> Vec<(&'static str, u32)> {
+    LOCK_CALLERS.with(|c| c.borrow().clone())
+}
+
+#[cfg(test)]
+pub fn reset_lock_count() {
+    LOCK_CALLERS.with(|c| c.borrow_mut().clear());
+}
+
 impl EngineHandle {
     /// The engine, held by the app: plug-ins its changes need are built once it lets go, with
     /// the engine free (plugload.rs).
     #[track_caller]
     pub fn lock(&self) -> LockResult<Held<'_>> {
         let at = std::panic::Location::caller();
+        #[cfg(test)]
+        LOCK_CALLERS.with(|c| c.borrow_mut().push((at.file(), at.line())));
         match self.0.lock() {
             Ok(g) => Ok(self.held(g, at)),
             Err(p) => Err(PoisonError::new(self.held(p.into_inner(), at))),

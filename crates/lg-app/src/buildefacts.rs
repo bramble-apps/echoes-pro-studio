@@ -37,7 +37,7 @@ pub fn latch_clip(lit: bool, level: f32) -> bool {
 /// stays until clicked.
 #[allow(dead_code)]
 pub fn clip_led(app: &App, ui: &mut egui::Ui, hp: &Painter, groove: Rect, i: usize) {
-    let lv = app.engine.lock().map(|e| e.meters.get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+    let lv = app.track_meter(i);
     let id = ui.scope_id().with(("clip-led", i));
     let was: bool = ui.data(|d| d.get_temp(id)).unwrap_or(false);
     let lit = latch_clip(was, lv);

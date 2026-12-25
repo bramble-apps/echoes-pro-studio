@@ -348,7 +348,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     // the marquee ruler (View ▸ Marquee Ruler): a strip along the ruler's bottom
     crate::regionparams::marquee_ruler(app, ui, ruler, lanes.min.x, scroll * bar_t, px_per_tick);
     // ---- rows: headers and lanes
-    let Some(proj) = app.project.clone() else { return };
+    if app.project.is_none() {
+        return;
+    }
     let rows = crate::trackarea::rows(app);
     let rows_h = crate::trackarea::total_h(&rows);
     // (Delete / Backspace: App::keys sends Edit ▸ Delete to the area with key focus, focus.rs)
@@ -383,9 +385,29 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     let rows_clip_saved = ui.clip_rect();
     ui.set_clip_rect(rows_clip_saved.intersect(Rect::from_min_max(pos2(area.min.x, headers.min.y), area.max)));
     crate::hdrcheck::begin();
+    let mut any_solo = app.project.as_ref().is_some_and(|p| p.tracks.iter().any(|x| x.solo));
     for (vis, row_info) in rows.iter().enumerate() {
         let i = row_info.t;
-        let t = &proj.tracks[i];
+        let Some((t_kind, dim, has_stack, has_alts, t_pan, t_vol, t_mute, t_solo, t_off)) = app
+            .project
+            .as_ref()
+            .and_then(|p| p.tracks.get(i))
+            .map(|t| {
+                (
+                    t.kind,
+                    t.extra.hidden,
+                    t.extra.stack.is_some(),
+                    !t.extra.alternatives.is_empty(),
+                    t.pan,
+                    t.volume_db,
+                    t.mute,
+                    t.solo,
+                    t.extra.set.off,
+                )
+            })
+        else {
+            continue;
+        };
         // (the automation subtracks below the track's own row: autoext.rs)
         let asub = crate::autoext::sub_h(app, i);
         // (and the inactive track alternatives' rows under those: altrows.rs)
@@ -459,12 +481,11 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         }
         crate::menus::context_menu(app, &row_resp, "track-header");
         let large = crate::trackarea::large_icons(app) && rh >= 44.0;
-        let dim = t.extra.hidden;
         // (the colour bar, the groove track's star, the zoom corner; the number: trackhdr.rs)
         let edge = crate::trackhdr::left_edge(app, ui, &hp, row, i);
         crate::trackhdr::number(app, ui, &hp, row, i, edge, dim);
         let indent = crate::trackarea::header_extras(app, ui, row, i) + edge;
-        let stack_shift = if t.extra.stack.is_some() { 12.0 } else { 0.0 };
+        let stack_shift = if has_stack { 12.0 } else { 0.0 };
         // (Logic: a 26 pt icon centred 47 pt in and 30 pt down)
         let top_h = rh.min(ROW_H);
         let isz = if large { (top_h - 8.0).clamp(34.0, 64.0) } else { 26.0 };
@@ -488,17 +509,19 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         // (Track Icons off: none; an icon chosen in the Icon palette over the patch's own)
         let drew = crate::trackhdr::icon(app, ui, &hp, icon, i, large);
         if drew == Some(false) {
-            match t.extra.stack {
-                Some(st) => crate::trackarea::stack_icon(&hp, icon, st.kind),
-                None if large => track_icon_large(&hp, icon, t),
-                None => track_icon(&hp, icon, t),
+            if let Some(tr) = app.project.as_ref().and_then(|p| p.tracks.get(i)) {
+                match tr.extra.stack {
+                    Some(st) => crate::trackarea::stack_icon(&hp, icon, st.kind),
+                    None if large => track_icon_large(&hp, icon, tr),
+                    None => track_icon(&hp, icon, tr),
+                }
             }
         }
         // (the 26 pt icon's place, also while it is drawn smaller)
         let icon_r = icon;
         let name_x = if drew.is_some() { icon_r.max.x + 12.25 } else { icon_r.min.x };
         // the name: double-click to rename (Return keeps it, Escape doesn't)
-        let alt_w = if app.ta.show_alternatives || !t.extra.alternatives.is_empty() { 74.0 } else { 34.0 };
+        let alt_w = if app.ta.show_alternatives || has_alts { 74.0 } else { 34.0 };
         let name_r = Rect::from_min_size(pos2(name_x - 2.0, row.min.y + dy + 6.0), vec2((row.max.x - name_x - alt_w).max(40.0), 20.0));
         match app.renaming.as_mut() {
             Some((ti, text)) if *ti == i => {
@@ -515,7 +538,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                 }
             }
             _ => {
-                let name_ink = hp.text(pos2(name_x, row.min.y + dy + 16.0), Align2::LEFT_CENTER, ellipsize(&crate::envinst::list_name(app, i).unwrap_or_else(|| t.name.clone()), (((row.max.x - name_x - alt_w) / 7.0) as usize).clamp(6, 40)), look::regular(13.5), if dim { look::text_dim() } else { look::text() });
+                let shown = crate::envinst::list_name(app, i).unwrap_or_else(|| app.project.as_ref().and_then(|p| p.tracks.get(i)).map_or_else(String::new, |t| t.name.clone()));
+                let name_ink = hp.text(pos2(name_x, row.min.y + dy + 16.0), Align2::LEFT_CENTER, ellipsize(&shown, (((row.max.x - name_x - alt_w) / 7.0) as usize).clamp(6, 40)), look::regular(13.5), if dim { look::text_dim() } else { look::text() });
                 crate::hdrcheck::note(i, "name", name_ink);
                 if let Some(extra) = crate::trackhdr::name_column(app, i) {
                     hp.text(pos2(row.max.x - alt_w - 2.0, row.min.y + dy + 16.0), Align2::RIGHT_CENTER, ellipsize(&extra, 16), look::regular(10.5), look::text_dim());
@@ -526,7 +550,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                     header_click(app, ui, i);
                 }
                 if name_resp.double_clicked() {
-                    app.renaming = Some((i, t.name.clone()));
+                    if let Some(name) = app.project.as_ref().and_then(|p| p.tracks.get(i)).map(|t| t.name.clone()) {
+                        app.renaming = Some((i, name));
+                    }
                 }
             }
         }
@@ -541,7 +567,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         let bx = pressed.end_x - 98.0;
         // the pan knob at the right (or the send it is set to)
         if app.tm.hdr.pan && !crate::trackhdr::send_knob(app, ui, &hp, row, by, i) {
-        let mut pan = t.pan;
+        let mut pan = t_pan;
         // (Logic's 24.5 pt knob, 11.5 pt from the right: a dark ring with the value arc in
         // green, a grey cap and a white pointer)
         let kc = pos2(row.max.x - 23.75, by + 8.0);
@@ -568,7 +594,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         if kresp.double_clicked() || (kresp.clicked() && ui.input(|i| i.modifiers.alt)) {
             pan = 0.0;
         }
-        if pan != t.pan {
+        if pan != t_pan {
             if let Some(tr) = app.project.as_mut().and_then(|p| p.tracks.get_mut(i)) {
                 tr.pan = pan;
             }
@@ -583,7 +609,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         let tall_auto = app.show_automation && third_line;
         let slider_x = if tall_auto { crate::autohdr::track_button(app, ui, pressed.end_x + 3.0, by + 0.5, 17.5, i, row.max.x - 40.0).max.x + crate::autohdr::SLIDER_GAP } else { bx + 98.0 + 3.0 };
         // volume: a small slider (dB)
-        let mut vol = t.volume_db;
+        let mut vol = t_vol;
         // (a header too narrow for it: no slider until the header is widened)
         if app.tm.hdr.volume && crate::trackhdr::slider_fits(slider_x, row.max.x) {
         // (Logic: a 20 pt groove 6 pt after the buttons, to 43.5 pt from the right, a 16 pt knob)
@@ -618,12 +644,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                 tr.volume_db = vol;
             }
             // (a plain click on M or S of a selected track: all the selected tracks follow)
-            if !ui.input(|i| i.modifiers.command || i.modifiers.alt) && (mute != t.mute || solo != t.solo) {
-                crate::tracksel::spread_mute_solo(app, i, (mute != t.mute).then_some(mute), (solo != t.solo).then_some(solo));
+            if !ui.input(|i| i.modifiers.command || i.modifiers.alt) && (mute != t_mute || solo != t_solo) {
+                crate::tracksel::spread_mute_solo(app, i, (mute != t_mute).then_some(mute), (solo != t_solo).then_some(solo));
             }
-            if vol != t.volume_db {
+            if vol != t_vol {
                 crate::automation::record(app, i, crate::automation::VOLUME, crate::automation::db_to_logic(vol));
             }
+            any_solo = app.project.as_ref().is_some_and(|p| p.tracks.iter().any(|x| x.solo));
             app.sync_mix();
         }
         // automation shown: the mode and parameter pop-ups in place of the volume slider
@@ -651,39 +678,50 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         // the “+” beside Session Player regions (spplus.rs)
         crate::spplus::lane(app, ui, i, Rect::from_min_max(pos2(lanes.min.x, y), pos2(lanes.max.x, y + rh)), &|tick| x_of(tick, scroll));
         // regions
-        for (ri, r) in t.regions.iter().enumerate() {
-            let x0 = x_of(r.start as f32, scroll);
-            let x1 = x_of((r.start + r.length) as f32, scroll);
+        let n_regions = app.project.as_ref().and_then(|p| p.tracks.get(i)).map_or(0, |t| t.regions.len());
+        let track_taken_over = crate::liveloops::takes_over(app, i);
+        for ri in 0..n_regions {
+            let Some((r_start, r_length, r_looped, r_audio, r_muted)) = app
+                .project
+                .as_ref()
+                .and_then(|p| p.tracks.get(i)?.regions.get(ri))
+                .map(|r| (r.start, r.length, r.props.looped, r.audio.is_some(), r.muted))
+            else {
+                break;
+            };
+            let x0 = x_of(r_start as f32, scroll);
+            let x1 = x_of((r_start + r_length) as f32, scroll);
             // (a looped region shows until its repetitions end, also once it has scrolled away)
-            let x_end = if r.props.looped { x_of(crate::regionops::loop_end(app, i, ri) as f32, scroll).max(x1) } else { x1 };
+            let x_end = if r_looped { x_of(crate::regionops::loop_end(app, i, ri) as f32, scroll).max(x1) } else { x1 };
             if x_end < lanes.min.x || x0 > lanes.max.x {
                 continue;
             }
             // (Logic: regions fill the row, 1 pt clear of the line under it)
             let rr = Rect::from_min_max(pos2(x0, y + 1.0), pos2(x1.max(x0 + 4.0), y + rh - 1.0));
             let sel = app.selected_region == Some((i, ri)) || app.selected_regions.contains(&(i, ri));
-            if r.props.looped {
+            if r_looped {
                 let xo = move |tick: f32| x_of(tick, scroll);
                 crate::regionops::draw_loops(app, &lp, rr, i, ri, &xo);
             }
-            if r.audio.is_some() {
+            if r_audio {
                 // (its file, decoded once, for the waveform: regiontrim.rs)
                 crate::regiontrim::ensure_loaded(app, i, ri);
             }
             // (Logic: a muted region grey with a dot in its colour before the name; on a muted
             // track, or one muted by another's solo, grey with the name in colour; on a track
             // turned off, grey with a grey name)
-            let any_solo = app.project.as_ref().is_some_and(|p| p.tracks.iter().any(|x| x.solo));
-            let ml = if t.extra.set.off {
+            let ml = if t_off {
                 MuteLook::Off
-            } else if r.muted {
+            } else if r_muted {
                 MuteLook::Region
-            } else if t.mute || crate::liveloops::takes_over(app, i) || any_solo && !t.solo {
+            } else if mute || track_taken_over || any_solo && !solo {
                 MuteLook::Track
             } else {
                 MuteLook::None
             };
-            draw_region(&lp, rr, r, t.kind, sel, ml, app, (i, ri));
+            if let Some(r) = app.project.as_ref().and_then(|p| p.tracks.get(i)?.regions.get(ri)) {
+                draw_region(&lp, rr, r, t_kind, sel, ml, app, (i, ri));
+            }
             crate::flex::draw_region(app, &lp, rr, i, ri);
             crate::flextool::draw_transients(app, &lp, rr, i, ri);
             if let Some((rt, rri, text)) = app.renaming_region.as_mut().filter(|x| x.0 == i && x.1 == ri) {
@@ -729,7 +767,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                 app.selected_region = Some((i, ri));
                 app.selected_track = Some(i);
             }
-            crate::menus::context_menu(app, &resp, if r.audio.is_some() { "region-audio" } else { "region-midi" });
+            crate::menus::context_menu(app, &resp, if r_audio { "region-audio" } else { "region-midi" });
             crate::flex::region_pitch_ui(app, ui, rr, i, ri);
             crate::sliprot::region_ui(app, ui, rr, i, ri);
             if resp.dragged() && !crate::regionparams::gain_drag(app, resp.drag_delta().y, ui.input(|i| i.modifiers.shift)) && !crate::sliprot::drag(app, resp.drag_delta().x / px_per_tick) {
@@ -818,7 +856,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             if eresp.drag_started() {
                 app.checkpoint("Resize Region");
                 app.selected_region = Some((i, ri));
-                app.drag = Some(Drag::RegionEnd { track: i, region: ri, length: r.length });
+                app.drag = Some(Drag::RegionEnd { track: i, region: ri, length: r_length });
             }
             if let (true, Some(Drag::RegionEnd { track, region, .. }), Some(pp)) = (eresp.dragged(), app.drag, eresp.interact_pointer_pos()) {
                 if track == i && region == ri {
@@ -826,17 +864,17 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
                     let beat = bar_t / app.project.as_ref().map_or(4.0, |p| p.signature.0 as f32);
                     let free = ui.input(|i| i.modifiers.shift);
                     let end = if free { tick } else { crate::arranging::snap_tick(app, tick, px_per_tick) };
-                    let mut len = (end - r.start as f32).max(if free { 10.0 } else { beat.min(crate::arranging::snap_grid(app, px_per_tick)) }) as u32;
+                    let mut len = (end - r_start as f32).max(if free { 10.0 } else { beat.min(crate::arranging::snap_grid(app, px_per_tick)) }) as u32;
                     // audio: not past its file's end (Option stretches instead)
                     if !ui.input(|i| i.modifiers.alt) {
                         if let Some(max) = crate::regiontrim::end_limit(app, i, ri) {
-                            len = len.min((max - r.start as f64).round().max(1.0) as u32);
+                            len = len.min((max - r_start as f64).round().max(1.0) as u32);
                         }
                     }
                     if let Some(rg) = app.project.as_mut().and_then(|p| p.tracks.get_mut(i)).and_then(|t| t.regions.get_mut(ri)) {
                         rg.length = len;
                     }
-                    app.help_tag = Some(vec![("Length Change:".into(), String::new()), ("Position:".into(), crate::app::bbdt(r.start + len, sig)), ("Length:".into(), crate::app::bbdt_len(len, sig))]);
+                    app.help_tag = Some(vec![("Length Change:".into(), String::new()), ("Position:".into(), crate::app::bbdt(r_start + len, sig)), ("Length:".into(), crate::app::bbdt_len(len, sig))]);
                 }
             }
             if eresp.drag_stopped() {
@@ -876,7 +914,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
             }
         }
         // a stack's main track: its subtracks' regions (closed), a folder's region
-        if t.extra.stack.is_some() {
+        if has_stack {
             let xo = move |tick: f32| x_of(tick, scroll);
             crate::trackarea::stack_lane(app, ui, lane, lanes, i, &xo);
         }
@@ -965,17 +1003,23 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
         // (where the button went down, as the Piano Roll's Pencil: rolltools.rs)
         let pp = empty_press;
         let row = pp.and_then(|pp| crate::trackarea::row_at(&rows, pp.y - headers.min.y + app.scroll_y)).map(|r| r.t);
-        if let (Tool::Pencil, Some(pp), Some(t)) = (tool, pp, row.filter(|&t| proj.tracks[t].extra.stack.is_none())) {
-            if proj.tracks[t].kind != TrackKind::Audio {
+        let row_meta = row.and_then(|t| {
+            app.project
+                .as_ref()
+                .and_then(|p| p.tracks.get(t))
+                .filter(|tr| tr.extra.stack.is_none())
+                .map(|tr| (t, tr.kind, tr.extra.set.default_region))
+        });
+        if let (Tool::Pencil, Some(pp), Some((t, tr_kind, def_kind))) = (tool, pp, row_meta) {
+            if tr_kind != TrackKind::Audio {
                 // (the bar at or before the tip; a bar line in the pointer's pixel counts as at it)
                 let axis = crate::rolltools::Axis { left: lanes.min.x, scroll, bar_w: px_per_tick * bar_t, bar_t };
                 let bar = bar_t as u32;
                 let start = axis.snap_floor(pp.x, Some(bar_t), 1.0 / ui.ctx().pixels_per_point()) as u32;
                 // (the track's Default Region Type: a pattern region on a Pattern track)
-                let kind = proj.tracks[t].extra.set.default_region;
-                if kind == lg_core::trackmix::RegionType::Pattern {
+                if def_kind == lg_core::trackmix::RegionType::Pattern {
                     crate::stepseq::new_pattern_region(app, &ui.ctx().clone(), t, start);
-                } else if kind == lg_core::trackmix::RegionType::SessionPlayer {
+                } else if def_kind == lg_core::trackmix::RegionType::SessionPlayer {
                     // (a Session Player track: a Session Player region, a bar long)
                     app.checkpoint("Create Session Player Region");
                     if let Some(r) = crate::spx::new_region(app, t, start, bar, None) {
@@ -1302,7 +1346,7 @@ fn draw_region(p: &egui::Painter, r: Rect, region: &lg_core::Region, kind: Track
             return;
         }
         // else the engine's render of the region (reversed, or the file not decoded)
-        let samples = app.engine.lock().ok().and_then(|e| e.tracks.get(at.0).and_then(|t| t.audio.iter().find(|(s, _)| *s == region.start).map(|(_, s)| s.clone())));
+        let samples = app.track_audio_clip(at.0, region.start);
         let mid = inner.center().y;
         match samples {
             Some(s) if !s.is_empty() => {

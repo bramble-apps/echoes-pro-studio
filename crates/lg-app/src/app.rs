@@ -437,6 +437,148 @@ pub struct App {
     pub kf: crate::focus::KeyFocus,
     pub screens: crate::screensets::State,
     pub bars: crate::toolbar::State,
+    pub ui_snap: UiSnap,
+}
+
+/// Read-only engine fields captured once per UI frame to avoid repeated mutex locks.
+#[derive(Default)]
+pub struct UiSnap {
+    pub valid: bool,
+    pub playing: bool,
+    pub pos: f64,
+    pub end: Option<u32>,
+    pub start: f64,
+    pub past_end: bool,
+    pub ended: bool,
+    pub cells_run: bool,
+    pub cycle_on: bool,
+    pub cycle: Option<(u32, u32)>,
+    pub metronome: bool,
+    pub master: f32,
+    pub master_meter: f32,
+    pub master_peak: f32,
+    pub surround_meter: Option<f32>,
+    pub meters: Vec<f32>,
+    pub aux_meters: Vec<f32>,
+    pub peaks: Vec<f32>,
+    pub aux_peaks: Vec<f32>,
+    pub hw_meters: std::collections::HashMap<u16, f32>,
+    pub gr: Vec<f32>,
+    pub aux_gr: Vec<f32>,
+    pub master_gr: f32,
+    pub skip_cycle: bool,
+    pub overload: bool,
+    pub load: f32,
+    pub low_latency: bool,
+    pub ll_bypassed: Vec<Vec<bool>>,
+    pub ll_track_sends: Vec<(bool, Vec<bool>)>,
+    pub flash_armed: bool,
+    pub flash_sel: crate::recording::InputSel,
+    pub flash_ready: bool,
+    pub rec_monitored: Vec<(usize, crate::recording::InputSel)>,
+    pub rec_metered: Vec<(usize, crate::recording::InputSel)>,
+    pub rec_tuner: bool,
+    pub varispeed: f64,
+    pub imidi_has_routes: bool,
+    pub chase_notes: bool,
+    pub chase_cfg: crate::chase::Cfg,
+    pub chase_all_channels: Vec<bool>,
+    pub chase_no_transpose: Vec<bool>,
+    pub side_src: Vec<Option<crate::audio::SideSrc>>,
+    pub fx_side: std::collections::HashMap<(crate::audio::FxStrip, usize), crate::audio::SideSrc>,
+    pub track_audio: Vec<Vec<(u32, Arc<Vec<f32>>)>>,
+}
+
+impl UiSnap {
+    pub fn capture(&mut self, e: &Engine) {
+        self.valid = true;
+        self.playing = e.playing;
+        self.pos = e.pos;
+        self.end = e.end;
+        self.start = e.start;
+        self.past_end = e.past_end;
+        self.ended = e.ended;
+        self.cells_run = e.cells_run;
+        self.cycle_on = e.cycle_on;
+        self.cycle = e.cycle;
+        self.metronome = e.metronome;
+        self.master = e.master;
+        self.varispeed = e.varispeed;
+        self.imidi_has_routes = !e.imidi.routes().is_empty();
+        self.capture_meters(e);
+        self.capture_ext(e);
+        self.capture_rec_and_audio(e);
+    }
+
+    fn capture_meters(&mut self, e: &Engine) {
+        self.master_meter = e.master_meter;
+        self.master_peak = e.ext.master_peak;
+        self.surround_meter = e.surround.as_ref().map(|s| s.meters.iter().copied().fold(0.0, f32::max));
+        self.meters.clear();
+        self.meters.extend_from_slice(&e.meters);
+        self.aux_meters.clear();
+        self.aux_meters.extend_from_slice(&e.aux_meters);
+        self.peaks.clear();
+        self.peaks.extend_from_slice(&e.ext.peaks);
+        self.aux_peaks.clear();
+        self.aux_peaks.extend_from_slice(&e.ext.aux_peaks);
+        self.hw_meters.clear();
+        self.hw_meters.extend(e.ext.outs.meters.iter().map(|(&k, &v)| (k, v)));
+        self.gr.clear();
+        self.gr.extend_from_slice(&e.gr);
+        self.aux_gr.clear();
+        self.aux_gr.extend_from_slice(&e.aux_gr);
+        self.master_gr = e.master_gr;
+    }
+
+    fn capture_ext(&mut self, e: &Engine) {
+        self.skip_cycle = e.ext.skip_cycle;
+        self.overload = e.ext.overload;
+        self.load = e.ext.load;
+        self.low_latency = e.ext.low_latency;
+        self.ll_bypassed.resize_with(e.ext.ll_bypassed.len(), Vec::new);
+        self.ll_bypassed.truncate(e.ext.ll_bypassed.len());
+        for (dst, src) in self.ll_bypassed.iter_mut().zip(&e.ext.ll_bypassed) {
+            dst.clear();
+            dst.extend_from_slice(src);
+        }
+        if e.ext.low_latency {
+            self.ll_track_sends.resize_with(e.ext.tracks.len(), || (false, Vec::new()));
+            self.ll_track_sends.truncate(e.ext.tracks.len());
+            for (dst, src) in self.ll_track_sends.iter_mut().zip(&e.ext.tracks) {
+                dst.0 = src.low_latency;
+                dst.1.clear();
+                dst.1.extend(src.sends.iter().map(|s| s.low_latency_safe));
+            }
+        }
+        self.chase_notes = e.chase_notes;
+        self.chase_cfg = e.chase.cfg;
+        self.chase_all_channels.clear();
+        self.chase_all_channels.extend_from_slice(&e.chase.all_channels);
+        self.chase_no_transpose.clear();
+        self.chase_no_transpose.extend_from_slice(&e.chase.no_transpose);
+        self.side_src.clear();
+        self.side_src.extend_from_slice(&e.side_src);
+        self.fx_side.clear();
+        self.fx_side.extend(e.fx_side.iter().map(|(&k, &v)| (k, v)));
+    }
+
+    fn capture_rec_and_audio(&mut self, e: &Engine) {
+        self.flash_armed = e.rec.flash.armed;
+        self.flash_sel = e.rec.flash.sel;
+        self.flash_ready = e.rec.flash.ready();
+        self.rec_monitored.clear();
+        self.rec_monitored.extend_from_slice(&e.rec.monitored);
+        self.rec_metered.clear();
+        self.rec_metered.extend_from_slice(&e.rec.metered);
+        self.rec_tuner = e.rec.tuner;
+        self.track_audio.resize_with(e.tracks.len(), Vec::new);
+        self.track_audio.truncate(e.tracks.len());
+        for (dst, src) in self.track_audio.iter_mut().zip(&e.tracks) {
+            dst.clear();
+            dst.extend(src.audio.iter().map(|(s, a)| (*s, Arc::clone(a))));
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -686,6 +828,7 @@ impl App {
             kf: Default::default(),
             screens: Default::default(),
             bars: crate::toolbar::State::load(),
+            ui_snap: Default::default(),
             pf: Default::default(),
         }
     }
@@ -897,6 +1040,9 @@ impl App {
             e.ext.mpe.set_notes(n, &mpe_notes);
             e.cycle = Some(self.cycle);
             e.program_changes();
+            if self.ui_snap.valid {
+                self.ui_snap.capture(&e);
+            }
             (old_map, old_tracks, old_auto, old_timeline)
         };
         if !audio_files.is_empty() {
@@ -919,8 +1065,166 @@ impl App {
         self.engine.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    pub fn refresh_ui_snap(&mut self) {
+        if let Ok(e) = self.engine.lock() {
+            self.ui_snap.capture(&e);
+        }
+    }
+
+    pub fn clear_ui_snap(&mut self) {
+        self.ui_snap.valid = false;
+    }
+
     pub fn playing(&self) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.playing;
+        }
         self.engine().playing
+    }
+
+    pub fn raw_position(&self) -> f64 {
+        if self.ui_snap.valid {
+            return self.ui_snap.pos;
+        }
+        self.engine().pos
+    }
+
+    pub fn metronome_on(&self) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.metronome;
+        }
+        self.engine.lock().map(|e| e.metronome).unwrap_or(false)
+    }
+
+    pub fn master_gain(&self) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.master;
+        }
+        self.engine.lock().map(|e| e.master).unwrap_or(1.0)
+    }
+
+    pub fn set_master_gain(&mut self, gain: f32) {
+        if let Ok(mut e) = self.engine.lock() {
+            e.master = gain;
+            if self.ui_snap.valid {
+                self.ui_snap.master = gain;
+            }
+        }
+    }
+
+    pub fn master_meter(&self) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.master_meter;
+        }
+        self.engine.lock().map(|e| e.master_meter).unwrap_or(0.0)
+    }
+
+    pub fn output_meter(&self) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.surround_meter.unwrap_or(self.ui_snap.master_meter);
+        }
+        self.engine
+            .lock()
+            .map(|e| e.surround.as_ref().map_or(e.master_meter, |s| s.meters.iter().copied().fold(0.0, f32::max)))
+            .unwrap_or(0.0)
+    }
+
+    pub fn track_meter(&self, track: usize) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.meters.get(track).copied().unwrap_or(0.0);
+        }
+        self.engine.lock().map(|e| e.meters.get(track).copied().unwrap_or(0.0)).unwrap_or(0.0)
+    }
+
+    pub fn aux_meter(&self, aux: usize) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.aux_meters.get(aux).copied().unwrap_or(0.0);
+        }
+        self.engine.lock().map(|e| e.aux_meters.get(aux).copied().unwrap_or(0.0)).unwrap_or(0.0)
+    }
+
+    pub fn strip_peak(&self, strip: usize) -> f32 {
+        if self.ui_snap.valid {
+            return if strip == crate::mixstate::MASTER {
+                self.ui_snap.master_peak
+            } else if strip >= crate::mixer::AUX {
+                self.ui_snap.aux_peaks.get(strip - crate::mixer::AUX).copied().unwrap_or(0.0)
+            } else {
+                self.ui_snap.peaks.get(strip).copied().unwrap_or(0.0)
+            };
+        }
+        let e = self.engine.lock().unwrap_or_else(|e| e.into_inner());
+        if strip == crate::mixstate::MASTER {
+            e.ext.master_peak
+        } else if strip >= crate::mixer::AUX {
+            e.ext.aux_peaks.get(strip - crate::mixer::AUX).copied().unwrap_or(0.0)
+        } else {
+            e.ext.peaks.get(strip).copied().unwrap_or(0.0)
+        }
+    }
+
+    pub fn hw_meter(&self, pair: u16) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.hw_meters.get(&pair).copied().unwrap_or(0.0);
+        }
+        self.engine.lock().map(|e| e.ext.outs.meters.get(&pair).copied().unwrap_or(0.0)).unwrap_or(0.0)
+    }
+
+    pub fn strip_gr(&self, strip: crate::audio::FxStrip) -> f32 {
+        if self.ui_snap.valid {
+            return match strip {
+                crate::audio::FxStrip::Track(t) => self.ui_snap.gr.get(t).copied().unwrap_or(0.0),
+                crate::audio::FxStrip::Aux(a) => self.ui_snap.aux_gr.get(a).copied().unwrap_or(0.0),
+                crate::audio::FxStrip::Master => self.ui_snap.master_gr,
+            };
+        }
+        self.engine
+            .lock()
+            .map(|e| match strip {
+                crate::audio::FxStrip::Track(t) => e.gr.get(t).copied().unwrap_or(0.0),
+                crate::audio::FxStrip::Aux(a) => e.aux_gr.get(a).copied().unwrap_or(0.0),
+                crate::audio::FxStrip::Master => e.master_gr,
+            })
+            .unwrap_or(0.0)
+    }
+
+    pub fn insert_ll_bypassed(&self, strip: usize, slot: usize) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.ll_bypassed.get(strip).and_then(|v| v.get(slot).copied()).unwrap_or(false);
+        }
+        self.engine.lock().ok().is_some_and(|e| e.ext.ll_bypassed.get(strip).and_then(|v| v.get(slot).copied()).unwrap_or(false))
+    }
+
+    pub fn send_ll_bypassed(&self, strip: usize, slot: usize) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.low_latency
+                && self.ui_snap.ll_track_sends.get(strip).is_some_and(|(ll, sends)| *ll && !sends.get(slot).copied().unwrap_or(false));
+        }
+        self.engine
+            .lock()
+            .ok()
+            .is_some_and(|e| e.ext.low_latency && e.ext.tracks.get(strip).is_some_and(|s| s.low_latency && !s.sends.get(slot).copied().unwrap_or_default().low_latency_safe))
+    }
+
+    pub fn skip_cycle_on(&self) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.skip_cycle;
+        }
+        self.engine.lock().is_ok_and(|e| e.ext.skip_cycle)
+    }
+
+    pub fn engine_load(&self) -> f32 {
+        if self.ui_snap.valid {
+            return self.ui_snap.load;
+        }
+        self.engine.lock().map_or(0.0, |e| e.ext.load)
+    }
+
+    pub fn track_audio_clip(&self, track: usize, start: u32) -> Option<Arc<Vec<f32>>> {
+        if self.ui_snap.valid {
+            return self.ui_snap.track_audio.get(track)?.iter().find(|(s, _)| *s == start).map(|(_, a)| Arc::clone(a));
+        }
+        self.engine.lock().ok().and_then(|e| e.tracks.get(track).and_then(|t| t.audio.iter().find(|(s, _)| *s == start).map(|(_, s)| s.clone())))
     }
 
     /// What a track's instrument is: the Library's choice, else the project's instrument
@@ -1116,6 +1420,12 @@ impl App {
     }
 
     pub fn position(&self) -> f64 {
+        if self.ui_snap.valid {
+            return match self.ui_snap.end {
+                Some(end) if self.ui_snap.past_end => self.ui_snap.pos.min(end as f64),
+                _ => self.ui_snap.pos,
+            };
+        }
         let e = self.engine();
         // (Live Loops cells running on past the Project End: the playhead stays there)
         match e.end {
@@ -1125,6 +1435,9 @@ impl App {
     }
 
     pub fn cycle_on(&self) -> bool {
+        if self.ui_snap.valid {
+            return self.ui_snap.cycle_on;
+        }
         self.engine().cycle_on
     }
 
@@ -1133,6 +1446,12 @@ impl App {
         if e.playing {
             e.playing = false;
             e.all_off();
+            let pos = e.pos;
+            drop(e);
+            if self.ui_snap.valid {
+                self.ui_snap.playing = false;
+                self.ui_snap.pos = pos;
+            }
         } else {
             if e.cycle_on {
                 let a = e.cycle.map_or(0, |c| c.0);
@@ -1148,7 +1467,12 @@ impl App {
                 e.locate(at - early);
             }
             e.playing = true;
+            let pos = e.pos;
             drop(e);
+            if self.ui_snap.valid {
+                self.ui_snap.playing = true;
+                self.ui_snap.pos = pos;
+            }
             self.stopbtn.last_pos = at;
         }
     }
@@ -1163,6 +1487,10 @@ impl App {
         let mut e = self.engine();
         e.playing = false;
         e.all_off();
+        drop(e);
+        if self.ui_snap.valid {
+            self.ui_snap.playing = false;
+        }
     }
 
     pub fn locate(&mut self, ticks: f64) {
@@ -1170,33 +1498,59 @@ impl App {
         if crate::prefs::catch_on_move(self) {
             self.catch_off = false;
         }
-        self.engine().locate(ticks);
+        let pos = {
+            let mut e = self.engine();
+            e.locate(ticks);
+            e.pos
+        };
+        if self.ui_snap.valid {
+            self.ui_snap.pos = pos;
+        }
         self.reveal_playhead = true;
     }
 
     pub fn toggle_cycle(&mut self) {
         let c = self.cycle;
-        let mut e = self.engine();
-        e.cycle = Some(c);
-        e.cycle_on = !e.cycle_on;
+        let on = {
+            let mut e = self.engine();
+            e.cycle = Some(c);
+            e.cycle_on = !e.cycle_on;
+            e.cycle_on
+        };
+        if self.ui_snap.valid {
+            self.ui_snap.cycle = Some(c);
+            self.ui_snap.cycle_on = on;
+        }
     }
 
     /// Cycle on or off (the project's saved state, cyclefile.rs).
     pub fn set_cycle_on(&mut self, on: bool) {
         let c = self.cycle;
-        let mut e = self.engine();
-        e.cycle = Some(c);
-        e.cycle_on = on;
+        {
+            let mut e = self.engine();
+            e.cycle = Some(c);
+            e.cycle_on = on;
+        }
+        if self.ui_snap.valid {
+            self.ui_snap.cycle = Some(c);
+            self.ui_snap.cycle_on = on;
+        }
     }
 
     /// The cycle the engine plays (None: none set).
     pub fn engine_cycle(&self) -> Option<(u32, u32)> {
+        if self.ui_snap.valid {
+            return self.ui_snap.cycle;
+        }
         self.engine().cycle
     }
 
     pub fn set_cycle(&mut self, c: (u32, u32)) {
         self.cycle = c;
         self.engine().cycle = Some(c);
+        if self.ui_snap.valid {
+            self.ui_snap.cycle = Some(c);
+        }
     }
 
     pub fn bar_ticks(&self) -> u32 {
@@ -1969,6 +2323,9 @@ impl App {
                     e.metronome = !e.metronome;
                     e.metronome
                 };
+                if self.ui_snap.valid {
+                    self.ui_snap.metronome = on;
+                }
                 self.tell(if on { "Metronome on" } else { "Metronome off" });
             }
             "Show/Hide Mixer" => self.bottom = if self.bottom == Bottom::Mixer { Bottom::None } else { Bottom::Mixer },
@@ -2492,6 +2849,7 @@ impl eframe::App for App {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.refresh_ui_snap();
         let ctx = ui.ctx().clone();
         kn_ui::begin_frame(&ctx);
         // (the Tab presses held from egui's focus step: the key commands see them as usual)
@@ -2552,6 +2910,7 @@ impl eframe::App for App {
             kn_ui::winframe::paint_outline(&ctx, inner, self.corner, dark);
         }
         self.typing = text_being_edited(&ctx);
+        self.clear_ui_snap();
     }
 }
 

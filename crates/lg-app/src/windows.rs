@@ -251,10 +251,16 @@ pub fn command(app: &mut App, name: &str) -> bool {
 /// on Logic's arc of ±50 cents.
 fn tuner(app: &mut App, ctx: &egui::Context) {
     let open_now = app.show_tuner;
-    if let Ok(mut e) = app.engine.lock() {
-        if e.rec.tuner != open_now {
-            e.rec.tuner = open_now;
-            e.rec.tap.clear();
+    if !app.ui_snap.valid || app.ui_snap.rec_tuner != open_now {
+        if let Ok(mut e) = app.engine.lock() {
+            if e.rec.tuner != open_now {
+                e.rec.tuner = open_now;
+                e.rec.tap.clear();
+            }
+            drop(e);
+            if app.ui_snap.valid {
+                app.ui_snap.rec_tuner = open_now;
+            }
         }
     }
     if !open_now {

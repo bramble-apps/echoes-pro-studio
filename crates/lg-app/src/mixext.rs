@@ -506,14 +506,7 @@ pub fn ms_buttons(app: &mut App, ui: &mut egui::Ui, p: &egui::Painter, mr: Rect,
 // levels
 
 fn held_peak(app: &App, s: usize) -> f32 {
-    let e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
-    if s == MASTER {
-        e.ext.master_peak
-    } else if s >= AUX {
-        e.ext.aux_peaks.get(s - AUX).copied().unwrap_or(0.0)
-    } else {
-        e.ext.peaks.get(s).copied().unwrap_or(0.0)
-    }
+    app.strip_peak(s)
 }
 
 pub fn reset_peaks(app: &App) {

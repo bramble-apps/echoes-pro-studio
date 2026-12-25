@@ -639,6 +639,9 @@ pub fn start(app: &mut App) {
         e.all_off();
         e.playing = false;
         drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.playing = false;
+        }
         playing = false;
     }
     let pos = app.position();
@@ -689,6 +692,12 @@ pub fn start(app: &mut App) {
                 e.locate(from);
             }
             e.playing = true;
+        }
+        let (playing_now, pos_now) = (e.playing, e.pos);
+        drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.playing = playing_now;
+            app.ui_snap.pos = pos_now;
         }
     }
     app.rec.session = Some(Session { from, play_from: pos, cycle, punch, audio, midi, midi_marks: vec![0], last_pos: from });
@@ -743,13 +752,18 @@ pub fn update(app: &mut App) {
         ensure_feed(app);
     }
     let needs_device = !mon.is_empty() || !metered.is_empty() || recording_audio || crate::flashback::wants_input(app);
-    {
+    if !app.ui_snap.valid || app.ui_snap.rec_monitored != mon || app.ui_snap.rec_metered != metered {
         let mut e = app.engine_lock();
         if e.rec.monitored != mon {
-            e.rec.monitored = mon;
+            e.rec.monitored.clone_from(&mon);
         }
         if e.rec.metered != metered {
-            e.rec.metered = metered;
+            e.rec.metered.clone_from(&metered);
+        }
+        drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.rec_monitored = mon;
+            app.ui_snap.rec_metered = metered;
         }
     }
     if !needs_device && app.rec.device.is_some() {

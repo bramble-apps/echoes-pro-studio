@@ -76,12 +76,20 @@ pub fn sync(app: &mut App) {
         Choice::Input => Some(SideSrc::Input),
     };
     let fx: HashMap<(crate::audio::FxStrip, usize), SideSrc> = app.side.by_slot.iter().filter_map(|((s, k), c)| to_src(c).map(|src| ((crate::mixer::fx_strip(*s), *k), src))).collect();
+    if app.ui_snap.valid && app.ui_snap.side_src == src && app.ui_snap.fx_side == fx {
+        return;
+    }
     if let Ok(mut e) = app.engine.lock() {
         if e.side_src != src {
-            e.side_src = src;
+            e.side_src.clone_from(&src);
         }
         if e.fx_side != fx {
-            e.fx_side = fx;
+            e.fx_side.clone_from(&fx);
+        }
+        drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.side_src = src;
+            app.ui_snap.fx_side = fx;
         }
     }
 }

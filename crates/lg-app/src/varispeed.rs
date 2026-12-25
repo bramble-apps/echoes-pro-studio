@@ -99,9 +99,16 @@ pub fn command(app: &mut App, name: &str) -> bool {
 pub fn frame(app: &mut App, ctx: &egui::Context) {
     let s = state(ctx);
     let f = factor(&s);
+    if app.ui_snap.valid && app.ui_snap.varispeed == f {
+        return;
+    }
     if let Ok(mut e) = app.engine.lock() {
         if e.varispeed != f {
             e.varispeed = f;
+        }
+        drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.varispeed = f;
         }
     }
 }
