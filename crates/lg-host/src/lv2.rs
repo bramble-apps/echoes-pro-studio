@@ -490,6 +490,9 @@ pub struct Lv2Plugin {
     _options: Box<[OptionsOption; 4]>,
     _option_values: Box<(i32, i32, f32)>,
     active: bool,
+    urid_seq: u32,
+    urid_chunk: u32,
+    urid_midi: u32,
     ui: Option<Ui>,
     ui_info: Option<(String, PathBuf, PathBuf)>,
     plugin_uri: CString,
@@ -605,7 +608,10 @@ impl Lv2Plugin {
                 return Err("the plug-in would not instantiate (a feature it needs, or its library)".into());
             }
             let ui_info = x11_ui(&world, p);
-            let mut me = Lv2Plugin { world, instance, ports, values, infos, labels, audio: audio_bufs, atoms, latency_port, features, feature_ptrs, map, unmap, _options: options, _option_values: option_values, active: false, ui: None, ui_info, plugin_uri: CString::new(uri).unwrap_or_default() };
+            let urid_seq = urid(&format!("{ATOM}Sequence"));
+            let urid_chunk = urid(&format!("{ATOM}Chunk"));
+            let urid_midi = urid("http://lv2plug.in/ns/ext/midi#MidiEvent");
+            let mut me = Lv2Plugin { world, instance, ports, values, infos, labels, audio: audio_bufs, atoms, latency_port, features, feature_ptrs, map, unmap, _options: options, _option_values: option_values, active: false, urid_seq, urid_chunk, urid_midi, ui: None, ui_info, plugin_uri: CString::new(uri).unwrap_or_default() };
             me.connect_all();
             let d = &*(*me.instance).descriptor;
             if let Some(a) = d.activate {
@@ -768,9 +774,7 @@ impl Backend for Lv2Plugin {
         if !self.active || n == 0 {
             return;
         }
-        let seq = urid(&format!("{ATOM}Sequence"));
-        let chunk = urid(&format!("{ATOM}Chunk"));
-        let midi_ev = urid("http://lv2plug.in/ns/ext/midi#MidiEvent");
+        let (seq, chunk, midi_ev) = (self.urid_seq, self.urid_chunk, self.urid_midi);
         let mut ai = 0;
         for i in 0..self.ports.len() {
             match self.ports[i].kind {

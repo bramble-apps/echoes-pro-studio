@@ -45,12 +45,11 @@ fn law(pan: f32) -> (f32, f32) {
     (a.cos(), a.sin())
 }
 
-/// Within a block starting at `tick` (`tps` ticks per frame): each frame's gain relative to the
-/// block's first, for the volume and pan curves (left, right). None when nothing moves or the
-/// mode is Off.
-pub fn ramp(mode: u8, vol: &[(u32, f32)], pan: &[(u32, f32)], tick: f64, tps: f64, frames: usize) -> Option<(Vec<f32>, Vec<f32>)> {
+/// Within a block starting at `tick` (`tps` ticks per frame): writes each frame's gain relative to
+/// the block's first into `gl`/`gr` (reusing their capacity). Returns true when automation moves.
+pub fn ramp_into(mode: u8, vol: &[(u32, f32)], pan: &[(u32, f32)], tick: f64, tps: f64, frames: usize, gl: &mut Vec<f32>, gr: &mut Vec<f32>) -> bool {
     if mode == 0 || frames == 0 || (vol.is_empty() && pan.is_empty()) {
-        return None;
+        return false;
     }
     let at = |lane: &[(u32, f32)], f: usize| crate::automation::curve_at(lane, tick + f as f64 * tps);
     let v0 = at(vol, 0);
@@ -58,8 +57,10 @@ pub fn ramp(mode: u8, vol: &[(u32, f32)], pan: &[(u32, f32)], tick: f64, tps: f6
     let (l0, r0) = law(p0.unwrap_or(0.0));
     // (the curves read every 8 frames and joined linearly: within a frame or two of exact)
     let step = 8;
-    let mut gl = vec![1f32; frames];
-    let mut gr = vec![1f32; frames];
+    gl.clear();
+    gl.resize(frames, 1.0);
+    gr.clear();
+    gr.resize(frames, 1.0);
     let mut moved = false;
     let value = |f: usize| -> (f32, f32) {
         let v = match (v0, at(vol, f)) {
@@ -89,11 +90,28 @@ pub fn ramp(mode: u8, vol: &[(u32, f32)], pan: &[(u32, f32)], tick: f64, tps: f6
         prev = next;
         f0 = f1;
     }
-    moved.then_some((gl, gr))
+    moved
+}
+
+/// Within a block starting at `tick` (`tps` ticks per frame): each frame's gain relative to the
+/// block's first, for the volume and pan curves (left, right). None when nothing moves or the
+/// mode is Off.
+#[cfg(test)]
+pub fn ramp(mode: u8, vol: &[(u32, f32)], pan: &[(u32, f32)], tick: f64, tps: f64, frames: usize) -> Option<(Vec<f32>, Vec<f32>)> {
+    let mut gl = Vec::new();
+    let mut gr = Vec::new();
+    ramp_into(mode, vol, pan, tick, tps, frames, &mut gl, &mut gr).then_some((gl, gr))
+}
+
+/// Slice stride for plug-in parameter automation: `SUB` when slicing is active, else `frames`.
+#[inline]
+pub fn slice_step(mode: u8, has_param_lanes: bool, frames: usize) -> usize {
+    if mode < 4 || !has_param_lanes { frames.max(1) } else { SUB }
 }
 
 /// The slices the strip's effects run in: the whole block, or SUB-frame slices with plug-in
 /// parameters sample accurate and parameter automation on the strip.
+#[cfg(test)]
 pub fn slices(mode: u8, has_param_lanes: bool, frames: usize) -> Vec<(usize, usize)> {
     if mode < 4 || !has_param_lanes {
         return vec![(0, frames)];

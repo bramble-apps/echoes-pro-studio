@@ -42,11 +42,17 @@ pub(crate) struct Par {
     pub(crate) track: Vec<Option<(bool, bool, f32)>>,
     pub(crate) bufs: Vec<(Vec<f32>, Vec<f32>)>,
     bypass: Vec<Vec<bool>>,
+    want: Vec<bool>,
+    audible: Vec<bool>,
+    lat: Vec<(usize, usize)>,
     /// Per aux this block: its effects run by the pool (gain reduction), and its sound.
     pub(crate) aux: Vec<Option<f32>>,
     pub(crate) aux_bufs: Vec<(Vec<f32>, Vec<f32>)>,
+    aux_want: Vec<bool>,
     pub(crate) quiet: Quiet,
 }
+
+const STACK_JOBS: usize = 64;
 
 /// What every job of a block reads.
 struct Ctx<'a> {
@@ -114,11 +120,15 @@ fn clean(u: &mut Units) -> bool {
     u.instrument.as_mut().is_none_or(|i| !i.sends_midi() && i.hosted().is_none()) && u.inserts.iter_mut().all(|fx| fx.hosted().is_none())
 }
 
-/// Hands out a mutable reference per wanted index (the rest None).
-fn pick<'a, T>(v: &'a mut [T], want: &[bool]) -> Vec<Option<&'a mut T>> {
-    let mut out: Vec<Option<&'a mut T>> = v.iter_mut().enumerate().map(|(i, x)| want.get(i).copied().unwrap_or(false).then_some(x)).collect();
-    out.resize_with(want.len(), || None);
-    out
+/// Runs `jobs` in parallel on `pool` without heap allocation when `jobs.len() <= STACK_JOBS`.
+fn run_slice<T: std::marker::Send>(pool: &lg_dsp::pool::Pool, jobs: &mut [Option<T>], f: impl Fn(&mut T) + Sync) {
+    let jp = Jobs(jobs.as_mut_ptr());
+    pool.run(jobs.len(), &|k| {
+        // SAFETY: the pool runs each index once, and `jobs` outlives the run
+        if let Some(j) = unsafe { jp.at(k) }.as_mut() {
+            f(j);
+        }
+    });
 }
 
 /// Before the render loop: the tracks the pool can make, made (`e.par.track` says which).
@@ -128,10 +138,12 @@ pub(crate) fn tracks(e: &mut Engine, frames: usize, at: lg_dsp::Transport, start
     e.par.track.clear();
     e.par.track.resize(n, None);
     let Some(pool) = on().filter(|_| e.surround.is_none() && n >= MIN_TRACKS) else { return };
-    let mut want = vec![false; n];
-    for (i, w) in want.iter_mut().enumerate() {
+    e.par.want.clear();
+    e.par.want.resize(n, false);
+    let mut wanted_count = 0usize;
+    for i in 0..n {
         let Some(u) = e.units.get_mut(i) else { continue };
-        *w = e.side_src.get(i).copied().flatten().filter(|s| *s != SideSrc::Track(i)).is_none()
+        let w = e.side_src.get(i).copied().flatten().filter(|s| *s != SideSrc::Track(i)).is_none()
             && !e.fx_side.keys().any(|k| k.0 == FxStrip::Track(i))
             && !e.rec.monitored.iter().any(|m| m.0 == i)
             && e.ext.tracks.get(i).is_none_or(|s| s.frozen.is_none())
@@ -139,39 +151,62 @@ pub(crate) fn tracks(e: &mut Engine, frames: usize, at: lg_dsp::Transport, start
             && (u.instrument.is_some() || !e.ext.mpe.sf.keys().any(|k| k.0 == i))
             && !e.par.quiet.asleep.get(i).copied().unwrap_or(false)
             && clean(u);
+        e.par.want[i] = w;
+        if w {
+            wanted_count += 1;
+        }
     }
-    if want.iter().filter(|w| **w).count() < MIN_TRACKS {
+    if wanted_count < MIN_TRACKS {
         return;
     }
     // (the inserts each track skips, as the loop works them out)
     e.par.bypass.resize_with(n, Vec::new);
     e.par.bufs.resize_with(n, Default::default);
-    let mut audible = vec![false; n];
-    for i in (0..n).filter(|i| want[*i]) {
-        audible[i] = e.audible(i);
-        if !audible[i] {
+    e.par.audible.clear();
+    e.par.audible.resize(n, false);
+    for i in 0..n {
+        if !e.par.want[i] {
             continue;
         }
-        let bypass = e.track_bypass.get(i).cloned().unwrap_or_default();
-        let lat: Vec<(usize, usize)> = e.units.get(i).map(|u| u.inserts.iter().zip(u.insert_index.iter()).map(|(fx, k)| (*k, fx.latency())).collect()).unwrap_or_default();
-        e.par.bypass[i] = e.ext.bypass(i, bypass, &lat);
+        let aud = e.audible(i);
+        e.par.audible[i] = aud;
+        if !aud {
+            continue;
+        }
+        e.par.lat.clear();
+        if let Some(u) = e.units.get(i) {
+            e.par.lat.extend(u.inserts.iter().zip(u.insert_index.iter()).map(|(fx, k)| (*k, fx.latency())));
+        }
+        let base = e.track_bypass.get(i).map_or(&[][..], |v| v.as_slice());
+        e.ext.bypass_into(i, base, &e.par.lat, &mut e.par.bypass[i]);
     }
     let Engine { tracks, param_auto, ext, inst_fmt, units, synths, eqs, par, bar_quarters, playing, .. } = e;
     let ctx = Ctx { tracks, param_auto, strips: &ext.tracks, inst_fmt, frames, at, start_tick, tps, vs, playing: *playing, rolling, sa_mode, bar_quarters: *bar_quarters };
-    let mut jobs: Vec<TrackJob> = Vec::with_capacity(n);
-    let synth_want: Vec<bool> = (0..n).map(|i| want[i] && units.get(i).is_some_and(|u| u.instrument.is_none())).collect();
-    for (i, (((u, sy), eq), buf)) in pick(units, &want).into_iter().zip(pick(synths, &synth_want)).zip(pick(eqs, &want)).zip(pick(&mut par.bufs, &want)).enumerate() {
-        let (Some(u), Some(eq), Some(buf)) = (u, eq, buf) else { continue };
-        let synth = sy.and_then(|s| s.as_mut());
-        jobs.push(TrackJob { i, u, synth, eq, buf, bypass: &par.bypass[i], audible: audible[i], out: (false, 0.0) });
+    let mut stack: [Option<TrackJob<'_>>; STACK_JOBS] = [const { None }; STACK_JOBS];
+    let mut heap: Vec<Option<TrackJob<'_>>> = Vec::new();
+    let use_stack = wanted_count <= STACK_JOBS;
+    if !use_stack {
+        heap.reserve(wanted_count);
     }
-    let jp = Jobs(jobs.as_mut_ptr());
-    pool.run(jobs.len(), &|k| {
-        // SAFETY: the pool runs each index once, and `jobs` outlives the run
-        let j = unsafe { jp.at(k) };
-        render_track(j, &ctx);
-    });
-    for j in &jobs {
+    let mut count = 0usize;
+    let mut sy_it = synths.iter_mut();
+    for (i, ((u, eq), buf)) in units.iter_mut().zip(eqs.iter_mut()).zip(par.bufs.iter_mut()).enumerate() {
+        let sy = sy_it.next();
+        if !par.want.get(i).copied().unwrap_or(false) {
+            continue;
+        }
+        let synth = if u.instrument.is_none() { sy.and_then(|s| s.as_mut()) } else { None };
+        let job = TrackJob { i, u, synth, eq, buf, bypass: &par.bypass[i], audible: par.audible[i], out: (false, 0.0) };
+        if use_stack {
+            stack[count] = Some(job);
+            count += 1;
+        } else {
+            heap.push(Some(job));
+        }
+    }
+    let jobs: &mut [Option<TrackJob<'_>>] = if use_stack { &mut stack[..count] } else { &mut heap };
+    run_slice(pool, jobs, |j| render_track(j, &ctx));
+    for j in jobs.iter().flatten() {
         par.track[j.i] = Some((j.out.0, j.audible, j.out.1));
     }
 }
@@ -207,34 +242,8 @@ fn render_track(j: &mut TrackJob, c: &Ctx) {
         sy.render(l, r);
         any = true;
     }
-    if c.playing {
-        let (tps, vs) = (c.tps, c.vs);
-        for (at, samples) in &c.tracks[i].audio {
-            for k in 0..frames {
-                let tick = c.start_tick + k as f64 * tps - *at as f64;
-                if tick < 0.0 {
-                    continue;
-                }
-                if vs == 1.0 {
-                    let frame = (tick / tps) as usize;
-                    if 2 * frame + 1 >= samples.len() {
-                        break;
-                    }
-                    l[k] += samples[2 * frame];
-                    r[k] += samples[2 * frame + 1];
-                } else {
-                    let fpos = tick / (tps / vs);
-                    let frame = fpos as usize;
-                    if 2 * frame + 3 >= samples.len() {
-                        break;
-                    }
-                    let f = (fpos - frame as f64) as f32;
-                    l[k] += samples[2 * frame] * (1.0 - f) + samples[2 * frame + 2] * f;
-                    r[k] += samples[2 * frame + 1] * (1.0 - f) + samples[2 * frame + 3] * f;
-                }
-                any = true;
-            }
-        }
+    if c.playing && super::mix_audio_regions(&c.tracks[i].audio, c.start_tick, c.tps, c.vs, frames, l, r) {
+        any = true;
     }
     if let Some(s) = c.strips.get(i) {
         if crate::mixengine::EngineExt::source_strip(s, c.rolling, c.start_tick, c.tps, l, r) {
@@ -261,15 +270,18 @@ fn render_track(j: &mut TrackJob, c: &Ctx) {
     }
     let mut sur = None;
     let lanes = c.param_auto.get(i).filter(|l| c.playing && !l.is_empty());
-    let parts = crate::sampleacc::slices(c.sa_mode, lanes.is_some(), frames);
+    let step = crate::sampleacc::slice_step(c.sa_mode, lanes.is_some(), frames);
     let g = match lanes {
-        Some(lanes) if parts.len() > 1 => {
+        Some(lanes) if step < frames => {
             let mut g = 0f32;
-            for (a, b) in parts {
+            let mut a = 0;
+            while a < frames {
+                let b = (a + step).min(frames);
                 let t = c.start_tick + a as f64 * c.tps;
                 crate::automation::apply_params(lanes, j.u, t);
                 let at2 = lg_dsp::Transport { beats: t / PPQ as f64, ..c.at };
                 g = g.max(crate::stripfmt::run(j.u, j.bypass, &mut l[a..b], &mut r[a..b], at2, &mut sur, None));
+                a = b;
             }
             g
         }
@@ -286,27 +298,48 @@ pub(crate) fn auxes(e: &mut Engine, frames: usize, at: lg_dsp::Transport) {
     e.par.aux.clear();
     e.par.aux.resize(n_aux, None);
     let Some(pool) = on().filter(|_| e.surround.is_none() && n_aux >= MIN_AUXES) else { return };
-    let fed_by_aux = |bus: usize| e.plan_for.iter().skip(n_tracks).any(|nd| nd.outs.contains(&lg_dsp::routing::Dest::Bus(bus)));
-    let want: Vec<bool> = (0..n_aux).map(|a| !fed_by_aux(e.auxes[a].bus) && !e.fx_side.keys().any(|k| k.0 == FxStrip::Aux(a))).collect();
-    let mut want = want;
-    for (a, w) in want.iter_mut().enumerate() {
-        *w = *w && !e.par.quiet.aux_asleep.get(a).copied().unwrap_or(false) && e.aux_units.get_mut(a).is_some_and(|u| !u.inserts.is_empty() && clean(u));
+    e.par.aux_want.clear();
+    e.par.aux_want.resize(n_aux, false);
+    let mut wanted_count = 0usize;
+    for a in 0..n_aux {
+        let bus = e.auxes[a].bus;
+        let fed_by_aux = e.plan_for.iter().skip(n_tracks).any(|nd| nd.outs.contains(&lg_dsp::routing::Dest::Bus(bus)));
+        let w = !fed_by_aux
+            && !e.fx_side.keys().any(|k| k.0 == FxStrip::Aux(a))
+            && !e.par.quiet.aux_asleep.get(a).copied().unwrap_or(false)
+            && e.aux_units.get_mut(a).is_some_and(|u| !u.inserts.is_empty() && clean(u));
+        e.par.aux_want[a] = w;
+        if w {
+            wanted_count += 1;
+        }
     }
-    if want.iter().filter(|w| **w).count() < MIN_AUXES {
+    if wanted_count < MIN_AUXES {
         return;
     }
     e.par.aux_bufs.resize_with(n_aux, Default::default);
     let Engine { auxes, aux_units, buses, par, .. } = e;
-    let mut jobs: Vec<AuxJob> = Vec::with_capacity(n_aux);
-    for (a, (u, buf)) in pick(aux_units, &want).into_iter().zip(pick(&mut par.aux_bufs, &want)).enumerate() {
-        let (Some(u), Some(buf)) = (u, buf) else { continue };
-        jobs.push(AuxJob { bus: auxes[a].bus, u, bypass: &auxes[a].bypass, buf, g: 0.0 });
+    let mut stack: [Option<AuxJob<'_>>; STACK_JOBS] = [const { None }; STACK_JOBS];
+    let mut heap: Vec<Option<AuxJob<'_>>> = Vec::new();
+    let use_stack = wanted_count <= STACK_JOBS;
+    if !use_stack {
+        heap.reserve(wanted_count);
+    }
+    let mut count = 0usize;
+    for (a, (u, buf)) in aux_units.iter_mut().zip(par.aux_bufs.iter_mut()).enumerate() {
+        if !par.aux_want.get(a).copied().unwrap_or(false) {
+            continue;
+        }
+        let job = AuxJob { bus: auxes[a].bus, u, bypass: &auxes[a].bypass, buf, g: 0.0 };
+        if use_stack {
+            stack[count] = Some(job);
+            count += 1;
+        } else {
+            heap.push(Some(job));
+        }
     }
     let buses: &[(Vec<f32>, Vec<f32>)] = buses;
-    let jp = Jobs(jobs.as_mut_ptr());
-    pool.run(jobs.len(), &|k| {
-        // SAFETY: as in `tracks`
-        let j = unsafe { jp.at(k) };
+    let jobs: &mut [Option<AuxJob<'_>>] = if use_stack { &mut stack[..count] } else { &mut heap };
+    run_slice(pool, jobs, |j| {
         let (l, r) = (&mut j.buf.0, &mut j.buf.1);
         l.clear();
         l.resize(frames, 0.0);
@@ -319,9 +352,11 @@ pub(crate) fn auxes(e: &mut Engine, frames: usize, at: lg_dsp::Transport) {
         j.g = crate::stripfmt::run(j.u, j.bypass, l, r, at, &mut None, None);
     });
     let mut k = 0;
-    for (a, w) in want.iter().enumerate() {
-        if *w {
-            par.aux[a] = Some(jobs[k].g);
+    for (a, &w) in par.aux_want.iter().enumerate() {
+        if w {
+            if let Some(j) = jobs[k].as_ref() {
+                par.aux[a] = Some(j.g);
+            }
             k += 1;
         }
     }
