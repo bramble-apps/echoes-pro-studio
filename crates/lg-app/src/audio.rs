@@ -299,6 +299,76 @@ fn side_block(src: SideSrc, side_out: &[(Vec<f32>, Vec<f32>)], buses: &[(Vec<f32
     (l, r)
 }
 
+#[derive(Default)]
+struct RenderScratch {
+    l: Vec<f32>,
+    r: Vec<f32>,
+    el: Vec<f32>,
+    er: Vec<f32>,
+    ramp_l: Vec<f32>,
+    ramp_r: Vec<f32>,
+    ended: Vec<(usize, u8, u8, u32)>,
+    starts: Vec<(u32, u32, u8, u8)>,
+    bypass: Vec<bool>,
+    lat: Vec<(usize, usize)>,
+    conns: Vec<(Option<usize>, f32, f32, bool, bool)>,
+    audible: Vec<bool>,
+    midi_out: Vec<[u8; 3]>,
+}
+
+/// Mixes active audio regions for a block `[start_tick, start_tick + frames * tps)` into `l`/`r`,
+/// skipping out-of-range regions in O(1).
+pub(crate) fn mix_audio_regions(audio: &[(u32, Arc<Vec<f32>>)], start_tick: f64, tps: f64, vs: f64, frames: usize, l: &mut [f32], r: &mut [f32]) -> bool {
+    if audio.is_empty() || frames == 0 || tps <= 0.0 {
+        return false;
+    }
+    let end_tick = start_tick + (frames - 1) as f64 * tps;
+    let mut any = false;
+    for (at, samples) in audio {
+        let start = *at as f64;
+        if start > end_tick {
+            continue;
+        }
+        let k0 = if start_tick >= start { 0 } else { ((start - start_tick) / tps).floor().max(0.0) as usize };
+        if k0 >= frames {
+            continue;
+        }
+        if vs == 1.0 {
+            for k in k0..frames {
+                let tick = start_tick + k as f64 * tps - start;
+                if tick < 0.0 {
+                    continue;
+                }
+                let frame = (tick / tps) as usize;
+                if 2 * frame + 1 >= samples.len() {
+                    break;
+                }
+                l[k] += samples[2 * frame];
+                r[k] += samples[2 * frame + 1];
+                any = true;
+            }
+        } else {
+            let step = tps / vs;
+            for k in k0..frames {
+                let tick = start_tick + k as f64 * tps - start;
+                if tick < 0.0 {
+                    continue;
+                }
+                let fpos = tick / step;
+                let frame = fpos as usize;
+                if 2 * frame + 3 >= samples.len() {
+                    break;
+                }
+                let f = (fpos - frame as f64) as f32;
+                l[k] += samples[2 * frame] * (1.0 - f) + samples[2 * frame + 2] * f;
+                r[k] += samples[2 * frame + 1] * (1.0 - f) + samples[2 * frame + 3] * f;
+                any = true;
+            }
+        }
+    }
+    any
+}
+
 pub struct Engine {
     pub playing: bool,
     /// The playhead in ticks from bar 1.
@@ -382,7 +452,12 @@ pub struct Engine {
     mpe: crate::mixplus::MpeGuard,
     plan_for: Vec<lg_dsp::routing::Node>,
     plan: lg_dsp::routing::Plan,
+    /// `plan.order` with tracks before auxes, cached whenever `plan` changes.
+    sorted_order: Vec<usize>,
+    aux_at: Option<usize>,
+    top_bus: Option<usize>,
     edge_delays: Vec<Vec<lg_dsp::routing::StereoDelay>>,
+    scratch: RenderScratch,
     sounding: Vec<(usize, u8, u8, u32)>,
     /// Project Settings ▸ MIDI ▸ Chase ▸ Notes: notes already under way at a play start or
     /// locate start sounding (syncmidi.rs sets it); and whether the next block must chase.
@@ -440,7 +515,7 @@ struct Voice {
 
 impl Engine {
     pub fn new() -> Engine {
-        Engine { playing: false, pos: 0.0, tempo: 120.0, tempo_map: Vec::new(), varispeed: 1.0, tracks: Vec::new(), cycle: None, cycle_on: false, end: None, ended: false, cells_run: false, past_end: false, start: 0.0, metronome: false, click_cfg: ClickCfg::default(), beats_per_bar: 4, click: None, clicks: Vec::new(), master: 1.0, meters: Vec::new(), master_meter: 0.0, sf: None, synths: Vec::new(), eqs: Vec::new(), voices: Vec::new(), units: Vec::new(), auxes: Vec::new(), aux_units: Vec::new(), aux_meters: Vec::new(), buses: Vec::new(), side_src: Vec::new(), fx_side: Default::default(), side_out: Vec::new(), bus_prev: Vec::new(), track_out: Vec::new(), track_bypass: Vec::new(), master_inserts: Vec::new(), master_bypass: Vec::new(), master_units: Units::default(), gr: Vec::new(), aux_gr: Vec::new(), master_gr: 0.0, compensate: true, pre_fader_meters: false, in_peak: Vec::new(), mpe: Default::default(), plan_for: Vec::new(), plan: Default::default(), edge_delays: Vec::new(), sounding: Vec::new(), soundfont: None, error: None, rec: Default::default(), param_auto: Vec::new(), arp: Default::default(), fx: Default::default(), imidi: Default::default(), timeline: Default::default(), chase_notes: true, chase_due: false, chase: Default::default(), live_channel: 0, was_playing: false, surround: None, ext: Default::default(), multi: Vec::new(), multi_buf: Vec::new(), bar_quarters: 4.0, sur_chans: Vec::new(), inst_fmt: Vec::new(), par: Default::default(), loads: Default::default() }
+        Engine { playing: false, pos: 0.0, tempo: 120.0, tempo_map: Vec::new(), varispeed: 1.0, tracks: Vec::new(), cycle: None, cycle_on: false, end: None, ended: false, cells_run: false, past_end: false, start: 0.0, metronome: false, click_cfg: ClickCfg::default(), beats_per_bar: 4, click: None, clicks: Vec::new(), master: 1.0, meters: Vec::new(), master_meter: 0.0, sf: None, synths: Vec::new(), eqs: Vec::new(), voices: Vec::new(), units: Vec::new(), auxes: Vec::new(), aux_units: Vec::new(), aux_meters: Vec::new(), buses: Vec::new(), side_src: Vec::new(), fx_side: Default::default(), side_out: Vec::new(), bus_prev: Vec::new(), track_out: Vec::new(), track_bypass: Vec::new(), master_inserts: Vec::new(), master_bypass: Vec::new(), master_units: Units::default(), gr: Vec::new(), aux_gr: Vec::new(), master_gr: 0.0, compensate: true, pre_fader_meters: false, in_peak: Vec::new(), mpe: Default::default(), plan_for: Vec::new(), plan: Default::default(), sorted_order: Vec::new(), aux_at: None, top_bus: None, edge_delays: Vec::new(), scratch: Default::default(), sounding: Vec::new(), soundfont: None, error: None, rec: Default::default(), param_auto: Vec::new(), arp: Default::default(), fx: Default::default(), imidi: Default::default(), timeline: Default::default(), chase_notes: true, chase_due: false, chase: Default::default(), live_channel: 0, was_playing: false, surround: None, ext: Default::default(), multi: Vec::new(), multi_buf: Vec::new(), bar_quarters: 4.0, sur_chans: Vec::new(), inst_fmt: Vec::new(), par: Default::default(), loads: Default::default() }
     }
 
     /// Loads a SoundFont for the instruments (None: the system's General MIDI one, if any).
@@ -804,17 +879,77 @@ impl Engine {
         nodes
     }
 
+    /// Allocation-free check whether the cached routing plan still matches the current strips.
+    fn plan_matches(&self) -> bool {
+        use lg_dsp::routing::Dest;
+        let dest = |o: Out| match o {
+            Out::Stereo | Out::Surround | Out::Object | Out::Hw(_) | Out::HwMono(_) => Some(Dest::Master),
+            Out::Bus(b) => Some(Dest::Bus(b)),
+            Out::Off => None,
+        };
+        let n_tracks = self.tracks.len();
+        let total = n_tracks + self.auxes.len();
+        if self.ext.plan_mode != (self.compensate, self.ext.comp_tracks) || self.plan_for.len() != total || self.plan.delay.len() != total {
+            return false;
+        }
+        for (i, t) in self.tracks.iter().enumerate() {
+            let node = &self.plan_for[i];
+            if node.input.is_some() {
+                return false;
+            }
+            let latency = self.units.get(i).map_or(0, |u| strip_latency(u, self.track_bypass.get(i).map_or(&[], |v| v.as_slice())));
+            if node.latency != latency {
+                return false;
+            }
+            let primary = dest(self.track_out.get(i).copied().unwrap_or_default()).into_iter();
+            let sends = t.sends.iter().map(|s| Dest::Bus(s.bus));
+            let multi = self.multi.get(i).filter(|m| m.0).map(|m| m.1.as_slice()).unwrap_or(&[]).iter().map(|l| Dest::Bus(l.1));
+            if !node.outs.iter().copied().eq(primary.chain(sends).chain(multi)) {
+                return false;
+            }
+        }
+        for (a, x) in self.auxes.iter().enumerate() {
+            let node = &self.plan_for[n_tracks + a];
+            if node.input != Some(x.bus) {
+                return false;
+            }
+            let latency = self.aux_units.get(a).map_or(0, |u| strip_latency(u, &x.bypass));
+            if node.latency != latency {
+                return false;
+            }
+            let primary = dest(x.output).into_iter();
+            let sends = x.sends.iter().map(|s| Dest::Bus(s.bus));
+            if !node.outs.iter().copied().eq(primary.chain(sends)) {
+                return false;
+            }
+        }
+        true
+    }
+
     /// Plans the routing again when it changed (new delays start silent).
     fn replan(&mut self) {
-        let nodes = self.route_nodes();
-        let mode = (self.compensate, self.ext.comp_tracks);
-        if nodes == self.plan_for && self.plan.delay.len() == nodes.len() && self.ext.plan_mode == mode {
+        if self.plan_matches() {
             return;
         }
-        self.ext.plan_mode = mode;
+        let nodes = self.route_nodes();
+        self.ext.plan_mode = (self.compensate, self.ext.comp_tracks);
         // (Settings ▸ Audio ▸ General ▸ Compensation: All, Audio and Software Instrument Tracks, Off)
         self.plan = if !self.compensate && self.ext.comp_tracks { lg_dsp::routing::plan_tracks(&nodes) } else { lg_dsp::routing::plan(&nodes, self.compensate) };
         self.edge_delays = self.plan.delay.iter().map(|v| v.iter().map(|d| lg_dsp::routing::StereoDelay::new(d.unwrap_or(0))).collect()).collect();
+        let n_tracks = self.tracks.len();
+        self.sorted_order.clear();
+        self.sorted_order.extend_from_slice(&self.plan.order);
+        self.sorted_order.sort_by_key(|&nd| nd >= n_tracks);
+        self.aux_at = self.sorted_order.iter().position(|&nd| nd >= n_tracks);
+        self.top_bus = nodes
+            .iter()
+            .flat_map(|n| {
+                n.input.into_iter().chain(n.outs.iter().filter_map(|d| match d {
+                    lg_dsp::routing::Dest::Bus(b) => Some(*b),
+                    lg_dsp::routing::Dest::Master => None,
+                }))
+            })
+            .max();
         self.plan_for = nodes;
     }
 
@@ -901,12 +1036,14 @@ impl Engine {
     }
 
     /// Renders one block of stereo frames into `out` (interleaved).
-    pub(crate) fn render(&mut self, out: &mut [f32]) {
+    pub fn render(&mut self, out: &mut [f32]) {
         let frames = out.len() / 2;
         out.fill(0.0);
         if self.meters.len() != self.tracks.len() {
-            self.meters = vec![0.0; self.tracks.len()];
+            self.meters.clear();
+            self.meters.resize(self.tracks.len(), 0.0);
         }
+        let mut sc = std::mem::take(&mut self.scratch);
         let bpm = if self.timeline.points.is_empty() { self.tempo_map.iter().rev().find(|t| t.0 as f64 <= self.pos).map_or(self.tempo, |t| t.1) } else { self.timeline.bpm_at(self.pos) };
         let vs = if self.varispeed > 0.0 { self.varispeed } else { 1.0 };
         let tps = bpm / 60.0 * PPQ as f64 / crate::audio::rate() as f64 * vs;
@@ -933,24 +1070,27 @@ impl Engine {
         crate::intmidi::deliver(self);
         // the MIDI FX and the regions' controllers for this block
         if !self.fx.chains.is_empty() || self.fx.controls.iter().any(|c| !c.is_empty()) {
-            let audible: Vec<bool> = (0..self.tracks.len()).map(|i| self.audible(i)).collect();
+            sc.audible.clear();
+            for i in 0..self.tracks.len() {
+                sc.audible.push(self.audible(i));
+            }
             let span = (self.playing && !held).then(|| (self.pos, self.pos + tps * frames as f64));
-            crate::midifx::render(self, span, tps * frames as f64, bpm, &audible);
+            crate::midifx::render(self, span, tps * frames as f64, bpm, &sc.audible);
         }
         if self.playing && !held {
             let from = self.pos;
             let to = from + tps * frames as f64;
             // notes ending in this block
-            let mut ended = Vec::new();
+            sc.ended.clear();
             self.sounding.retain(|&(t, ch, pitch, end)| {
                 if (end as f64) < to {
-                    ended.push((t, ch, pitch, end));
+                    sc.ended.push((t, ch, pitch, end));
                     false
                 } else {
                     true
                 }
             });
-            for (t, ch, pitch, end) in ended {
+            for &(t, ch, pitch, end) in &sc.ended {
                 if self.imidi.wants(t, crate::intmidi::Tap::InstrumentInput) {
                     self.imidi.tap(t, crate::intmidi::Tap::InstrumentInput, lg_dsp::midifx::Msg::Off { ch: 0, pitch }, end as f64);
                 }
@@ -984,8 +1124,11 @@ impl Engine {
             // chase: notes begun before a play start or locate sound from here (Chase ▸ Notes)
             let chase_now = self.chase_due || !was;
             let notes_now = chase_now && {
-                let audible: Vec<bool> = (0..self.tracks.len()).map(|i| self.audible(i)).collect();
-                crate::chase::run(self, from, &audible)
+                sc.audible.clear();
+                for i in 0..self.tracks.len() {
+                    sc.audible.push(self.audible(i));
+                }
+                crate::chase::run(self, from, &sc.audible)
             };
             if notes_now && self.chase_notes {
                 for i in 0..self.tracks.len() {
@@ -993,8 +1136,9 @@ impl Engine {
                         continue;
                     }
                     let ch = self.tracks[i].channel;
-                    let under: Vec<(u32, u32, u8, u8)> = self.tracks[i].notes.iter().filter(|n| (n.0 as f64) < from && (n.1 as f64) > from + 1.0).copied().collect();
-                    for (s, e, pitch, vel) in under {
+                    sc.starts.clear();
+                    sc.starts.extend(self.tracks[i].notes.iter().take_while(|n| (n.0 as f64) < from).filter(|n| (n.1 as f64) > from + 1.0).copied());
+                    for &(s, e, pitch, vel) in &sc.starts {
                         self.wake(i);
                         if self.region_note_on(i, s, pitch, vel) {
                             // (an instrument: on the note's own channel)
@@ -1013,21 +1157,28 @@ impl Engine {
                     if t.channel == 9 || !self.audible(i) {
                         continue;
                     }
-                    for n in t.notes.iter().filter(|n| (n.0 as f64) < to && (n.1 as f64) > from) {
+                    for n in t.notes.iter().take_while(|n| (n.0 as f64) < to).filter(|n| (n.1 as f64) > from) {
                         mask |= 1 << (n.2 % 12);
                     }
                 }
                 crate::hmt::block(mask);
             }
-            // notes starting in this block
+            // notes starting in this block (notes are sorted by start tick)
             for i in 0..self.tracks.len() {
                 if !self.audible(i) || self.fx.active(i) {
                     continue;
                 }
                 let t = &self.tracks[i];
                 let (ch, drum) = (t.channel, t.channel == 9);
-                let starts: Vec<(u32, u32, u8, u8)> = t.notes.iter().filter(|n| (n.0 as f64) >= from && (n.0 as f64) < to).copied().collect();
-                for (s, e, pitch, vel) in starts {
+                let lo = t.notes.partition_point(|n| (n.0 as f64) < from);
+                sc.starts.clear();
+                for &n in &t.notes[lo..] {
+                    if (n.0 as f64) >= to {
+                        break;
+                    }
+                    sc.starts.push(n);
+                }
+                for &(s, e, pitch, vel) in &sc.starts {
                     self.wake(i);
                     if self.imidi.wants(i, crate::intmidi::Tap::InstrumentInput) {
                         self.imidi.tap(i, crate::intmidi::Tap::InstrumentInput, lg_dsp::midifx::Msg::On { ch: 0, pitch, vel }, s as f64);
@@ -1140,11 +1291,7 @@ impl Engine {
         self.aux_meters.resize(n_aux, 0.0);
         self.gr.resize(n_tracks, 0.0);
         self.aux_gr.resize(n_aux, 0.0);
-        let top_bus = self.plan_for.iter().flat_map(|n| n.input.into_iter().chain(n.outs.iter().filter_map(|d| match d {
-            lg_dsp::routing::Dest::Bus(b) => Some(*b),
-            lg_dsp::routing::Dest::Master => None,
-        }))).max();
-        if let Some(b) = top_bus {
+        if let Some(b) = self.top_bus {
             if self.buses.len() <= b {
                 self.buses.resize_with(b + 1, || (Vec::new(), Vec::new()));
             }
@@ -1158,32 +1305,31 @@ impl Engine {
         if let Some(s) = self.surround.as_mut() {
             s.begin(frames, start_tick, tps, self.playing && !held, &self.tracks);
         }
-        let mut l = vec![0f32; frames];
-        let mut r = vec![0f32; frames];
-        let mut el = vec![0f32; frames];
-        let mut er = vec![0f32; frames];
-        let order = self.plan.order.clone();
+        sc.l.resize(frames, 0.0);
+        sc.r.resize(frames, 0.0);
+        sc.el.resize(frames, 0.0);
+        sc.er.resize(frames, 0.0);
         self.side_out.resize_with(n_tracks, || (Vec::new(), Vec::new()));
         self.side_src.resize(n_tracks, None);
         // (Settings ▸ Audio ▸ General ▸ Sample Accurate Automation, sampleacc.rs)
         let sa_mode = crate::sampleacc::mode();
         // (the tracks' sounds made across the cores first, then each aux's effects once the
         // tracks are in: partrack.rs; the tracks run before the auxes, each in the plan's order)
-        let mut order = order;
-        order.sort_by_key(|&nd| nd >= n_tracks);
-        let aux_at = order.iter().position(|&nd| nd >= n_tracks);
+        let aux_at = self.aux_at;
+        let order_len = self.sorted_order.len();
         partrack::plan_sleep(self);
         partrack::tracks(self, frames, at, start_tick, tps, vs, self.playing && !held, sa_mode);
         self.par.aux.clear();
-        for (oi, node) in order.into_iter().enumerate() {
+        for oi in 0..order_len {
+            let node = self.sorted_order[oi];
             if Some(oi) == aux_at {
                 partrack::plan_aux_sleep(self);
                 partrack::auxes(self, frames, at);
             }
-            l.fill(0.0);
-            r.fill(0.0);
-            let mut gain_ramp: Option<(Vec<f32>, Vec<f32>)> = None;
-            let (gl, gr, vol, sends, output) = if node < n_tracks {
+            sc.l[..frames].fill(0.0);
+            sc.r[..frames].fill(0.0);
+            let mut has_ramp = false;
+            let (gl, gr, vol, output) = if node < n_tracks {
                 let i = node;
                 // (asleep: silent, not made at all; else maybe made on the pool, as below: partrack.rs)
                 let asleep = self.par.quiet.asleep.get(i).copied().unwrap_or(false);
@@ -1199,25 +1345,25 @@ impl Engine {
                         b.resize(frames, 0.0);
                     }
                     if let Some((pl, pr)) = self.par.bufs.get(i).filter(|_| !asleep) {
-                        l.copy_from_slice(pl);
-                        r.copy_from_slice(pr);
+                        sc.l[..frames].copy_from_slice(pl);
+                        sc.r[..frames].copy_from_slice(pr);
                     }
                     if self.in_peak.len() <= i {
                         self.in_peak.resize(i + 1, None);
                     }
                     self.in_peak[i] = crate::mixplus::input_peak(&self.rec.metered, i, input.as_deref());
                     if !p_any || !p_audible {
-                        partrack::note_track(self, i, &l, &r);
+                        partrack::note_track(self, i, &sc.l[..frames], &sc.r[..frames]);
                         continue;
                     }
                     if self.units.get(i).is_some() {
                         self.gr[i] = self.gr[i].max(p_gr);
                     }
                     if let Some((a, b)) = self.side_out.get_mut(i) {
-                        a.copy_from_slice(&l);
-                        b.copy_from_slice(&r);
+                        a.copy_from_slice(&sc.l[..frames]);
+                        b.copy_from_slice(&sc.r[..frames]);
                     }
-                    partrack::note_track(self, i, &l, &r);
+                    partrack::note_track(self, i, &sc.l[..frames], &sc.r[..frames]);
                 } else {
                     if self.playing {
                         if let (Some(lanes), Some(u)) = (self.param_auto.get(i).filter(|l| !l.is_empty()), self.units.get_mut(i)) {
@@ -1256,7 +1402,7 @@ impl Engine {
                                     b.clear();
                                     b.resize(frames, 0.0);
                                 }
-                                ins.render_outs(&mut l, &mut r, &mut self.multi_buf[..n_out]);
+                                ins.render_outs(&mut sc.l[..frames], &mut sc.r[..frames], &mut self.multi_buf[..n_out]);
                                 for &(o, bus) in links {
                                     if let (Some((xl, xr)), Some((bl, br))) = (self.multi_buf.get(o), self.buses.get_mut(bus)) {
                                         for f in 0..frames {
@@ -1272,11 +1418,11 @@ impl Engine {
                                 // (a mono or stereo instance on a Surround output: rendered as such, instfmt.rs)
                                 let fmt = self.inst_fmt.get(i).copied().unwrap_or(crate::instfmt::AUTO);
                                 let bed = self.surround.as_ref().filter(|_| matches!(self.track_out.get(i), Some(Out::Surround)) && matches!(fmt, crate::instfmt::AUTO | crate::instfmt::SURROUND)).map(|s| s.bed);
-                                let sur = bed.and_then(|f| crate::surround_inst::render(&mut **ins, f, &mut l, &mut r));
+                                let sur = bed.and_then(|f| crate::surround_inst::render(&mut **ins, f, &mut sc.l[..frames], &mut sc.r[..frames]));
                                 if sur.is_none() {
-                                    ins.render(&mut l, &mut r);
+                                    ins.render(&mut sc.l[..frames], &mut sc.r[..frames]);
                                     if fmt == crate::instfmt::MONO {
-                                        crate::instfmt::fold_mono(&mut l, &mut r);
+                                        crate::instfmt::fold_mono(&mut sc.l[..frames], &mut sc.r[..frames]);
                                     }
                                 }
                                 self.sur_chans.resize_with(n_tracks.max(i + 1), || None);
@@ -1285,66 +1431,39 @@ impl Engine {
                         }
                         // (Internal MIDI In ▸ Instrument Output: MIDI the plug-in sent this block)
                         if ins.sends_midi() {
-                            let mut out = Vec::new();
-                            ins.take_midi_out(&mut out);
+                            sc.midi_out.clear();
+                            ins.take_midi_out(&mut sc.midi_out);
                             if self.imidi.wants(i, crate::intmidi::Tap::InstrumentOutput) {
-                                for m in out.into_iter().filter_map(crate::intmidi::msg_from_raw) {
+                                for m in sc.midi_out.drain(..).filter_map(crate::intmidi::msg_from_raw) {
                                     self.imidi.tap(i, crate::intmidi::Tap::InstrumentOutput, m, start_tick);
                                 }
                             }
                         }
                         any = true;
                     } else if let Some(Some(sy)) = self.synths.get_mut(i) {
-                        sy.render(&mut l, &mut r);
+                        sy.render(&mut sc.l[..frames], &mut sc.r[..frames]);
                         // (MPE notes on their own synthesizers: slide and lift)
                         if self.ext.mpe.sf.keys().any(|k| k.0 == i) {
-                            crate::mpe::sf_render(self, i, &mut l, &mut r);
+                            crate::mpe::sf_render(self, i, &mut sc.l[..frames], &mut sc.r[..frames]);
                         }
                         any = true;
                     }
-                    if self.playing {
-                        for (at, samples) in &self.tracks[i].audio {
-                            for k in 0..frames {
-                                let tick = start_tick + k as f64 * tps - *at as f64;
-                                if tick < 0.0 {
-                                    continue;
-                                }
-                                if vs == 1.0 {
-                                    // (normal speed: the file's own samples, unchanged)
-                                    let frame = (tick / tps) as usize;
-                                    if 2 * frame + 1 >= samples.len() {
-                                        break;
-                                    }
-                                    l[k] += samples[2 * frame];
-                                    r[k] += samples[2 * frame + 1];
-                                } else {
-                                    // (Varispeed: read faster or slower, the pitch with it)
-                                    let fpos = tick / (tps / vs);
-                                    let frame = fpos as usize;
-                                    if 2 * frame + 3 >= samples.len() {
-                                        break;
-                                    }
-                                    let f = (fpos - frame as f64) as f32;
-                                    l[k] += samples[2 * frame] * (1.0 - f) + samples[2 * frame + 2] * f;
-                                    r[k] += samples[2 * frame + 1] * (1.0 - f) + samples[2 * frame + 3] * f;
-                                }
-                                any = true;
-                            }
-                        }
+                    if self.playing && mix_audio_regions(&self.tracks[i].audio, start_tick, tps, vs, frames, &mut sc.l[..frames], &mut sc.r[..frames]) {
+                        any = true;
                     }
                     if self.in_peak.len() <= i {
                         self.in_peak.resize(i + 1, None);
                     }
                     self.in_peak[i] = crate::mixplus::input_peak(&self.rec.metered, i, input.as_deref());
-                    if self.rec.monitor(i, input.as_deref(), &mut l, &mut r) {
+                    if self.rec.monitor(i, input.as_deref(), &mut sc.l[..frames], &mut sc.r[..frames]) {
                         any = true;
                     }
                     // (a frozen track's freeze file; the strip's input format, phase and gain)
-                    if self.ext.source(i, self.playing && !held, start_tick, tps, &mut l, &mut r) {
+                    if self.ext.source(i, self.playing && !held, start_tick, tps, &mut sc.l[..frames], &mut sc.r[..frames]) {
                         any = true;
                     }
                     if !any || !self.audible(i) {
-                        partrack::note_track(self, i, &l, &r);
+                        partrack::note_track(self, i, &sc.l[..frames], &sc.r[..frames]);
                         continue;
                     }
                     match (&self.tracks[i].eq, &mut self.eqs[i]) {
@@ -1352,18 +1471,21 @@ impl Engine {
                             if e.params != *p {
                                 e.set(*p);
                             }
-                            e.process(&mut l, &mut r);
+                            e.process(&mut sc.l[..frames], &mut sc.r[..frames]);
                         }
                         (Some(p), slot) => {
                             let mut e = crate::eq::Eq::new(*p);
-                            e.process(&mut l, &mut r);
+                            e.process(&mut sc.l[..frames], &mut sc.r[..frames]);
                             *slot = Some(e);
                         }
                         (None, slot) => *slot = None,
                     }
-                    let bypass = self.track_bypass.get(i).cloned().unwrap_or_default();
-                    let lat: Vec<(usize, usize)> = self.units.get(i).map(|u| u.inserts.iter().zip(u.insert_index.iter()).map(|(fx, k)| (*k, fx.latency())).collect()).unwrap_or_default();
-                    let bypass = self.ext.bypass(i, bypass, &lat);
+                    sc.lat.clear();
+                    if let Some(u) = self.units.get(i) {
+                        sc.lat.extend(u.inserts.iter().zip(u.insert_index.iter()).map(|(fx, k)| (*k, fx.latency())));
+                    }
+                    let base_bypass = self.track_bypass.get(i).map_or(&[][..], |v| v.as_slice());
+                    self.ext.bypass_into(i, base_bypass, &sc.lat, &mut sc.bypass);
                     if let Some(u) = self.units.get_mut(i) {
                         let (so, bp, inp) = (&self.side_out, &self.bus_prev, input.as_deref());
                         feed_side(u, FxStrip::Track(i), &self.fx_side, &|src| side_block(src, so, bp, inp, frames));
@@ -1373,27 +1495,30 @@ impl Engine {
                         // (sample-accurate plug-in parameters: the effects run in slices, each with
                         // its automation values, sampleacc.rs)
                         let lanes = self.param_auto.get(i).filter(|l| self.playing && !l.is_empty());
-                        let parts = crate::sampleacc::slices(sa_mode, lanes.is_some() && self.sur_chans[i].is_none(), frames);
+                        let step = crate::sampleacc::slice_step(sa_mode, lanes.is_some() && self.sur_chans[i].is_none(), frames);
                         let g = match lanes {
-                            Some(lanes) if parts.len() > 1 => {
+                            Some(lanes) if step < frames => {
                                 let mut g = 0f32;
-                                for (a, b) in parts {
+                                let mut a = 0;
+                                while a < frames {
+                                    let b = (a + step).min(frames);
                                     let t = start_tick + a as f64 * tps;
                                     crate::automation::apply_params(lanes, u, t);
                                     let at2 = lg_dsp::Transport { beats: t / PPQ as f64, ..at };
-                                    g = g.max(crate::stripfmt::run(u, &bypass, &mut l[a..b], &mut r[a..b], at2, &mut self.sur_chans[i], bed));
+                                    g = g.max(crate::stripfmt::run(u, &sc.bypass, &mut sc.l[a..b], &mut sc.r[a..b], at2, &mut self.sur_chans[i], bed));
+                                    a = b;
                                 }
                                 g
                             }
-                            _ => crate::stripfmt::run(u, &bypass, &mut l, &mut r, at, &mut self.sur_chans[i], bed),
+                            _ => crate::stripfmt::run(u, &sc.bypass, &mut sc.l[..frames], &mut sc.r[..frames], at, &mut self.sur_chans[i], bed),
                         };
                         self.gr[i] = self.gr[i].max(g);
                     }
                     if let Some((a, b)) = self.side_out.get_mut(i) {
-                        a.copy_from_slice(&l);
-                        b.copy_from_slice(&r);
+                        a.copy_from_slice(&sc.l[..frames]);
+                        b.copy_from_slice(&sc.r[..frames]);
                     }
-                    partrack::note_track(self, i, &l, &r);
+                    partrack::note_track(self, i, &sc.l[..frames], &sc.r[..frames]);
                 }
                 let (mut vol, mut pan) = (self.tracks[i].volume, self.tracks[i].pan.clamp(-1.0, 1.0));
                 if self.playing {
@@ -1403,31 +1528,34 @@ impl Engine {
                     if let Some(v) = crate::automation::curve_at(&self.tracks[i].auto_pan, start_tick) {
                         pan = v.clamp(-1.0, 1.0);
                     }
-                    gain_ramp = crate::sampleacc::ramp(sa_mode, &self.tracks[i].auto_volume, &self.tracks[i].auto_pan, start_tick, tps, frames);
+                    has_ramp = crate::sampleacc::ramp_into(sa_mode, &self.tracks[i].auto_volume, &self.tracks[i].auto_pan, start_tick, tps, frames, &mut sc.ramp_l, &mut sc.ramp_r);
                 }
                 // (to surround: the Surround Panner pans, the fader only sets the level)
                 let surround = matches!(self.track_out.get(i), Some(Out::Surround | Out::Object));
                 if surround {
                     pan = 0.0;
                 }
-                let (gl, gr) = self.ext.pan(i, n_tracks, vol, pan, surround, &mut l, &mut r);
-                (gl, gr, vol, self.tracks[i].sends.clone(), self.track_out.get(i).copied().unwrap_or_default())
+                let (gl, gr) = self.ext.pan(i, n_tracks, vol, pan, surround, &mut sc.l[..frames], &mut sc.r[..frames]);
+                (gl, gr, vol, self.track_out.get(i).copied().unwrap_or_default())
             } else {
                 let ai = node - n_tracks;
-                let aux = self.auxes[ai].clone();
+                let (aux_bus, aux_mute, aux_output, aux_pan, aux_volume) = {
+                    let a = &self.auxes[ai];
+                    (a.bus, a.mute, a.output, a.pan, a.volume)
+                };
                 if let Some(g) = self.par.aux.get(ai).copied().flatten() {
                     // (its effects run on the pool: partrack.rs)
                     if let Some((pl, pr)) = self.par.aux_bufs.get(ai) {
-                        l.copy_from_slice(pl);
-                        r.copy_from_slice(pr);
+                        sc.l[..frames].copy_from_slice(pl);
+                        sc.r[..frames].copy_from_slice(pr);
                     }
                     self.sur_chans.resize_with(self.sur_chans.len().max(node + 1), || None);
                     self.sur_chans[node] = None;
                     self.aux_gr[ai] = self.aux_gr[ai].max(g);
                 } else {
-                    if let Some((bl, br)) = self.buses.get(aux.bus) {
-                        l.copy_from_slice(bl);
-                        r.copy_from_slice(br);
+                    if let Some((bl, br)) = self.buses.get(aux_bus) {
+                        sc.l[..frames].copy_from_slice(bl);
+                        sc.r[..frames].copy_from_slice(br);
                     }
                     if self.par.quiet.aux_asleep.get(ai).copied().unwrap_or(false) {
                         // (asleep: a silent bus, the tails long gone; partrack.rs)
@@ -1439,72 +1567,73 @@ impl Engine {
                         self.sur_chans.resize_with(self.sur_chans.len().max(node + 1), || None);
                         self.sur_chans[node] = None;
                         let bed = self.surround.as_ref().map(|s| s.bed);
-                        let g = crate::stripfmt::run(u, &aux.bypass, &mut l, &mut r, at, &mut self.sur_chans[node], bed);
+                        let g = crate::stripfmt::run(u, &self.auxes[ai].bypass, &mut sc.l[..frames], &mut sc.r[..frames], at, &mut self.sur_chans[node], bed);
                         self.aux_gr[ai] = self.aux_gr[ai].max(g);
                     }
                 }
-                partrack::note_aux(self, ai, &l, &r);
-                if aux.mute {
+                partrack::note_aux(self, ai, &sc.l[..frames], &sc.r[..frames]);
+                if aux_mute {
                     continue;
                 }
-                let surround = matches!(aux.output, Out::Surround | Out::Object);
-                let apan = if surround { 0.0 } else { aux.pan.clamp(-1.0, 1.0) };
+                let surround = matches!(aux_output, Out::Surround | Out::Object);
+                let apan = if surround { 0.0 } else { aux_pan.clamp(-1.0, 1.0) };
                 if let Some(x) = self.ext.auxes.get(ai) {
-                    x.format.apply(&mut l, &mut r);
+                    x.format.apply(&mut sc.l[..frames], &mut sc.r[..frames]);
                 }
-                let mut avol = aux.volume;
+                let mut avol = aux_volume;
                 if self.playing {
-                    if let Some(v) = crate::automation::curve_at(&aux.auto_volume, start_tick) {
+                    if let Some(v) = crate::automation::curve_at(&self.auxes[ai].auto_volume, start_tick) {
                         avol = v;
                     }
-                    gain_ramp = crate::sampleacc::ramp(sa_mode, &aux.auto_volume, &[], start_tick, tps, frames);
+                    has_ramp = crate::sampleacc::ramp_into(sa_mode, &self.auxes[ai].auto_volume, &[], start_tick, tps, frames, &mut sc.ramp_l, &mut sc.ramp_r);
                 }
-                let (gl, gr) = self.ext.pan(node, n_tracks, avol, apan, surround, &mut l, &mut r);
-                (gl, gr, avol, aux.sends, aux.output)
+                let (gl, gr) = self.ext.pan(node, n_tracks, avol, apan, surround, &mut sc.l[..frames], &mut sc.r[..frames]);
+                (gl, gr, avol, aux_output)
             };
             // the connections, in route_nodes' order: the output (unless off), then the sends
             // (a send: Post Fader before the panner, Post Pan after it, Independent Pan with its
             // own; a bypassed one keeps its place in the plan and stays silent)
-            let mut conns: Vec<(Option<usize>, f32, f32, bool)> = Vec::new();
+            sc.conns.clear();
             match output {
-                Out::Stereo => conns.push((None, gl, gr, false)),
-                Out::Bus(b) => conns.push((Some(b), gl, gr, false)),
+                Out::Stereo => sc.conns.push((None, gl, gr, false, false)),
+                Out::Bus(b) => sc.conns.push((Some(b), gl, gr, false, false)),
                 Out::Off => {}
-                Out::Surround | Out::Object => conns.push((Some(SURROUND), gl, gr, false)),
-                Out::Hw(_) | Out::HwMono(_) => conns.push((crate::outstrips::dest_code(output), gl, gr, false)),
+                Out::Surround | Out::Object => sc.conns.push((Some(SURROUND), gl, gr, false, false)),
+                Out::Hw(_) | Out::HwMono(_) => sc.conns.push((crate::outstrips::dest_code(output), gl, gr, false, false)),
             }
-            let n_out = conns.len();
+            let n_out = sc.conns.len();
+            let sends: &[Send] = if node < n_tracks { &self.tracks[node].sends } else { &self.auxes[node - n_tracks].sends };
             for (sk, snd) in sends.iter().enumerate() {
                 let c = self.ext.send(node, n_tracks, sk, snd, vol, gl, gr).unwrap_or(crate::mixengine::Conn { gl: 0.0, gr: 0.0, dry: false });
-                conns.push((Some(snd.bus), c.gl, c.gr, c.dry));
+                sc.conns.push((Some(snd.bus), c.gl, c.gr, c.dry, !snd.pre));
             }
             let mut peak = 0f32;
-            for (k, (dest, cl, cr, dry)) in conns.into_iter().enumerate() {
+            for (k, &(dest, cl, cr, dry, post_send)) in sc.conns.iter().enumerate() {
                 if self.plan.delay.get(node).and_then(|v| v.get(k)).copied().flatten().is_none() {
                     continue;
                 }
                 {
-                    let (sl, sr) = self.ext.tap(dry, &l, &r);
+                    let (sl, sr) = self.ext.tap(dry, &sc.l[..frames], &sc.r[..frames]);
                     for f in 0..frames {
-                        el[f] = sl[f] * cl;
-                        er[f] = sr[f] * cr;
+                        sc.el[f] = sl[f] * cl;
+                        sc.er[f] = sr[f] * cr;
                     }
                     // (sample-accurate volume / pan: the outputs and the post-fader sends)
-                    if let Some((ml, mr)) = gain_ramp.as_ref().filter(|_| k < n_out || (crate::sampleacc::sends(sa_mode) && sends.get(k - n_out).is_some_and(|s| !s.pre))) {
+                    if has_ramp && (k < n_out || (crate::sampleacc::sends(sa_mode) && post_send)) {
                         for f in 0..frames {
-                            el[f] *= ml[f];
-                            er[f] *= mr[f];
+                            sc.el[f] *= sc.ramp_l[f];
+                            sc.er[f] *= sc.ramp_r[f];
                         }
                     }
                 }
                 if k < n_out {
-                    let (ml, mr) = if self.pre_fader_meters { (&l, &r) } else { (&el, &er) };
+                    let (ml, mr) = if self.pre_fader_meters { (&sc.l[..frames], &sc.r[..frames]) } else { (&sc.el[..frames], &sc.er[..frames]) };
                     for f in 0..frames {
                         peak = peak.max(ml[f].abs()).max(mr[f].abs());
                     }
                 }
                 if let Some(d) = self.edge_delays.get_mut(node).and_then(|v| v.get_mut(k)) {
-                    d.process(&mut el, &mut er);
+                    d.process(&mut sc.el[..frames], &mut sc.er[..frames]);
                 }
                 match dest {
                     Some(SURROUND) => {
@@ -1512,23 +1641,23 @@ impl Engine {
                         if let Some(s) = self.surround.as_mut() {
                             match chans {
                                 Some(c) => s.add_channels(&c, cl),
-                                None => s.add(node, &el, &er),
+                                None => s.add(node, &sc.el[..frames], &sc.er[..frames]),
                             }
                         }
                     }
                     None => {
                         for f in 0..frames {
-                            out[2 * f] += el[f];
-                            out[2 * f + 1] += er[f];
+                            out[2 * f] += sc.el[f];
+                            out[2 * f + 1] += sc.er[f];
                         }
                     }
                     // (an output pair or a single output of the interface: outstrips.rs)
-                    Some(d) if crate::outstrips::is_hw(d) => self.ext.outs.add(d, &el, &er, out, frames),
+                    Some(d) if crate::outstrips::is_hw(d) => self.ext.outs.add(d, &sc.el[..frames], &sc.er[..frames], out, frames),
                     Some(b) => {
                         if let Some((bl, br)) = self.buses.get_mut(b) {
                             for f in 0..frames {
-                                bl[f] += el[f];
-                                br[f] += er[f];
+                                bl[f] += sc.el[f];
+                                br[f] += sc.er[f];
                             }
                         }
                     }
@@ -1551,16 +1680,16 @@ impl Engine {
         // the Stereo Out's own effects (Logic's master chain; deactivated in surround)
         if !self.master_units.inserts.is_empty() && self.surround.is_none() {
             for f in 0..frames {
-                l[f] = out[2 * f];
-                r[f] = out[2 * f + 1];
+                sc.l[f] = out[2 * f];
+                sc.r[f] = out[2 * f + 1];
             }
             let (so, bp, inp) = (&self.side_out, &self.bus_prev, input.as_deref());
             feed_side(&mut self.master_units, FxStrip::Master, &self.fx_side, &|src| side_block(src, so, bp, inp, frames));
-            let g = run_inserts(&mut self.master_units, &self.master_bypass, &mut l, &mut r, at);
+            let g = run_inserts(&mut self.master_units, &self.master_bypass, &mut sc.l[..frames], &mut sc.r[..frames], at);
             self.master_gr = self.master_gr.max(g);
             for f in 0..frames {
-                out[2 * f] = l[f];
-                out[2 * f + 1] = r[f];
+                out[2 * f] = sc.l[f];
+                out[2 * f + 1] = sc.r[f];
             }
         }
         // surround: the surround master (and the Dolby Atmos renderer), folded for the device
@@ -1643,6 +1772,7 @@ impl Engine {
         }
         self.master_gr *= fall;
         self.master_meter *= fall;
+        self.scratch = sc;
     }
 }
 

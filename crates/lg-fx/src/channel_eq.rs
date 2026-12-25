@@ -122,6 +122,7 @@ pub fn coupled_q(q: f32, gain: f32, strength: usize) -> f32 {
 #[derive(Clone)]
 pub struct Analyzer {
     ring: Vec<f32>,
+    work: Vec<crate::convolve::C>,
     at: usize,
     since: usize,
     pub bands: Vec<f32>,
@@ -129,9 +130,33 @@ pub struct Analyzer {
 
 pub const ANALYZER_BANDS: usize = 200;
 
+static ANALYZER_TABLES: LazyLock<[(crate::convolve::Fft, Vec<f32>); 3]> = LazyLock::new(|| {
+    [2048usize, 4096, 8192].map(|n| {
+        let win: Vec<f32> = (0..n).map(|i| 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n as f32).cos()).collect();
+        (crate::convolve::Fft::new(n), win)
+    })
+});
+
+static ANALYZER_EDGES: LazyLock<[(f32, f32); ANALYZER_BANDS]> = LazyLock::new(|| {
+    let lo_mul = 2f32.powf(-1.0 / 40.0);
+    let hi_mul = 2f32.powf(1.0 / 40.0);
+    std::array::from_fn(|b| {
+        let hz = Analyzer::band_hz(b);
+        (hz * lo_mul, hz * hi_mul)
+    })
+});
+
 impl Default for Analyzer {
     fn default() -> Analyzer {
-        Analyzer { ring: vec![0.0; 8192], at: 0, since: 0, bands: vec![-120.0; ANALYZER_BANDS] }
+        LazyLock::force(&ANALYZER_TABLES);
+        LazyLock::force(&ANALYZER_EDGES);
+        Analyzer {
+            ring: vec![0.0; 8192],
+            work: vec![crate::convolve::C::default(); 8192],
+            at: 0,
+            since: 0,
+            bands: vec![-120.0; ANALYZER_BANDS],
+        }
     }
 }
 
@@ -153,19 +178,32 @@ impl Analyzer {
         }
     }
     fn frame(&mut self, n: usize, rate: f32, rms: bool, fall: f32) {
+        let table_idx = match n {
+            2048 => 0,
+            4096 => 1,
+            _ => 2,
+        };
+        let n = [2048usize, 4096, 8192][table_idx];
+        let (fft, win) = &ANALYZER_TABLES[table_idx];
         let len = self.ring.len();
-        let mut buf: Vec<crate::convolve::C> = (0..n).map(|i| {
-            let x = self.ring[(self.at + len - n + i) % len];
-            let w = 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n as f32).cos();
-            crate::convolve::C { re: x * w, im: 0.0 }
-        }).collect();
-        crate::convolve::Fft::new(n).run(&mut buf, false);
+        let buf = &mut self.work[..n];
+        let start = (self.at + len - n) % len;
+        let first = (len - start).min(n);
+        for i in 0..first {
+            buf[i] = crate::convolve::C { re: self.ring[start + i] * win[i], im: 0.0 };
+        }
+        for i in first..n {
+            buf[i] = crate::convolve::C { re: self.ring[i - first] * win[i], im: 0.0 };
+        }
+        fft.run(buf, false);
         // (Hann's coherent gain is 0.5: a full-scale sine reads 0 dB)
-        let mag = |k: usize| (buf[k].re * buf[k].re + buf[k].im * buf[k].im).sqrt() * 4.0 / n as f32;
-        let bin = rate / n as f32;
+        let scale = 4.0 / n as f32;
+        let mag = |k: usize| (buf[k].re * buf[k].re + buf[k].im * buf[k].im).sqrt() * scale;
+        let inv_bin = n as f32 / rate;
+        let edges = &*ANALYZER_EDGES;
         for b in 0..ANALYZER_BANDS {
-            let (lo, hi) = (Self::band_hz(b) * 2f32.powf(-1.0 / 40.0), Self::band_hz(b) * 2f32.powf(1.0 / 40.0));
-            let (k0, k1) = (((lo / bin).floor() as usize).max(1), ((hi / bin).ceil() as usize).min(n / 2));
+            let (lo, hi) = edges[b];
+            let (k0, k1) = (((lo * inv_bin).floor() as usize).max(1), ((hi * inv_bin).ceil() as usize).min(n / 2));
             let ks = k0..=k1.max(k0);
             let v = if rms {
                 let c = ks.clone().count() as f32;

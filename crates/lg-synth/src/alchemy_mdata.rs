@@ -35,13 +35,26 @@ impl Data {
     }
     /// The warp markers (five after an analysis), else the start and end.
     pub fn markers(&self) -> Vec<f32> {
+        let mut fallback = [0.0; 2];
+        self.markers_slice(&mut fallback).to_vec()
+    }
+    /// Borrowed view of the warp markers without heap allocation, using `fallback` when absent.
+    pub fn markers_slice<'a>(&'a self, fallback: &'a mut [f32; 2]) -> &'a [f32] {
         let m = match self {
             Data::Add(d) => &d.markers,
             Data::Spec(d) => &d.markers,
         };
-        if m.len() >= 2 && m.windows(2).all(|w| w[1] >= w[0]) { m.clone() } else { vec![0.0, self.duration()] }
+        if m.len() >= 2 && m.windows(2).all(|w| w[1] >= w[0]) {
+            m
+        } else {
+            *fallback = [0.0, self.duration()];
+            &fallback[..]
+        }
     }
 }
+
+/// Maximum number of warp markers handled on the stack in `timeline_buf`.
+pub const MAX_MARKERS: usize = 16;
 
 /// One source's share of what plays: its data, formant shape, and weights for the content
 /// (Additive or Spectral knob), the formant shape and the timing (Envelope knob).
@@ -57,9 +70,49 @@ pub struct Part {
     pub wp: f32,
 }
 
+/// Writes the morphed timeline's markers into `out` without heap allocation, returning their count.
+pub fn timeline_buf(parts: &[Part], out: &mut [f32; MAX_MARKERS]) -> usize {
+    if parts.is_empty() {
+        return 0;
+    }
+    let mut fallbacks = [[0.0f32; 2]; 4];
+    let count = parts.len().min(4);
+    let mut n = usize::MAX;
+    let mut same = true;
+    for (i, p) in parts[..count].iter().enumerate() {
+        let len = p.data.markers_slice(&mut fallbacks[i]).len();
+        if n == usize::MAX {
+            n = len;
+        } else if len != n {
+            same = false;
+            n = n.min(len);
+        }
+    }
+    let k = if same && n <= MAX_MARKERS { n } else { 2 };
+    let tw: f32 = parts[..count].iter().map(|p| p.we).sum::<f32>().max(1e-6);
+    for (idx, slot) in out[..k].iter_mut().enumerate() {
+        let mut sum = 0.0f32;
+        for (pi, p) in parts[..count].iter().enumerate() {
+            let m = p.data.markers_slice(&mut fallbacks[pi]);
+            let v = if same && n <= MAX_MARKERS { m[idx] } else if idx == 0 { m[0] } else { m[m.len() - 1] };
+            sum += p.we * v;
+        }
+        *slot = sum / tw;
+    }
+    k
+}
+
 /// The morphed timeline's markers: each marker the sources' same-numbered markers weighted by
 /// the Envelope knob (sources with other marker counts: their start and end only).
 pub fn timeline(parts: &[Part]) -> Vec<f32> {
+    if parts.len() <= 4 {
+        let mut buf = [0.0f32; MAX_MARKERS];
+        let mut fb = [0.0f32; 2];
+        if parts.iter().all(|p| p.data.markers_slice(&mut fb).len() <= MAX_MARKERS) {
+            let k = timeline_buf(parts, &mut buf);
+            return buf[..k].to_vec();
+        }
+    }
     let ms: Vec<Vec<f32>> = parts.iter().map(|p| p.data.markers()).collect();
     let n = ms.iter().map(|m| m.len()).min().unwrap_or(2);
     let same = ms.iter().all(|m| m.len() == n);
@@ -75,12 +128,13 @@ pub fn source_time(t: f32, mm: &[f32], ms: &[f32]) -> f32 {
     if mm.len() < 2 || ms.len() < 2 {
         return t;
     }
-    let ms: Vec<f32> = if ms.len() == mm.len() { ms.to_vec() } else { vec![ms[0], ms[ms.len() - 1]] };
-    let mm: Vec<f32> = if ms.len() == mm.len() { mm.to_vec() } else { vec![mm[0], mm[mm.len() - 1]] };
-    let i = mm.windows(2).position(|w| t < w[1]).unwrap_or(mm.len() - 2);
-    let span = mm[i + 1] - mm[i];
-    let f = if span > 1e-6 { (t - mm[i]) / span } else { 0.0 };
-    ms[i] + f.max(0.0) * (ms[i + 1] - ms[i])
+    let ms2 = [ms[0], ms[ms.len() - 1]];
+    let mm2 = [mm[0], mm[mm.len() - 1]];
+    let (mm_use, ms_use): (&[f32], &[f32]) = if ms.len() == mm.len() { (mm, ms) } else { (&mm2, &ms2) };
+    let i = mm_use.windows(2).position(|w| t < w[1]).unwrap_or(mm_use.len() - 2);
+    let span = mm_use[i + 1] - mm_use[i];
+    let f = if span > 1e-6 { (t - mm_use[i]) / span } else { 0.0 };
+    ms_use[i] + f.max(0.0) * (ms_use[i + 1] - ms_use[i])
 }
 
 /// The content at morphed time `t`: partial (or bin) levels, frequency ratios to the played
@@ -95,8 +149,9 @@ pub fn fill(parts: &[Part], mm: &[f32], t: f32, ba: &mut [f32; NP], bq: &mut [f3
     for p in parts.iter().filter(|p| p.w > 0.0 || p.wp > 0.0) {
         let w = p.w / tw;
         let wq = if twp > 1e-6 { p.wp / twp } else { w };
-        let pm = p.data.markers();
-        let ts = source_time(t, mm, &pm);
+        let mut pm_fb = [0.0f32; 2];
+        let pm = p.data.markers_slice(&mut pm_fb);
+        let ts = source_time(t, mm, pm);
         // past its end marker a source is silent
         if pm.len() >= 2 && ts > pm[pm.len() - 1] + 1e-4 {
             continue;
@@ -154,8 +209,9 @@ pub fn refine_spec(parts: &[Part], mm: &[f32], t: f32, bq: &mut [f32; NP], noisy
     let (mut q, mut any) = ([0.0f32; NP], false);
     for (i, p) in parts.iter().enumerate().take(4).filter(|(_, p)| p.w > 0.0 || p.wp > 0.0) {
         let Data::Spec(d) = &p.data else { continue };
-        let pm = p.data.markers();
-        let ts = source_time(t, mm, &pm);
+        let mut pm_fb = [0.0f32; 2];
+        let pm = p.data.markers_slice(&mut pm_fb);
+        let ts = source_time(t, mm, pm);
         if pm.len() >= 2 && ts > pm[pm.len() - 1] + 1e-4 {
             continue;
         }
@@ -180,9 +236,20 @@ pub fn refine_spec(parts: &[Part], mm: &[f32], t: f32, bq: &mut [f32; NP], noisy
     }
 }
 
+/// Writes each part's own time for morphed time `t` into `out` without allocation.
+pub fn times_buf(parts: &[Part], mm: &[f32], t: f32, out: &mut [f32; 4]) -> usize {
+    let mut fb = [0.0f32; 2];
+    let n = parts.len().min(4);
+    for (dst, p) in out[..n].iter_mut().zip(&parts[..n]) {
+        *dst = source_time(t, mm, p.data.markers_slice(&mut fb));
+    }
+    n
+}
+
 /// Each part's own time for morphed time `t`.
 pub fn times(parts: &[Part], mm: &[f32], t: f32) -> Vec<f32> {
-    parts.iter().map(|p| source_time(t, mm, &p.data.markers())).collect()
+    let mut fb = [0.0f32; 2];
+    parts.iter().map(|p| source_time(t, mm, p.data.markers_slice(&mut fb))).collect()
 }
 
 /// The (morphed) analysed formant gain at `hz` for a partial; `ts`: each part's time (`times`);

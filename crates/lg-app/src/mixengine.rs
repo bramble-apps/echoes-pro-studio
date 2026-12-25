@@ -257,13 +257,16 @@ impl EngineExt {
         any
     }
 
-    /// The inserts a strip skips: its own bypasses, all of them on a track frozen Pre Fader,
-    /// and in Low Latency Monitoring those that push the strip over the limit.
-    pub fn bypass(&mut self, i: usize, mut bypass: Vec<bool>, latencies: &[(usize, usize)]) -> Vec<bool> {
-        let Some(s) = self.tracks.get(i) else { return bypass };
+    /// Fills `out` with the inserts strip `i` skips, reusing `out`'s allocation.
+    pub fn bypass_into(&mut self, i: usize, base: &[bool], latencies: &[(usize, usize)], out: &mut Vec<bool>) {
+        out.clear();
+        out.extend_from_slice(base);
+        let Some(s) = self.tracks.get(i) else { return };
         if s.frozen.is_some() && s.freeze_skips_fx {
-            let n = latencies.iter().map(|x| x.0 + 1).max().unwrap_or(0).max(bypass.len());
-            return vec![true; n];
+            let n = latencies.iter().map(|x| x.0 + 1).max().unwrap_or(0).max(out.len());
+            out.clear();
+            out.resize(n, true);
+            return;
         }
         if self.ll_bypassed.len() <= i {
             self.ll_bypassed.resize(i + 1, Vec::new());
@@ -272,14 +275,14 @@ impl EngineExt {
         if self.low_latency && s.low_latency {
             let mut total = 0usize;
             for &(slot, lat) in latencies {
-                if bypass.get(slot).copied().unwrap_or(false) {
+                if out.get(slot).copied().unwrap_or(false) {
                     continue;
                 }
                 if total + lat > self.ll_limit {
-                    if bypass.len() <= slot {
-                        bypass.resize(slot + 1, false);
+                    if out.len() <= slot {
+                        out.resize(slot + 1, false);
                     }
-                    bypass[slot] = true;
+                    out[slot] = true;
                     if self.ll_bypassed[i].len() <= slot {
                         self.ll_bypassed[i].resize(slot + 1, false);
                     }
@@ -289,7 +292,14 @@ impl EngineExt {
                 }
             }
         }
-        bypass
+    }
+
+    /// The inserts a strip skips: its own bypasses, all of them on a track frozen Pre Fader,
+    /// and in Low Latency Monitoring those that push the strip over the limit.
+    pub fn bypass(&mut self, i: usize, bypass: Vec<bool>, latencies: &[(usize, usize)]) -> Vec<bool> {
+        let mut out = Vec::with_capacity(bypass.len());
+        self.bypass_into(i, &bypass, latencies, &mut out);
+        out
     }
 
     /// The panner of strip `node`: returns the output's left and right gains. Stereo Pan and

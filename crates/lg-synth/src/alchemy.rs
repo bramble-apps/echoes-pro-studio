@@ -863,7 +863,8 @@ impl Voice<AlchShared> for AlchVoice {
                     // the additive pass) its additive data, else the built-in banks; morphing, the
                     // sources' data morphed (alchemy_mdata)
                     use crate::alchemy_mdata::{self as md, Data, Part};
-                    let mut parts: Vec<Part> = Vec::new();
+                    let mut parts_slot: [Option<Part>; 4] = [None, None, None, None];
+                    let mut n_parts = 0usize;
                     if let Some(z) = self.zdoc.as_ref() {
                         let pick = |s: usize, w: f32, wf: f32, we: f32, wp: f32| -> Option<Part> {
                             let zs = &z.src[s];
@@ -871,21 +872,59 @@ impl Voice<AlchShared> for AlchVoice {
                             Some(Part { data, form: zs.formant.clone().filter(|f| !f.is_empty()), w, wf, we, wp })
                         };
                         match sh.mw {
-                            Some(m) => parts.extend((0..4).filter_map(|s| pick(s, if spectral { m.spec[s] } else { m.add[s] }, m.form[s], m.env[s], m.pitch[s]))),
-                            None => parts.extend(pick(si, 1.0, 1.0, 1.0, 1.0)),
+                            Some(m) => {
+                                for s in 0..4 {
+                                    if let Some(p) = pick(s, if spectral { m.spec[s] } else { m.add[s] }, m.form[s], m.env[s], m.pitch[s]) {
+                                        parts_slot[n_parts] = Some(p);
+                                        n_parts += 1;
+                                    }
+                                }
+                            }
+                            None => {
+                                if let Some(p) = pick(si, 1.0, 1.0, 1.0, 1.0) {
+                                    parts_slot[0] = Some(p);
+                                    n_parts = 1;
+                                }
+                            }
                         }
                         // elemental morphing only between sources analysed with the same engine
-                        if let Some(top) = parts.iter().max_by(|a, b| a.w.total_cmp(&b.w)).map(|p| matches!(p.data, Data::Spec(_))) {
-                            parts.retain(|p| matches!(p.data, Data::Spec(_)) == top);
+                        if let Some(top) = parts_slot[..n_parts].iter().flatten().max_by(|a, b| a.w.total_cmp(&b.w)).map(|p| matches!(p.data, Data::Spec(_))) {
+                            let mut w = 0;
+                            for r in 0..n_parts {
+                                if parts_slot[r].as_ref().is_some_and(|p| matches!(p.data, Data::Spec(_)) == top) {
+                                    if w != r {
+                                        parts_slot[w] = parts_slot[r].take();
+                                    }
+                                    w += 1;
+                                } else {
+                                    parts_slot[r] = None;
+                                }
+                            }
+                            n_parts = w;
                         }
-                        if parts.iter().all(|p| p.w <= 0.0) {
-                            parts.clear();
+                        if parts_slot[..n_parts].iter().flatten().all(|p| p.w <= 0.0) {
+                            for slot in &mut parts_slot[..n_parts] {
+                                *slot = None;
+                            }
+                            n_parts = 0;
                         }
                     }
+                    let parts_arr: Option<[Part; 4]> = parts_slot[0].take().map(|first| {
+                        let p1 = parts_slot[1].take().unwrap_or_else(|| first.clone());
+                        let p2 = parts_slot[2].take().unwrap_or_else(|| first.clone());
+                        let p3 = parts_slot[3].take().unwrap_or_else(|| first.clone());
+                        [first, p1, p2, p3]
+                    });
+                    let parts: &[Part] = match parts_arr.as_ref() {
+                        Some(arr) => &arr[..n_parts],
+                        None => &[],
+                    };
                     let has = !parts.is_empty();
-                    let mm = if has { md::timeline(&parts) } else { Vec::new() };
-                    let heavy = parts.iter().max_by(|a, b| a.w.total_cmp(&b.w)).cloned();
-                    let is_spec = heavy.as_ref().is_some_and(|p| matches!(p.data, Data::Spec(_)));
+                    let mut mm_buf = [0.0f32; md::MAX_MARKERS];
+                    let mm_len = if has { md::timeline_buf(parts, &mut mm_buf) } else { 0 };
+                    let mm = &mm_buf[..mm_len];
+                    let heavy_idx = parts.iter().enumerate().max_by(|a, b| a.1.w.total_cmp(&b.1.w)).map(|(i, _)| i);
+                    let is_spec = heavy_idx.is_some_and(|i| matches!(parts[i].data, Data::Spec(_)));
                     let form = c.ana.on && parts.iter().any(|p| p.form.is_some());
                     let mut at = 0.0;
                     if has {
@@ -909,16 +948,16 @@ impl Voice<AlchShared> for AlchVoice {
                     let paths = crate::alchemy_osc::dsp_paths();
                     let mut noisy = [false; NP];
                     if has {
-                        if md::fill(&parts, &mm, at, &mut ba, &mut bq, &mut dpan) {
+                        if md::fill(parts, mm, at, &mut ba, &mut bq, &mut dpan) {
                             // every bin a sine at its own frequency (transposed by the note against the root)
                             cfg.num = NP;
                             cfg.pvar = 1.0;
                             // played by inverse FFT: analysed bins at their measured frequencies
                             if paths.spectral_ifft && spectral {
-                                md::refine_spec(&parts, &mm, at, &mut bq, &mut noisy, &mut st.pv);
+                                md::refine_spec(parts, mm, at, &mut bq, &mut noisy, &mut st.pv);
                             }
                         }
-                        if let Some(Part { data: Data::Add(d), .. }) = &heavy
+                        if let Some(Part { data: Data::Add(d), .. }) = heavy_idx.map(|i| &parts[i])
                             && std::mem::take(&mut st.astart)
                         {
                             // both passes start from the analysed phases (Add+Spec adds up in phase)
@@ -928,7 +967,7 @@ impl Voice<AlchShared> for AlchVoice {
                             }
                         }
                         // spectral Pitch mode: every bin's sine starts from its analysed phase
-                        if let Some(Part { data: Data::Spec(d), .. }) = &heavy
+                        if let Some(Part { data: Data::Spec(d), .. }) = heavy_idx.map(|i| &parts[i])
                             && std::mem::take(&mut st.astart)
                         {
                             for k in 1..NP.min(crate::alchemy_spec::BINS) {
@@ -967,9 +1006,11 @@ impl Voice<AlchShared> for AlchVoice {
                     if form {
                         let coef = c.ana.coef(n as f32 / rate);
                         let lookup = |f: f32, r: u8| c.ana.lookup_hz(f, hz / lg_dsp::midi_hz(r as f32));
-                        let ts = md::times(&parts, &mm, at);
+                        let mut ts_buf = [0.0f32; 4];
+                        let ts_len = md::times_buf(parts, mm, at, &mut ts_buf);
+                        let ts = &ts_buf[..ts_len];
                         for k in 0..used {
-                            let g = md::formant_gain(&parts, &ts, &lookup, pf[k]).unwrap_or(1.0);
+                            let g = md::formant_gain(parts, ts, &lookup, pf[k]).unwrap_or(1.0);
                             st.fg[k] = if st.fg[k] < 0.0 { g } else { st.fg[k] + (g - st.fg[k]) * coef };
                             pa[k] *= st.fg[k];
                         }
