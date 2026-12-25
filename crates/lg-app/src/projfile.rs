@@ -532,7 +532,7 @@ pub fn save(app: &mut App) {
                     let _ = package::make_backup(&alt, keep);
                 }
             }
-            match std::fs::write(&target, &written) {
+            match lg_core::save::write_atomic(&target, &written) {
                 Ok(()) => {
                     crate::autosave::clear(app);
                     if let Some(p) = app.project.as_ref() {

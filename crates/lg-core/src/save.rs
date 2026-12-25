@@ -735,8 +735,52 @@ pub fn update_metadata(alt: &std::path::Path, p: &Project) {
         list.extend(add.into_iter().map(plist::Value::String));
     }
     if d != before {
-        let _ = plist::Value::Dictionary(d).to_file_binary(&path);
+        let mut buf = Vec::new();
+        if plist::Value::Dictionary(d).to_writer_binary(&mut buf).is_ok() {
+            let _ = write_atomic(&path, &buf);
+        }
     }
+}
+
+/// Writes `data` to `path` via a sibling temp file, `sync_all`, and atomic rename so a crash or
+/// disk-full error never truncates an existing file.
+pub fn write_atomic(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| std::path::Path::new("."));
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("file");
+    let pid = std::process::id();
+    let mut tmp = None;
+    let mut file = None;
+    for _ in 0..64 {
+        let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+        let candidate = parent.join(format!(".{name}.{pid}.{seq}.tmp"));
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&candidate) {
+            Ok(f) => {
+                tmp = Some(candidate);
+                file = Some(f);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    let (Some(tmp), Some(mut file)) = (tmp, file) else {
+        return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "could not allocate temp file"));
+    };
+    let res = file.write_all(data).and_then(|()| file.sync_all());
+    drop(file);
+    if let Err(e) = res {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    Ok(())
 }
 
 /// Writes a new tempo (BPM × 10000) where the old one sits: the Song chunk's three fields (0x92,
