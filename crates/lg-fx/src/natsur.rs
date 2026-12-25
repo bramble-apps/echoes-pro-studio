@@ -83,14 +83,14 @@ type Make = Box<dyn Fn() -> Option<Box<dyn Effect>> + Send>;
 /// effects pane sets them all.
 pub struct Linked {
     mm: MultiMono,
-    base: &'static [Param],
+    base: Vec<Param>,
     layout: Vec<Ch>,
 }
 
 impl Linked {
     pub fn new(make: Make) -> Option<Linked> {
         let probe = make()?;
-        let base: &'static [Param] = Box::leak(probe.params().to_vec().into_boxed_slice());
+        let base = probe.params().to_vec();
         Some(Linked { mm: MultiMono::new(make)?, base, layout: Vec::new() })
     }
 
@@ -110,7 +110,7 @@ impl Linked {
 
 impl Plugin for Linked {
     fn params(&self) -> &[Param] {
-        self.base
+        &self.base
     }
     fn get(&self, id: u32) -> f32 {
         self.mm.get(id)
@@ -125,7 +125,7 @@ impl Plugin for Linked {
         self.mm.tail()
     }
     fn load_floats(&mut self, floats: &[f32]) {
-        for p in self.base {
+        for p in &self.base {
             if let Some(v) = floats.get(p.id as usize) {
                 self.mm.set(p.id, *v);
             }
