@@ -770,7 +770,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, bar: Rect) {
         let purple = hex(0x722eb5);
         let icon_purple = hex(0xa66be0);
         for (bi, (i, (id, tip))) in [("count-in", "Count-in"), ("metronome", "Metronome (K)")].into_iter().enumerate().filter(|(i, _)| !hid.hides(16 + i)).enumerate() {
-            let on = if i == 0 { app.count_in } else { app.engine.lock().map(|e| e.metronome).unwrap_or(false) };
+            let on = if i == 0 { app.count_in } else { app.metronome_on() };
             let resp = ui.interact(b[bi], ui.scope_id().with(("cb", id)), Sense::click()).on_hover_text(tip);
             if i == 0 {
                 resp.context_menu_fit(customize_menu);
@@ -1116,7 +1116,7 @@ pub(crate) fn level_groove(app: &App, ui: &egui::Ui, r: Rect) -> Rect {
     let p = ui.painter();
     let groove = Rect::from_center_size(r.center(), vec2(r.width(), 19.0));
     p.rect_filled(groove, 4.5, g(0x0d));
-    let mut raw = app.engine.lock().map(|e| e.master_meter).unwrap_or(0.0).max(0.0);
+    let mut raw = app.master_meter().max(0.0);
     // (checks: LG_METER="level[,peak]" as linear gains, no audio device needed)
     if let Some(v) = std::env::var("LG_METER").ok().filter(|_| app.automated) {
         let x: Vec<f32> = v.split(',').filter_map(|t| t.trim().parse().ok()).collect();
@@ -1166,7 +1166,7 @@ pub fn meter_frac(level: f32) -> f32 {
 /// double-click or Option-click for 0 dB; it is the Master strip's level (the Mixer's).
 fn master_volume(app: &mut App, ui: &mut egui::Ui, r: Rect) {
     let inner = level_groove(app, ui, r);
-    let gain = app.engine.lock().map(|e| e.master).unwrap_or(1.0);
+    let gain = app.master_gain();
     let db = lg_dsp::gain_to_db(gain).clamp(-60.0, 6.0);
     let frac = crate::tracks::db_to_frac(db);
     let kx = inner.min.x + inner.width() * frac;
@@ -1177,9 +1177,7 @@ fn master_volume(app: &mut App, ui: &mut egui::Ui, r: Rect) {
     p.circle_filled(pos2(kx, track.center().y + 0.5), 7.5, Color32::from_black_alpha(90));
     p.circle_filled(pos2(kx, track.center().y), 7.0, Color32::from_gray(if resp.hovered() || resp.dragged() { 0xe0 } else { 0xc4 }));
     let set = |app: &mut App, db: f32| {
-        if let Ok(mut e) = app.engine.lock() {
-            e.master = lg_dsp::db_to_gain(db);
-        }
+        app.set_master_gain(lg_dsp::db_to_gain(db));
     };
     let alt = ui.input(|i| i.modifiers.alt);
     if resp.double_clicked() || (resp.clicked() && alt) {

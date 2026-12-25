@@ -290,11 +290,25 @@ pub fn frame(app: &mut App, ctx: &egui::Context) {
     let cfg = crate::chase::Cfg::of(p);
     let no_transpose: Vec<bool> = (0..app.project.as_ref().map_or(0, |p| p.tracks.len())).map(|t| app.track_props.get(&t).is_some_and(|tp| tp.no_transpose)).collect();
     let all_channels: Vec<bool> = app.project.as_ref().map(|p| p.tracks.iter().map(|t| t.extra.set.midi.out_channel == 0).collect()).unwrap_or_default();
-    if let Ok(mut e) = app.engine.lock() {
-        e.chase.all_channels = all_channels;
-        e.chase_notes = chase;
-        e.chase.cfg = cfg;
-        e.chase.no_transpose = no_transpose;
+    let chase_unchanged = app.ui_snap.valid
+        && app.ui_snap.chase_notes == chase
+        && app.ui_snap.chase_cfg == cfg
+        && app.ui_snap.chase_all_channels == all_channels
+        && app.ui_snap.chase_no_transpose == no_transpose;
+    if !chase_unchanged {
+        if let Ok(mut e) = app.engine.lock() {
+            e.chase.all_channels.clone_from(&all_channels);
+            e.chase_notes = chase;
+            e.chase.cfg = cfg;
+            e.chase.no_transpose.clone_from(&no_transpose);
+            drop(e);
+            if app.ui_snap.valid {
+                app.ui_snap.chase_notes = chase;
+                app.ui_snap.chase_cfg = cfg;
+                app.ui_snap.chase_all_channels = all_channels;
+                app.ui_snap.chase_no_transpose = no_transpose;
+            }
+        }
     }
     if !dests.is_empty() || app.hub.sync.cfg.is_some() {
         let rate = rate_of(app);
@@ -386,7 +400,7 @@ pub fn frame(app: &mut App, ctx: &egui::Context) {
         EXT_PAUSED.store(false, std::sync::atomic::Ordering::Relaxed);
     }
     // the MIDI click object: bar, beat and division clicks while playing with the metronome on
-    let metronome = app.engine.lock().map(|e| e.metronome).unwrap_or(false);
+    let metronome = app.metronome_on();
     if playing && metronome {
         let div = PPQ as f64 / 4.0;
         let (a, b) = (app.hub.sync.last_click, pos);
@@ -481,6 +495,10 @@ fn mtc_received(app: &mut App, secs: f64, running: bool) {
     if running && app.hub.sync.mtc_run >= pickup_quarters(pickup) && !app.playing() {
         if let Ok(mut e) = app.engine.lock() {
             e.playing = true;
+            drop(e);
+            if app.ui_snap.valid {
+                app.ui_snap.playing = true;
+            }
         }
     }
 }

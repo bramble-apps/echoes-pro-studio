@@ -251,6 +251,10 @@ pub fn command(app: &mut App, name: &str) -> bool {
             app.count_in = false;
             if let Ok(mut e) = app.engine.lock() {
                 e.metronome = false;
+                drop(e);
+                if app.ui_snap.valid {
+                    app.ui_snap.metronome = false;
+                }
             }
             if let Some(p) = app.project.as_mut() {
                 for &t in &solos {
@@ -387,6 +391,10 @@ pub fn frame(app: &mut App, ctx: &egui::Context) {
         app.count_in = ci;
         if let Ok(mut e) = app.engine.lock() {
             e.metronome = met;
+            drop(e);
+            if app.ui_snap.valid {
+                app.ui_snap.metronome = met;
+            }
         }
         if let Some(p) = app.project.as_mut() {
             for t in solos {

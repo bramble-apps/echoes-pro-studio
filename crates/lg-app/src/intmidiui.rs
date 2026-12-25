@@ -147,10 +147,19 @@ pub fn sync(app: &mut App) {
     listening.dedup();
     let mut recording: Vec<usize> = if app.rec.session.is_some() { app.armed.iter().copied().filter(is_midi).collect() } else { Vec::new() };
     recording.sort_unstable();
-    if r.is_empty() && recording.is_empty() && app.engine_lock().imidi.routes().is_empty() {
+    let has_routes = if app.ui_snap.valid {
+        app.ui_snap.imidi_has_routes
+    } else {
+        !app.engine_lock().imidi.routes().is_empty()
+    };
+    if r.is_empty() && recording.is_empty() && !has_routes {
         return;
     }
+    let next_has_routes = !r.is_empty();
     app.engine_lock().imidi.set(r, listening, recording);
+    if app.ui_snap.valid {
+        app.ui_snap.imidi_has_routes = next_has_routes;
+    }
 }
 
 /// The notes the receiving tracks recorded (from where recording began, inside the punch range).

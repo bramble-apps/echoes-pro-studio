@@ -141,9 +141,16 @@ pub fn update(app: &mut App) {
     let want = wants_input(app);
     let armed = want && crate::recording::ensure_feed(app);
     let sel = app.selected_track.and_then(|t| app.rec.inputs.get(&t).copied()).unwrap_or_default();
+    if app.ui_snap.valid && app.ui_snap.flash_armed == armed && app.ui_snap.flash_sel == sel {
+        return;
+    }
     let mut e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
     e.rec.flash.armed = armed;
     e.rec.flash.sel = sel;
+    if app.ui_snap.valid {
+        app.ui_snap.flash_armed = armed;
+        app.ui_snap.flash_sel = sel;
+    }
 }
 
 fn focused_audio(app: &App) -> Option<usize> {
@@ -162,7 +169,13 @@ fn midi_ready(app: &App) -> bool {
 }
 
 fn audio_ready(app: &App) -> bool {
-    focused_audio(app).is_some() && app.engine.lock().is_ok_and(|e| e.rec.flash.ready())
+    if focused_audio(app).is_none() {
+        return false;
+    }
+    if app.ui_snap.valid {
+        return app.ui_snap.flash_ready;
+    }
+    app.engine.lock().is_ok_and(|e| e.rec.flash.ready())
 }
 
 /// Something to capture (the button and the menu item are dimmed until there is).

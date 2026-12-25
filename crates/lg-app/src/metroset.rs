@@ -255,7 +255,7 @@ pub fn mirror_click(app: &mut App) {
         let mut ov: Vec<String> = rows.iter().map(|r| o.map_or(String::new(), |o| o.p(&r.0).to_string())).collect();
         let mut pv: Vec<String> = rows.iter().map(|r| if r.2 { (app.proj.on(&k(&r.1)) as u8).to_string() } else { (app.proj.num(&k(&r.1)) as i32).to_string() }).collect();
         ov.push(o.map_or(String::new(), |o| (o.on("play") as u8).to_string()));
-        pv.push((app.engine.lock().map(|e| e.metronome).unwrap_or(false) as u8).to_string());
+        pv.push((app.metronome_on() as u8).to_string());
         let port = o.map_or(String::new(), |o| o.port.clone());
         ov.push(if port.is_empty() { String::new() } else { port });
         let pp = app.proj.get(&k("MIDI Port:"));

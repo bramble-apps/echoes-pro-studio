@@ -183,7 +183,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     let p = ui.painter_at(area);
     p.rect_filled(area, 0.0, look::pane_bg());
     p.hline(area.x_range(), area.min.y, Stroke::new(1.0, look::line()));
-    let Some(proj) = app.project.clone() else { return };
+    if app.project.is_none() {
+        return;
+    }
     app.mix.slot_rects.clear();
     // Logic's Mixer bar: Edit / Options / View, Sends on Faders, the filters, Single | Tracks | All
     // (40 pt as Logic's local bars; laid out by its width: what doesn't fit is in "…", in the
@@ -193,11 +195,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, area: Rect) {
     p.hline(bar.x_range(), bar.max.y, Stroke::new(1.0, look::line()));
     bar_controls(app, ui, bar);
     let body = Rect::from_min_max(pos2(area.min.x, bar.max.y + 1.0), area.max);
+    let n_tracks = app.project.as_ref().map_or(0, |p| p.tracks.len());
     // which strips: Single = the selected track and what it feeds; Tracks = the tracks, the
     // auxes and VCAs in use; All = every channel strip; then the filters
     let tracks: Vec<usize> = match app.mixer_view {
-        MixerView::Single => app.selected_track.into_iter().filter(|t| *t < proj.tracks.len()).collect(),
-        _ => (0..proj.tracks.len()).collect(),
+        MixerView::Single => app.selected_track.into_iter().filter(|t| *t < n_tracks).collect(),
+        _ => (0..n_tracks).collect(),
     };
     let feeds: Vec<usize> = tracks.iter().flat_map(|t| app.sends.get(t).into_iter().flatten().map(|s| s.bus).chain(match app.mix.outputs.get(t) { Some(Out::Bus(b)) => Some(*b), _ => None })).collect();
     let auxes: Vec<usize> = match app.mixer_view {
@@ -367,7 +370,7 @@ pub fn move_plugin(app: &mut App, from: usize, k: usize, to: usize, tk: usize, c
 /// An aux strip (its bus in, its effects, its fader).
 pub fn aux_strip(app: &mut App, ui: &mut egui::Ui, r: Rect, a: usize) {
     let Some(aux) = app.auxes.get(a).cloned() else { return };
-    let meter = app.engine.lock().map(|e| e.aux_meters.get(a).copied().unwrap_or(0.0)).unwrap_or(0.0);
+    let meter = app.aux_meter(a);
     let sel = app.mix.selected.contains(&(AUX + a));
     if let Some(v) = strip(app, ui, r, AUX + a, &aux.name, None, (aux.volume_db, aux.pan, aux.mute, aux.solo), meter, sel) {
         let old = (aux.volume_db, aux.pan, aux.mute, aux.solo);
@@ -391,19 +394,26 @@ pub fn vca_strip(app: &mut App, ui: &mut egui::Ui, r: Rect, v: usize) {
 
 /// A track's channel strip (the Mixer's, and the Inspector's left one).
 pub fn track_strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize) {
-    let Some(t) = app.project.as_ref().and_then(|p| p.tracks.get(i)).cloned() else { return };
+    let Some((is_ext, name, kind, volume_db, pan_cur, mute_cur, solo_cur)) = app
+        .project
+        .as_ref()
+        .and_then(|p| p.tracks.get(i))
+        .map(|t| (t.extra.set.external.is_some(), t.name.clone(), t.kind, t.volume_db, t.pan, t.mute, t.solo))
+    else {
+        return;
+    };
     // (an External MIDI track: a MIDI channel strip)
-    if t.extra.set.external.is_some() && !crate::utilwin::ext_instrument(app, i) {
+    if is_ext && !crate::utilwin::ext_instrument(app, i) {
         crate::mixwin::midi_strip(app, ui, r, i);
         return;
     }
-    let meter = app.engine.lock().map(|e| e.meters.get(i).copied().unwrap_or(0.0)).unwrap_or(0.0);
+    let meter = app.track_meter(i);
     let sel = app.selected_track == Some(i) || app.mix.selected.contains(&i);
     // Sends on Faders: the fader is the send's level to that bus
     if let Some(b) = app.sends_on_faders {
         let k = app.sends.get(&i).and_then(|v| v.iter().position(|s| s.bus == b));
         let level = k.and_then(|k| app.sends.get(&i).map(|v| v[k].level_db)).unwrap_or(-90.0);
-        if let Some((v, ..)) = strip(app, ui, r, i, &t.name, Some(t.kind), (level, t.pan, t.mute, t.solo), meter, sel) {
+        if let Some((v, ..)) = strip(app, ui, r, i, &name, Some(kind), (level, pan_cur, mute_cur, solo_cur), meter, sel) {
             if let Some(k) = k {
                 if let Some(x) = app.sends.get_mut(&i).and_then(|l| l.get_mut(k)) {
                     x.level_db = v;
@@ -421,14 +431,14 @@ pub fn track_strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize) {
             ui.painter().rect_filled(Rect::from_min_size(pos2(r.min.x + 2.0, r.max.y - 4.0), vec2(r.width() - 4.0, 3.0)), 1.0, c);
         }
     }
-    if let Some((v, pan, m, s)) = strip(app, ui, r, i, &t.name, Some(t.kind), (t.volume_db, t.pan, t.mute, t.solo), meter, sel) {
-        let old = (t.volume_db, t.pan, t.mute, t.solo);
+    if let Some((v, pan, m, s)) = strip(app, ui, r, i, &name, Some(kind), (volume_db, pan_cur, mute_cur, solo_cur), meter, sel) {
+        let old = (volume_db, pan_cur, mute_cur, solo_cur);
         mixstate::set_values(app, i, (v, pan, m, s));
         mixstate::follow_group(app, i, old, (v, pan, m, s));
-        if v != t.volume_db {
+        if v != volume_db {
             crate::automation::record(app, i, crate::automation::VOLUME, crate::automation::db_to_logic(v));
         }
-        if pan != t.pan {
+        if pan != pan_cur {
             crate::automation::record(app, i, crate::automation::PAN, 64.0 + pan * 63.0);
         }
         app.dirty = true;
@@ -438,17 +448,15 @@ pub fn track_strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize) {
 
 /// The Stereo Out strip (the master level and the master chain).
 pub fn output_strip(app: &mut App, ui: &mut egui::Ui, r: Rect) {
-    let master = app.engine.lock().map(|e| e.surround.as_ref().map_or(e.master_meter, |s| s.meters.iter().copied().fold(0.0, f32::max))).unwrap_or(0.0);
+    let master = app.output_meter();
     // (a surround project: the surround master channel strip, its fader the master level;
     // otherwise the Stereo Out's own fader: the Master strip beside it scales every output)
     let sur = crate::surround::active(app);
-    let master_db = if sur { 20.0 * app.engine.lock().map(|e| e.master).unwrap_or(1.0).max(1e-5).log10() } else { crate::outstrips::stereo_db(app) };
+    let master_db = if sur { 20.0 * app.master_gain().max(1e-5).log10() } else { crate::outstrips::stereo_db(app) };
     let name = if sur { "Surround" } else { "Stereo Out" };
     if let Some((v, ..)) = strip(app, ui, r, MASTER, name, None, (master_db, 0.0, false, false), master, app.mix.selected.contains(&MASTER)) {
         if sur {
-            if let Ok(mut e) = app.engine.lock() {
-                e.master = crate::app::db_to_gain(v);
-            }
+            app.set_master_gain(crate::app::db_to_gain(v));
         } else {
             crate::outstrips::set_stereo_db(app, v);
         }
@@ -642,11 +650,7 @@ pub(crate) fn strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize, name: &
     }
     // the gain reduction meter (the strip's compressors and limiters)
     if shown(app, "Gain Reduction Meter") && !is_vca {
-        let gr = app.engine.lock().map(|e| match fx_strip(i) {
-            FxStrip::Track(t) => e.gr.get(t).copied().unwrap_or(0.0),
-            FxStrip::Aux(a) => e.aux_gr.get(a).copied().unwrap_or(0.0),
-            FxStrip::Master => e.master_gr,
-        }).unwrap_or(0.0);
+        let gr = app.strip_gr(fx_strip(i));
         let gm = Rect::from_min_size(pos2(r.min.x + 8.0, y), vec2(r.width() - 16.0, 7.0));
         p.rect_filled(gm, 2.0, look::lcd_bg());
         if gr > 0.05 {
@@ -804,7 +808,7 @@ pub(crate) fn strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize, name: &
                 crate::brfocus::triangle(app, ui, sr, i, crate::brfocus::Target::Fx(k));
             }
             // (Low Latency Monitoring's bypass: grey with orange text; it shows once the engine runs)
-            let ll = !u.bypass && app.engine.lock().ok().is_some_and(|e| e.ext.ll_bypassed.get(i).and_then(|v| v.get(k).copied()).unwrap_or(false));
+            let ll = !u.bypass && app.insert_ll_bypassed(i, k);
             // (an inactive strip, Only load plug-ins needed for project playback: dimmed)
             let idle = crate::dynload::inactive(app, i);
             let fill = if u.bypass || ll || crate::substitution::effect_missing(app, u) { Color32::from_gray(0x55) } else if idle { Color32::from_rgb(0x2a, 0x3a, 0x55) } else { Color32::from_rgb(0x1f, 0x5f, 0xc8) };
@@ -867,9 +871,12 @@ pub(crate) fn strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize, name: &
                     app.load_engine();
                 }
             }
-            let body = ui.interact(body_r, id.with(("fxslot", k)), Sense::click_and_drag()).on_hover_text(match side {
-                Some(c) => format!("{}\nSide Chain: {}", crate::hosting::slot_tip(app, i, k, &u.name), crate::sidechain::label_of(app, c)),
-                None => crate::hosting::slot_tip(app, i, k, &u.name),
+            let body = ui.interact(body_r, id.with(("fxslot", k)), Sense::click_and_drag()).on_hover_ui(|ui| {
+                let tip = match side {
+                    Some(c) => format!("{}\nSide Chain: {}", crate::hosting::slot_tip(app, i, k, &u.name), crate::sidechain::label_of(app, c)),
+                    None => crate::hosting::slot_tip(app, i, k, &u.name),
+                };
+                ui.label(tip);
             });
             if body.clicked() && crate::dynload::activate(app, i) {
                 // (a click on an inactive plug-in loads the strip's plug-ins)
@@ -969,7 +976,7 @@ pub(crate) fn strip(app: &mut App, ui: &mut egui::Ui, r: Rect, i: usize, name: &
             let sr = Rect::from_min_size(pos2(r.min.x + 8.0, y), vec2(r.width() - 34.0, 20.0));
             let on_faders = app.sends_on_faders == Some(snd.bus);
             // (a send Low Latency Monitoring turns off: grey with orange text)
-            let ll = app.engine.lock().ok().is_some_and(|e| e.ext.low_latency && e.ext.tracks.get(i).is_some_and(|s| s.low_latency && !s.sends.get(k).copied().unwrap_or_default().low_latency_safe));
+            let ll = app.send_ll_bypassed(i, k);
             p.rect_filled(sr, 4.0, if ll { Color32::from_gray(0x55) } else if on_faders { Color32::from_rgb(0x3c, 0x7c, 0xb0) } else { Color32::from_rgb(0x2a, 0x5a, 0x86) });
             p.with_clip_rect(sr.shrink(2.0)).text(sr.center(), Align2::CENTER_CENTER, crate::mixext::send_label(app, snd.bus), look::regular(11.0), if ll { LL_ORANGE } else { Color32::WHITE });
             let kc = pos2(r.max.x - 16.0, y + 10.0);

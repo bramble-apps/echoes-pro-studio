@@ -715,8 +715,7 @@ fn rec_unit(app: &App) -> u32 {
 }
 
 fn engine_pos(app: &App) -> (f64, bool) {
-    let e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
-    (e.pos, e.playing)
+    (app.raw_position(), app.playing())
 }
 
 /// The boundary a cell (or scene, with `scene_q`) starts at, from `pos`.

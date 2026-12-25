@@ -16,13 +16,22 @@ pub fn end(app: &App) -> u32 {
 /// Options: Stop and Go to Left Locator / Last Locate Position); recording moves the end on.
 pub fn frame(app: &mut App) {
     let end = end(app);
+    let start_f = start(app) as f64;
     // (Live Loops: at the end the playhead stops while playing cells go on; once they've all
     // stopped, the song stops there too)
     let cells = app.live_loops.any_active();
-    let (ended, pos) = {
+    let (ended, pos) = if app.ui_snap.valid
+        && app.ui_snap.end == Some(end)
+        && app.ui_snap.start == start_f
+        && app.ui_snap.cells_run == cells
+        && !app.ui_snap.past_end
+        && !app.ui_snap.ended
+    {
+        (false, app.ui_snap.pos)
+    } else {
         let mut e = app.engine.lock().unwrap_or_else(|e| e.into_inner());
         e.end = Some(end);
-        e.start = start(app) as f64;
+        e.start = start_f;
         e.cells_run = cells;
         if e.past_end && (!cells || !e.playing) {
             e.past_end = false;
@@ -33,7 +42,19 @@ pub fn frame(app: &mut App) {
                 e.ended = true;
             }
         }
-        (std::mem::take(&mut e.ended), e.pos)
+        let ended = std::mem::take(&mut e.ended);
+        let (pos, playing, past_end) = (e.pos, e.playing, e.past_end);
+        drop(e);
+        if app.ui_snap.valid {
+            app.ui_snap.end = Some(end);
+            app.ui_snap.start = start_f;
+            app.ui_snap.cells_run = cells;
+            app.ui_snap.past_end = past_end;
+            app.ui_snap.ended = false;
+            app.ui_snap.playing = playing;
+            app.ui_snap.pos = pos;
+        }
+        (ended, pos)
     };
     if ended {
         after_auto_stop(app);

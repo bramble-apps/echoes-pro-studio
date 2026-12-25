@@ -68,7 +68,7 @@ pub fn draw(app: &mut App, ui: &mut egui::Ui, r: Rect) {
     // (the same groove and level as the Master Volume's, with the peak in dB at its right end)
     let groove = Rect::from_min_max(r.min, pos2(r.max.x - 40.0, r.max.y));
     crate::controlbar::level_groove(app, ui, groove);
-    let level = app.engine.lock().map(|e| e.master_meter).unwrap_or(0.0).max(0.0);
+    let level = app.master_meter().max(0.0);
     let db = 20.0 * level.max(1e-6).log10();
     let text = if db < -60.0 { "-∞".to_string() } else { format!("{db:.1}") };
     ui.painter().text(pos2(r.max.x, r.center().y), Align2::RIGHT_CENTER, text, look::regular(11.0), if db > 0.0 { look::record_red() } else { look::text() });

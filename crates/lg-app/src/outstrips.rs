@@ -277,7 +277,7 @@ pub fn stereo_users(app: &App) -> usize {
 pub const SURROUND_STEREO: usize = usize::MAX - 1000;
 
 fn surround_stereo_strip(app: &mut App, ui: &mut egui::Ui, r: Rect) {
-    let meter = app.engine.lock().map(|e| e.master_meter).unwrap_or(0.0);
+    let meter = app.master_meter();
     let before = app.mix.x.outs.stereo.clone();
     let mut o = before.clone();
     let mut mute = o.mute;
@@ -335,7 +335,7 @@ pub fn draw_tail(app: &mut App, ui: &mut egui::Ui, mut r: Rect, step: f32) {
         r = r.translate(vec2(step, 0.0));
     }
     for p in shown_pairs(app) {
-        let meter = app.engine.lock().map(|e| e.ext.outs.meters.get(&p).copied().unwrap_or(0.0)).unwrap_or(0.0);
+        let meter = app.hw_meter(p);
         let before = app.mix.x.outs.pair(p);
         let mut o = before.clone();
         let name = crate::mixplus::pair_label(p);
@@ -366,8 +366,8 @@ pub fn draw_tail(app: &mut App, ui: &mut egui::Ui, mut r: Rect, step: f32) {
         r = r.translate(vec2(step, 0.0));
     }
     // the Master strip: every output's level, Dim, no insert slots
-    let meter = app.engine.lock().map(|e| e.master_meter).unwrap_or(0.0);
-    let mut db = 20.0 * app.engine.lock().map(|e| e.master).unwrap_or(1.0).max(1e-5).log10();
+    let meter = app.master_meter();
+    let mut db = 20.0 * app.master_gain().max(1e-5).log10();
     let before = db;
     let mut dim = app.tm.mx.dim;
     simple_strip(app, ui, r, MAIN, "Master", &mut db, None, meter, |_, ui, p, mr, _| {
@@ -380,9 +380,7 @@ pub fn draw_tail(app: &mut App, ui: &mut egui::Ui, mut r: Rect, step: f32) {
         }
     });
     if db != before {
-        if let Ok(mut e) = app.engine.lock() {
-            e.master = crate::app::db_to_gain(db);
-        }
+        app.set_master_gain(crate::app::db_to_gain(db));
     }
     if dim != app.tm.mx.dim {
         app.tm.mx.dim = dim;

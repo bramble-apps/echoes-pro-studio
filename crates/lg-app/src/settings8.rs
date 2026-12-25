@@ -48,13 +48,16 @@ pub fn toggle_skip_cycle(app: &mut crate::app::App) {
     let on = !e.ext.skip_cycle;
     e.ext.skip_cycle = on;
     drop(e);
+    if app.ui_snap.valid {
+        app.ui_snap.skip_cycle = on;
+    }
     if on && !app.cycle_on() {
         app.toggle_cycle();
     }
 }
 
 pub fn skip_cycle(app: &crate::app::App) -> bool {
-    app.engine.lock().is_ok_and(|e| e.ext.skip_cycle)
+    app.skip_cycle_on()
 }
 
 /// The cycle area in Skip Cycle mode: diagonal stripes over it.
@@ -819,7 +822,13 @@ pub const OVERLOAD_KEY: &str = "Audio / General / Display audio engine overload 
 /// Each frame: an overload stops playback; with Display audio engine overload message on an
 /// alert says so (off: playback just stops).
 pub fn overload_frame(app: &mut crate::app::App) {
+    if app.ui_snap.valid && !app.ui_snap.overload {
+        return;
+    }
     let hit = app.engine.lock().map(|mut e| std::mem::take(&mut e.ext.overload)).unwrap_or(false);
+    if app.ui_snap.valid {
+        app.ui_snap.overload = false;
+    }
     if !hit {
         return;
     }
@@ -832,7 +841,7 @@ pub fn overload_frame(app: &mut crate::app::App) {
 }
 
 pub fn load(app: &crate::app::App) -> f32 {
-    app.engine.lock().map_or(0.0, |e| e.ext.load)
+    app.engine_load()
 }
 
 thread_local! {
