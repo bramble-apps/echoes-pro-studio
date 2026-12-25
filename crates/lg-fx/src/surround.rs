@@ -7,15 +7,39 @@
 //! Surround effects work through `Effect::process_surround` on one buffer per channel in Logic's
 //! channel order; on a stereo strip they process L and R as a two-channel layout.
 
-use std::sync::OnceLock;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, OnceLock};
 
 use lg_dsp::surround::{self as sur, Ch, Format};
 use lg_dsp::{Effect, Param, Plugin, Unit};
 
 use crate::util::{coef, db, plugin_impl, Values};
 
+fn intern_str(s: &str) -> &'static str {
+    static STRINGS: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut set = STRINGS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&existing) = set.get(s) {
+        return existing;
+    }
+    let leaked: &'static str = Box::leak(s.to_owned().into_boxed_str());
+    set.insert(leaked);
+    leaked
+}
+
+fn intern_choices(labels: &[&'static str]) -> &'static [&'static str] {
+    static CHOICES: OnceLock<Mutex<HashMap<Vec<&'static str>, &'static [&'static str]>>> = OnceLock::new();
+    let mut map = CHOICES.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&existing) = map.get(labels) {
+        return existing;
+    }
+    let key = labels.to_vec();
+    let leaked: &'static [&'static str] = Box::leak(labels.to_vec().into_boxed_slice());
+    map.insert(key, leaked);
+    leaked
+}
+
 fn leak(s: String) -> &'static str {
-    Box::leak(s.into_boxed_str())
+    intern_str(&s)
 }
 
 /// The channels a per-channel control set covers (every speaker Logic has), in this order.
@@ -642,7 +666,8 @@ pub struct MultiMono {
     /// The side chain block for the next process (the source chosen in the header), shared by all instances.
     side: Option<(Vec<f32>, Vec<f32>)>,
     side_ok: bool,
-    params: &'static [Param],
+    params: Vec<Param>,
+    base_params: Vec<Param>,
     base_ids: Vec<u32>,
     configured: bool,
 }
@@ -651,11 +676,11 @@ impl MultiMono {
     /// `make` builds one (stereo) instance; the layout is set on the first block (or `configure`).
     pub fn new(make: Box<dyn Fn() -> Option<Box<dyn Effect>> + Send>) -> Option<MultiMono> {
         let probe = make()?;
-        let base: Vec<Param> = probe.params().to_vec();
-        let base_ids = base.iter().map(|p| p.id).collect();
+        let base_params: Vec<Param> = probe.params().to_vec();
+        let base_ids = base_params.iter().map(|p| p.id).collect();
         let side_ok = probe.has_side_chain();
-        let mut m = MultiMono { make, layout: Vec::new(), link: Vec::new(), on: Vec::new(), units: Vec::new(), pane: 0, couple: false, more: false, side: None, side_ok, params: Box::leak(Vec::new().into_boxed_slice()), base_ids, configured: false };
-        m.params = m.build_params(&base);
+        let mut m = MultiMono { make, layout: Vec::new(), link: Vec::new(), on: Vec::new(), units: Vec::new(), pane: 0, couple: false, more: false, side: None, side_ok, params: Vec::new(), base_params, base_ids, configured: false };
+        m.refresh_params();
         Some(m)
     }
 
@@ -781,10 +806,10 @@ impl MultiMono {
         p.get(self.pane.min(p.len().saturating_sub(1))).map(|x| x.1.clone()).unwrap_or_default()
     }
 
-    fn build_params(&self, base: &[Param]) -> &'static [Param] {
+    fn build_params(&self, base: &[Param]) -> Vec<Param> {
         let mut v: Vec<Param> = base.to_vec();
-        let labels: Vec<&'static str> = if self.layout.is_empty() { vec!["Surround"] } else { self.panes().into_iter().map(|(l, _)| leak(l)).collect() };
-        let choices: &'static [&'static str] = Box::leak(labels.into_boxed_slice());
+        let labels: Vec<&'static str> = if self.layout.is_empty() { vec!["Surround"] } else { self.panes().into_iter().map(|(l, _)| intern_str(&l)).collect() };
+        let choices: &'static [&'static str] = intern_choices(&labels);
         v.push(Param::menu(MM_PANE, "Channel", choices, 0.0));
         v.push(Param::new(MM_COUPLE, "Couple", 0.0, 1.0, 0.0, Unit::OnOff));
         v.push(Param::new(MM_MORE, "More", 0.0, 1.0, 0.0, Unit::OnOff).hide());
@@ -797,15 +822,14 @@ impl MultiMono {
             }
         }
         for (k, c) in self.layout.iter().enumerate() {
-            v.push(Param::menu(MM_LINK + k as u32, leak(format!("{} Link", c.label())), &LINKS, 0.0).hide());
-            v.push(Param::new(MM_ON + k as u32, leak(format!("{} Effect On", c.label())), 0.0, 1.0, 1.0, Unit::OnOff).hide());
+            v.push(Param::menu(MM_LINK + k as u32, intern_str(&format!("{} Link", c.label())), &LINKS, 0.0).hide());
+            v.push(Param::new(MM_ON + k as u32, intern_str(&format!("{} Effect On", c.label())), 0.0, 1.0, 1.0, Unit::OnOff).hide());
         }
-        Box::leak(v.into_boxed_slice())
+        v
     }
 
     fn refresh_params(&mut self) {
-        let base: Vec<Param> = self.params.iter().filter(|p| self.base_ids.contains(&p.id)).cloned().collect();
-        self.params = self.build_params(&base);
+        self.params = self.build_params(&self.base_params);
     }
 
     pub fn layout(&self) -> &[Ch] {
@@ -825,7 +849,7 @@ impl MultiMono {
 
 impl Plugin for MultiMono {
     fn params(&self) -> &[Param] {
-        self.params
+        &self.params
     }
 
     fn get(&self, id: u32) -> f32 {
