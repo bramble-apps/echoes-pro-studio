@@ -230,7 +230,13 @@ pub fn head_chunks(path: &Path) -> Option<Vec<u8>> {
                 out.push(0);
             }
         }
-        pos += hdr as u64 + size as u64 + if !caf { (size & 1) as u64 } else { 0 };
+        let step = (hdr as u64)
+            .checked_add(size as u64)
+            .and_then(|s| s.checked_add(if !caf { (size & 1) as u64 } else { 0 }));
+        let Some(next_pos) = step.and_then(|s| pos.checked_add(s)) else {
+            break;
+        };
+        pos = next_pos;
     }
     out.extend(data_hdr.unwrap_or_default());
     Some(out)
@@ -261,7 +267,7 @@ fn parse_markers(m: &[u8], frames: u64) -> Option<(Vec<u64>, u16, u16)> {
     }
     let w = |o: usize| u32::from_be_bytes(m[o..o + 4].try_into().unwrap());
     let n = w(16) as usize;
-    if 20 + n * 12 > m.len() {
+    if n.checked_mul(12).and_then(|x| x.checked_add(20)).is_none_or(|need| need > m.len()) {
         return None;
     }
     let mut v = Vec::with_capacity(n);
@@ -330,7 +336,9 @@ fn parse_aiff(b: &[u8]) -> Option<LoopInfo> {
     while o + 8 <= b.len() {
         let id = &b[o..o + 4];
         let n = u32::from_be_bytes(b[o + 4..o + 8].try_into().unwrap()) as usize;
-        let body = &b[o + 8..(o + 8 + n).min(b.len())];
+        let body_start = o + 8;
+        let body_end = body_start.saturating_add(n).min(b.len());
+        let body = &b[body_start..body_end];
         match id {
             b"COMM" if body.len() >= 18 => {
                 channels = u16::from_be_bytes([body[0], body[1]]) as u32;
@@ -345,7 +353,10 @@ fn parse_aiff(b: &[u8]) -> Option<LoopInfo> {
             b"cate" => cate = Some(body),
             _ => {}
         }
-        o += 8 + n + (n & 1);
+        let Some(next) = body_start.checked_add(n).and_then(|x| x.checked_add(n & 1)) else {
+            break;
+        };
+        o = next;
     }
     let basc = basc.filter(|b| b.len() >= 18)?;
     let u16at = |o: usize| u16::from_be_bytes([basc[o], basc[o + 1]]);

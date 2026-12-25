@@ -276,9 +276,13 @@ fn chunks(b: &[u8], start: usize, be: bool) -> Vec<([u8; 4], &[u8])> {
         let id: [u8; 4] = b[i..i + 4].try_into().unwrap_or_default();
         let raw = [b[i + 4], b[i + 5], b[i + 6], b[i + 7]];
         let n = if be { u32::from_be_bytes(raw) } else { u32::from_le_bytes(raw) } as usize;
-        let body = &b[i + 8..(i + 8 + n).min(b.len())];
-        out.push((id, body));
-        i += 8 + n + n % 2;
+        let body_start = i + 8;
+        let body_end = body_start.saturating_add(n).min(b.len());
+        out.push((id, &b[body_start..body_end]));
+        let Some(next) = body_start.checked_add(n).and_then(|x| x.checked_add(n & 1)) else {
+            break;
+        };
+        i = next;
     }
     out
 }
@@ -328,7 +332,7 @@ fn parse_aiff(b: &[u8]) -> io::Result<AudioFile> {
             }
             b"SSND" if body.len() >= 8 => {
                 let off = u32::from_be_bytes([body[0], body[1], body[2], body[3]]) as usize;
-                ssnd = &body[(8 + off).min(body.len())..];
+                ssnd = &body[8usize.saturating_add(off).min(body.len())..];
             }
             b"FVER" => {}
             _ => extra.push((id, body.to_vec())),

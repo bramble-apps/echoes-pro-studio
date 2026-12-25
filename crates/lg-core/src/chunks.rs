@@ -79,7 +79,8 @@ impl Chunk<'_> {
 
     /// A u32 at `off` from the chunk's start (header included), as the research counts offsets.
     pub fn u32_at(&self, off: usize) -> Option<u32> {
-        self.raw.get(off..off + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        let end = off.checked_add(4)?;
+        self.raw.get(off..end).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
     }
 }
 
@@ -95,8 +96,12 @@ pub fn walk(data: &[u8]) -> Result<Vec<Chunk<'_>>, Error> {
             return Err(Error::Truncated(p));
         }
         let h = &data[p..p + CHUNK_HEADER];
-        let len = u64::from_le_bytes(h[28..36].try_into().unwrap()) as usize;
-        let end = p.checked_add(CHUNK_HEADER + len).filter(|e| *e <= data.len()).ok_or(Error::Truncated(p))?;
+        let len = usize::try_from(u64::from_le_bytes(h[28..36].try_into().unwrap())).map_err(|_| Error::Truncated(p))?;
+        let end = p
+            .checked_add(CHUNK_HEADER)
+            .and_then(|x| x.checked_add(len))
+            .filter(|e| *e <= data.len())
+            .ok_or(Error::Truncated(p))?;
         let tag = [h[3], h[2], h[1], h[0]];
         out.push(Chunk {
             tag,
@@ -114,8 +119,10 @@ pub fn walk(data: &[u8]) -> Result<Vec<Chunk<'_>>, Error> {
 
 /// A name stored as u16 length + text at `off` of a payload (MSeq names, at 16).
 pub fn short_string(payload: &[u8], off: usize) -> Option<String> {
-    let n = u16::from_le_bytes(payload.get(off..off + 2)?.try_into().ok()?) as usize;
-    let s = payload.get(off + 2..off + 2 + n)?;
+    let start = off.checked_add(2)?;
+    let n = u16::from_le_bytes(payload.get(off..start)?.try_into().ok()?) as usize;
+    let end = start.checked_add(n)?;
+    let s = payload.get(start..end)?;
     Some(String::from_utf8_lossy(s).trim_end_matches('\0').to_string())
 }
 
