@@ -512,8 +512,14 @@ impl lg_dsp::Instrument for Instance {
             let ev = if at == 0 { &self.events[..] } else { &[][..] };
             self.backend.process([&self.inl[..m], &self.inr[..m]], [ol, or], ev, self.tempo);
             for k in 0..m {
-                left[at + k] += self.outl[k];
-                right[at + k] += self.outr[k];
+                let l = self.outl[k];
+                let r = self.outr[k];
+                if l.is_finite() {
+                    left[at + k] += l;
+                }
+                if r.is_finite() {
+                    right[at + k] += r;
+                }
             }
             at += m;
         }
@@ -546,6 +552,11 @@ impl lg_dsp::Effect for Instance {
             self.inr[..m].copy_from_slice(&right[at..at + m]);
             let ev = if at == 0 { &self.events[..] } else { &[][..] };
             self.backend.process([&self.inl[..m], &self.inr[..m]], [&mut left[at..at + m], &mut right[at..at + m]], ev, self.tempo);
+            for x in left[at..at + m].iter_mut().chain(right[at..at + m].iter_mut()) {
+                if !x.is_finite() {
+                    *x = 0.0;
+                }
+            }
             at += m;
         }
         self.events.clear();

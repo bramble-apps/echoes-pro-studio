@@ -250,6 +250,11 @@ fn run_inserts(u: &mut Units, bypass: &[bool], l: &mut [f32], r: &mut [f32], at:
         fx.process(l, r);
         gr = gr.max(fx.gain_reduction());
     }
+    for x in l.iter_mut().chain(r.iter_mut()) {
+        if !x.is_finite() {
+            *x = 0.0;
+        }
+    }
     gr
 }
 
@@ -1631,8 +1636,10 @@ impl Engine {
         // (the other output strips: their faders, then the Master unless solo-safe)
         self.ext.outs.finish(mg, frames);
         for x in out.iter_mut() {
-            over = over.max((*x * mg).abs());
-            *x = (*x * mg).clamp(-1.0, 1.0);
+            let y = *x * mg;
+            let y = if y.is_finite() { y } else { 0.0 };
+            over = over.max(y.abs());
+            *x = y.clamp(-1.0, 1.0);
             peak = peak.max(x.abs());
         }
         self.master_meter = self.master_meter.max(peak);
@@ -1795,6 +1802,30 @@ impl Stream {
             }
         }
     }
+    fn pull_block(&mut self, routed: bool) {
+        self.note_thread();
+        // (timed from before the lock: a wait for the app holding the engine is time lost too)
+        let t0 = std::time::Instant::now();
+        let mut e = self.engine.lock().unwrap_or_else(|e| e.into_inner());
+        let t1 = std::time::Instant::now();
+        lg_dsp::pool::flush_denormals();
+        e.render(&mut self.buf);
+        if routed {
+            std::mem::swap(&mut self.hw, &mut e.ext.outs.block);
+        }
+        // (the Performance Meter's load and the overload check: settings8.rs)
+        let budget = (self.buf.len() / 2) as f64 / crate::audio::rate() as f64;
+        let playing = e.playing;
+        crate::settings8::rendered(&mut e.ext, t0.elapsed().as_secs_f64(), budget, playing);
+        if crate::audiotrace::on() {
+            crate::audiotrace::tone(&mut self.buf, crate::audio::rate());
+            crate::audiotrace::peak(self.buf.iter().fold(0.0f32, |m, x| m.max(x.abs())));
+            let (owed, overload) = (e.ext.over, e.ext.overload);
+            drop(e);
+            self.trace(t0, t1, budget, owed, overload);
+        }
+        self.at = 0;
+    }
 }
 
 impl Iterator for Stream {
@@ -1804,25 +1835,7 @@ impl Iterator for Stream {
             return self.next_routed();
         }
         if self.at >= self.buf.len() {
-            self.note_thread();
-            // (timed from before the lock: a wait for the app holding the engine is time lost too)
-            let t0 = std::time::Instant::now();
-            let mut e = self.engine.lock().unwrap_or_else(|e| e.into_inner());
-            let t1 = std::time::Instant::now();
-            lg_dsp::pool::flush_denormals();
-            e.render(&mut self.buf);
-            // (the Performance Meter's load and the overload check: settings8.rs)
-            let budget = (self.buf.len() / 2) as f64 / crate::audio::rate() as f64;
-            let playing = e.playing;
-            crate::settings8::rendered(&mut e.ext, t0.elapsed().as_secs_f64(), budget, playing);
-            if crate::audiotrace::on() {
-                crate::audiotrace::tone(&mut self.buf, crate::audio::rate());
-                crate::audiotrace::peak(self.buf.iter().fold(0.0f32, |m, x| m.max(x.abs())));
-                let (owed, overload) = (e.ext.over, e.ext.overload);
-                drop(e);
-                self.trace(t0, t1, budget, owed, overload);
-            }
-            self.at = 0;
+            self.pull_block(false);
         }
         let x = self.buf[self.at];
         self.at += 1;
@@ -1835,12 +1848,7 @@ impl Stream {
     /// chosen Output Stereo pair (and on Output 1-2 too with Mirroring), silence elsewhere.
     fn next_routed(&mut self) -> Option<f32> {
         if self.at >= self.buf.len() {
-            self.note_thread();
-            let mut e = self.engine.lock().unwrap_or_else(|e| e.into_inner());
-            lg_dsp::pool::flush_denormals();
-            e.render(&mut self.buf);
-            self.hw = std::mem::take(&mut e.ext.outs.block);
-            self.at = 0;
+            self.pull_block(true);
         }
         let (l, r) = (self.buf[self.at], self.buf[self.at + 1]);
         let x = crate::mixplus::route_sample(self.ch, self.chans, l, r) + crate::outstrips::sample(&self.hw, self.ch, self.at / 2);
@@ -2029,6 +2037,10 @@ pub fn load_audio(path: &Path) -> Option<Vec<f32>> {
     }
     Some(out)
 }
+
+#[cfg(test)]
+#[path = "audio_nan_tests.rs"]
+mod nan_tests;
 
 #[cfg(test)]
 mod tests {

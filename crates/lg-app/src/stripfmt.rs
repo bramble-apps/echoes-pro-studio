@@ -209,6 +209,11 @@ pub fn run(u: &mut Units, bypass: &[bool], l: &mut [f32], r: &mut [f32], at: lg_
         }
         gr = gr.max(fx.gain_reduction());
     }
+    for x in l.iter_mut().chain(r.iter_mut()) {
+        if !x.is_finite() {
+            *x = 0.0;
+        }
+    }
     if let (Some((chans, layout)), Some(b)) = (multi, bed) {
         // back in the bed's channel order (a plug-in may have changed the layout)
         let n = l.len();

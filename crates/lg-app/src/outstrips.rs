@@ -123,13 +123,15 @@ pub struct EngineOuts {
     bufs: BTreeMap<usize, Vec<f32>>,
     /// The finished block for the device, by channel (the output stream takes it).
     pub block: Vec<(usize, Vec<f32>)>,
+    /// Recycled channel buffers for `block` so `finish` avoids per-block allocations.
+    pool: Vec<Vec<f32>>,
     /// Peak levels per pair, decaying.
     pub meters: BTreeMap<u16, f32>,
 }
 
 impl Default for EngineOuts {
     fn default() -> Self {
-        EngineOuts { stereo: (1.0, 1.0), pairs: BTreeMap::new(), bufs: BTreeMap::new(), block: Vec::new(), meters: BTreeMap::new() }
+        EngineOuts { stereo: (1.0, 1.0), pairs: BTreeMap::new(), bufs: BTreeMap::new(), block: Vec::new(), pool: Vec::new(), meters: BTreeMap::new() }
     }
 }
 
@@ -182,19 +184,31 @@ impl EngineOuts {
         for m in self.meters.values_mut() {
             *m *= fall;
         }
-        self.block.clear();
-        for (ch, mut b) in std::mem::take(&mut self.bufs) {
+        for (_, mut v) in self.block.drain(..) {
+            v.clear();
+            self.pool.push(v);
+        }
+        for (&ch, b) in &mut self.bufs {
+            if b.is_empty() {
+                continue;
+            }
             let pair = (ch / 2) as u16;
             let ((gl, gr), safe) = self.pairs.get(&pair).copied().unwrap_or(((1.0, 1.0), false));
             let g = if ch % 2 == 0 { gl } else { gr } * if safe { 1.0 } else { master };
             let mut peak = 0f32;
-            for x in b.iter_mut() {
-                *x = (*x * g).clamp(-1.0, 1.0);
-                peak = peak.max(x.abs());
+            let mut dst = self.pool.pop().unwrap_or_default();
+            dst.clear();
+            dst.reserve(b.len());
+            for &x in b.iter() {
+                let y = x * g;
+                let y = if y.is_finite() { y.clamp(-1.0, 1.0) } else { 0.0 };
+                dst.push(y);
+                peak = peak.max(y.abs());
             }
+            b.clear();
             let m = self.meters.entry(pair).or_insert(0.0);
             *m = m.max(peak);
-            self.block.push((ch, b));
+            self.block.push((ch, dst));
         }
     }
 }
