@@ -94,6 +94,7 @@ include!("alchemy_params.rs");
 const NP: usize = crate::alchemy_partials::NP; // partials
 const NSPEC: usize = 8;
 const GRAIN_ROOT: f32 = 130.812_78; // C3 (MIDI 48)
+const GRAIN_RATE: f32 = 48000.0;
 
 struct Banks {
     amp: [[f32; NP]; NSPEC],
@@ -142,7 +143,7 @@ fn banks() -> &'static Banks {
             }
         }
         // granular texture: additive morph sine→vocal→glass with breath noise
-        let rate = 48000.0f32;
+        let rate = GRAIN_RATE;
         let n = (rate * 2.0) as usize;
         let mut grain = vec![0.0f32; n];
         let mut rng = Rng::new(77);
@@ -556,6 +557,9 @@ impl Voice<AlchShared> for AlchVoice {
     fn start(&mut self, note: u8, velocity: u8, sh: &AlchShared, _ctl: &Ctl) {
         let rate = sh.rate;
         let was = self.on && !self.killing;
+        // (two keys at the same instant: the first one's envelopes haven't started yet, so there
+        // is nothing to carry on)
+        let unheard = was && self.age == 0.0;
         self.on = true;
         self.killing = false;
         self.note = note;
@@ -563,7 +567,7 @@ impl Voice<AlchShared> for AlchVoice {
         self.target = note as f32;
         // a voice moved to a new note without a trigger plays on (legato): its envelopes,
         // sources and modulators carry on
-        self.legato = was && !sh.retrig;
+        self.legato = was && !sh.retrig && !unheard;
         self.chan = sh.chan;
         if !self.legato {
             self.mpe_bend = 0.0;
@@ -1131,7 +1135,7 @@ impl Voice<AlchShared> for AlchVoice {
                 Kind::Granular => {
                     let (buf, root): (&[f32], f32) = match &self.sample {
                         Some(s) => (&s.0, s.1),
-                        None => (&b.grain, GRAIN_ROOT),
+                        None => (&b.grain, GRAIN_ROOT * rate / GRAIN_RATE),
                     };
                     let len = buf.len() as f32;
                     if len < 1000.0 {
@@ -1630,6 +1634,8 @@ pub struct Alchemy {
     pad_to: Option<(f32, f32, f32)>,
     /// Keys that switched snapshots (not played).
     switch_keys: u128,
+    /// Keys down that sound directly (not through an arpeggiator), one bit per pitch.
+    direct_keys: u128,
     defaults: [f32; 16],
     sample: Option<Arc<(Vec<f32>, f32)>>,
     pub name: String,
@@ -1859,6 +1865,7 @@ impl Alchemy {
             transform: false,
             pad_to: None,
             switch_keys: 0,
+            direct_keys: 0,
             defaults,
             sample: None,
             name: String::new(),
@@ -2651,11 +2658,18 @@ impl Alchemy {
 
     /// The user's sample for the granular sources (mono, its root frequency in Hz).
     pub fn set_granular_sample(&mut self, data: Vec<f32>, rate: f32, root_hz: f32) {
-        let ratio = self.rate / rate;
-        let s = Arc::new((data, root_hz * ratio.recip() * ratio));
+        let s = Arc::new((data, root_hz * self.rate / rate));
         self.sample = Some(s.clone());
         for v in &mut self.poly.voices {
             v.sample = Some(s.clone());
+        }
+    }
+
+    /// Drops the user's granular sample so the next preset starts from the built-in texture.
+    pub fn clear_granular_sample(&mut self) {
+        self.sample = None;
+        for v in &mut self.poly.voices {
+            v.sample = None;
         }
     }
 }
@@ -2754,6 +2768,7 @@ impl Plugin for Alchemy {
         self.racks.reset();
         self.nkeys = 0;
         self.sounding = None;
+        self.direct_keys = 0;
         self.last = f32::NAN;
         let mut ev = [crate::alchemy_arp::ArpEv::Off(0); 32];
         self.arp.clear(&mut ev);
@@ -2854,6 +2869,7 @@ impl Instrument for Alchemy {
         self.count_note();
         self.extra.held += 1;
         self.mg.held = self.extra.held;
+        self.direct_keys |= 1u128 << (pitch & 127);
         self.play_on(pitch, velocity);
     }
     fn note_off(&mut self, pitch: u8) {
@@ -2866,10 +2882,19 @@ impl Instrument for Alchemy {
             self.mg.held = 0;
             self.mg.all_released();
         }
+        // a key that sounds directly is let go directly, even when an arpeggiator was turned on
+        // while it was down (another preset, the Mode knob): that one never had the key
+        let bit = 1u128 << (pitch & 127);
+        let direct = self.direct_keys & bit != 0;
+        self.direct_keys &= !bit;
         if self.per_source() {
+            if let Some(i) = self.keys[..self.nkeys].iter().position(|e| direct && e.0 == pitch) {
+                self.keys.copy_within(i + 1..self.nkeys, i);
+                self.nkeys -= 1;
+            }
             return self.sarp_note_off(pitch);
         }
-        if self.arp_sel == 0 && self.arp_cfg.mode != 0 && self.arp.note_off(&self.arp_cfg, pitch) {
+        if !direct && self.arp_sel == 0 && self.arp_cfg.mode != 0 && self.arp.note_off(&self.arp_cfg, pitch) {
             return;
         }
         self.play_off(pitch);
@@ -2903,9 +2928,33 @@ impl Instrument for Alchemy {
     }
     fn controller(&mut self, cc: u8, value: u8) {
         if cc == 123 || cc == 120 {
+            // (the arpeggiators too, latched or not: they would start new notes)
+            self.stop_arps();
             self.nkeys = 0;
             self.sounding = None;
-            return self.poly.all_notes_off(&self.sh, &self.ch.ctl);
+            self.direct_keys = 0;
+            self.extra.held = 0;
+            if self.mg.held > 0 {
+                self.mg.held = 0;
+                self.mg.all_released();
+            }
+            self.poly.all_notes_off(&self.sh, &self.ch.ctl);
+            if cc == 120 {
+                // All Sound Off: releases and effect tails too (a Delay whose filters ring in its
+                // loop never ends by itself)
+                for v in &mut self.poly.voices {
+                    v.on = false;
+                }
+                for d in &mut self.delay {
+                    d.clear();
+                }
+                self.room.reset();
+                for f in self.extra.fx.iter_mut().flatten() {
+                    f.reset();
+                }
+                self.racks.reset();
+            }
+            return;
         }
         self.mg.cc[(cc as usize).min(127)] = value as f32 / 127.0;
         // the ModWheel pop-up: the wheel moves a Perform control (or the inverse)

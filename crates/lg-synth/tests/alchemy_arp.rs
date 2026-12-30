@@ -183,6 +183,83 @@ fn in_alchemy_transport_and_mode_as_target() {
     assert!(q.iter().all(|x| x.abs() < 1e-3), "Control 1 up: the arpeggiator is off");
 }
 
+/// Loads a factory preset the way the app does: only the values that change.
+fn load(a: &mut Alchemy, name: &str) {
+    for (id, v) in lg_synth::alchemy_presets::setting(name).unwrap() {
+        if (a.get(id) - v).abs() > 1e-6 {
+            a.set(id, v);
+        }
+    }
+}
+
+fn silent_after(a: &mut Alchemy, secs: f32) -> bool {
+    render(a, secs);
+    render(a, 0.5).iter().all(|x| x.abs() < 1e-3)
+}
+
+#[test]
+fn a_key_held_while_the_preset_changes_is_let_go() {
+    // the arpeggiator turned on under a held key, and turned off again under one
+    for (from, to) in [("Init Saw Plus", "Octave Climb"), ("Octave Climb", "Init Saw Plus"), ("Octave Climb", "Sync Arp")] {
+        let mut a = Alchemy::new(48000.0);
+        load(&mut a, from);
+        a.note_on(60, 100);
+        render(&mut a, 0.3);
+        load(&mut a, to);
+        render(&mut a, 0.3);
+        a.note_off(60);
+        assert!(silent_after(&mut a, 12.0), "{from} -> {to}: the note is stuck");
+    }
+}
+
+#[test]
+fn a_direct_key_is_let_go_when_a_source_arpeggiator_turns_on() {
+    let mut a = Alchemy::new(48000.0);
+    load(&mut a, "Init Saw Plus");
+    a.note_on(60, 100);
+    render(&mut a, 0.2);
+    a.set(ARP_SEL, 1.0);
+    a.set(sel_id(1, MODE), 1.0);
+    a.note_off(60);
+    assert!(silent_after(&mut a, 12.0));
+}
+
+#[test]
+fn all_notes_off_stops_the_arpeggiator() {
+    for latch in [0.0, 1.0] {
+        for cc in [120, 123] {
+            let mut a = Alchemy::new(48000.0);
+            load(&mut a, "Octave Climb");
+            a.set(LATCH, latch);
+            a.note_on(60, 100);
+            render(&mut a, 0.5);
+            a.controller(cc, 0);
+            assert!(silent_after(&mut a, 12.0), "CC {cc}, latch {latch}: the arpeggio goes on");
+            // and it plays again afterwards
+            a.note_on(60, 100);
+            assert!(render(&mut a, 0.5).iter().any(|x| x.abs() > 1e-3));
+        }
+    }
+}
+
+#[test]
+fn all_sound_off_stops_a_delay_that_feeds_back() {
+    use lg_synth::alchemy_fx as fx;
+    // two resonant filters in the Delay's loop: it rings on by itself, whatever the keys do
+    let mut a = Alchemy::new(48000.0);
+    load(&mut a, "Init Saw Plus");
+    a.set(fx::id(0, 0, 0), 4.0);
+    for k in 0..fx::knobs(4).len() as u32 {
+        a.set(fx::id(0, 0, 2 + k), 0.5);
+    }
+    a.note_on(60, 100);
+    render(&mut a, 0.5);
+    a.note_off(60);
+    assert!(!silent_after(&mut a, 6.0), "the setting no longer feeds back: the test needs another");
+    a.controller(120, 0);
+    assert!(silent_after(&mut a, 0.1));
+}
+
 #[test]
 fn import_midi_sets_pitch_velocity_swing() {
     let v = import_midi(&[(0, 60, 127), (480, 67, 64)], 960, 0.25);

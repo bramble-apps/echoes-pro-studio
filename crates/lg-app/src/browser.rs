@@ -2886,7 +2886,18 @@ fn track_plugins(app: &App) -> Vec<(Option<usize>, String)> {
 /// A plug-in's presets: the user's (Studio's saved settings, at the top), then the folders of
 /// .pst files in the Plug-In Settings folders: (path in the tree, file).
 pub fn preset_tree(plugin: &str) -> Vec<(Vec<String>, PathBuf)> {
-    let mut v: Vec<(Vec<String>, PathBuf)> = crate::pluginwin::saved_settings(plugin).into_iter().map(|(n, p)| (vec![n], p)).collect();
+    let mut v: Vec<(Vec<String>, PathBuf)> = Vec::new();
+    if plugin == "Alchemy" || plugin == "Alchemist" {
+        for n in lg_synth::alchemy_presets::names() {
+            v.push((vec!["Factory".into(), n.into()], PathBuf::from(format!("alchemist-factory:{n}"))));
+        }
+    }
+    v.extend(crate::pluginwin::saved_settings(plugin).into_iter().map(|(n, p)| (vec![n], p)));
+    if plugin == "Alchemy" || plugin == "Alchemist" {
+        for p in crate::alchlib::logic_files() {
+            v.push((vec!["Logic".into(), p.name], p.path));
+        }
+    }
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
     fn walk(d: &Path, path: Vec<String>, out: &mut Vec<(Vec<String>, PathBuf)>, depth: u32) {
         let Ok(rd) = std::fs::read_dir(d) else { return };
@@ -2898,7 +2909,7 @@ pub fn preset_tree(plugin: &str) -> Vec<(Vec<String>, PathBuf)> {
             np.push(name);
             if p.is_dir() && depth > 0 {
                 walk(&p, np, out, depth - 1);
-            } else if p.extension().is_some_and(|e| e == "pst") {
+            } else if p.extension().is_some_and(|e| e == "pst" || e == "acp") {
                 out.push((np, p));
             }
         }
@@ -2909,9 +2920,36 @@ pub fn preset_tree(plugin: &str) -> Vec<(Vec<String>, PathBuf)> {
     v
 }
 
+fn instwin_is_alchemy(app: &App, t: usize) -> bool {
+    crate::instwin::with_inst(app, t, |_: &mut lg_synth::alchemy::Alchemy| ()).is_some()
+}
+
 /// Loads a preset file into a plug-in: Studio's "id value" settings or a Logic .pst.
 fn load_preset(app: &mut App, slot: Option<usize>, file: &Path) {
     let Some(t) = app.selected_track else { return };
+    if slot.is_none() {
+        if let Some(n) = file.to_str().and_then(|s| s.strip_prefix("alchemist-factory:")) {
+            crate::alchlib::load(app, t, n);
+            app.tell(format!("Loaded the preset “{n}”"));
+            return;
+        }
+        if std::fs::read(file).ok().is_some_and(|b| b.windows(14).any(|w| w == b"<alchemypreset")) {
+            let name = file.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            if crate::alchlib::load_file(app, t, file) {
+                app.tell(format!("Loaded the preset “{name}”"));
+            } else {
+                app.tell("That preset couldn't be read");
+            }
+            return;
+        }
+        if instwin_is_alchemy(app, t) {
+            let name = file.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            if crate::alchlib::load(app, t, &name) {
+                app.tell(format!("Loaded the preset “{name}”"));
+                return;
+            }
+        }
+    }
     let pairs: Vec<(u32, f32)> = if file.extension().is_some_and(|e| e == "pst") {
         let Some(f) = std::fs::read(file).ok().and_then(|b| lg_core::plugin::read_pst(&b)) else {
             app.tell("That preset couldn't be read");

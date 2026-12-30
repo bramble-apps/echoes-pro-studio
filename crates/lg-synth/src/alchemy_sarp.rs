@@ -129,6 +129,7 @@ impl Alchemy {
             self.sh.arp_mod = [0.0; 2];
             self.count_note();
             self.mg.held = self.extra.held;
+            self.direct_keys |= 1u128 << (pitch & 127);
             self.play_masked(pitch, velocity, direct, 0);
         }
     }

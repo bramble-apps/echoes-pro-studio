@@ -321,6 +321,9 @@ impl Unit3 {
             c[0].clear();
             c[1].clear();
         }
+        for f in self.flt.iter_mut().flatten() {
+            f.reset();
+        }
         self.lp = [0.0; FDN];
         self.hp = [0.0; FDN];
         self.state = [0.0; 8];

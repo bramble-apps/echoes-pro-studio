@@ -634,6 +634,9 @@ pub(crate) fn apply_setting(app: &mut App, t: usize, name: &str, pairs: &[(u32, 
 /// The saved settings of a synth, stepped by `by` from the current one (‹ ›, Next / Previous
 /// Plug-in Setting).
 pub fn step_setting(app: &mut App, t: usize, plugin: &str, by: i32) {
+    if plugin == "Alchemy" {
+        return crate::alchlib::step(app, t, by);
+    }
     let list = crate::pluginwin::saved_settings(plugin);
     if list.is_empty() {
         return;
@@ -686,7 +689,11 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize, plugin: &str, size: 
     let texts: Vec<Option<String>> = app.engine.lock().ok().and_then(|e| e.units.get(t).and_then(|u| u.instrument.as_ref()).map(|ins| params.iter().zip(&vals).map(|(p, v)| ins.value_text(p.id, *v)).collect())).unwrap_or_default();
     let track = app.project.as_ref().and_then(|p| p.tracks.get(t)).map(|tr| tr.name.clone()).unwrap_or_default();
     let cur_setting = setting_name(app, t);
-    let saved = crate::pluginwin::saved_settings(plugin);
+    let saved = if plugin == "Alchemy" {
+        crate::alchlib::names().into_iter().map(|n| (n, std::path::PathBuf::new())).collect()
+    } else {
+        crate::pluginwin::saved_settings(plugin)
+    };
     let ext_id = egui::Id::unique(("synth-ext", t));
     let mut ext_open: bool = ctx.data(|d| d.get_temp(ext_id)).unwrap_or(false);
     let name_id = egui::Id::unique(("synth-save-name", t));
@@ -924,7 +931,11 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize, plugin: &str, size: 
             }
         }
         Some((2, i)) => {
-            if let Some((n, path)) = i.parse::<usize>().ok().and_then(|i| saved.get(i)).cloned()
+            if plugin == "Alchemy" {
+                if let Some((n, _)) = i.parse::<usize>().ok().and_then(|i| saved.get(i)).cloned() {
+                    crate::alchlib::load(app, t, &n);
+                }
+            } else if let Some((n, path)) = i.parse::<usize>().ok().and_then(|i| saved.get(i)).cloned()
                 && let Some(pairs) = crate::pluginwin::read_setting(&path)
             {
                 let pairs = without_assignments(plugin, &n, &pairs);

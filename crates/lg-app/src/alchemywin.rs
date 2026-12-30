@@ -5,8 +5,8 @@
 //! the modulation section (alchemyrack) and, at the bottom in every view, the Perform section
 //! (Transform pad, eight knobs, two XY pads, the envelope knobs) sharing its place with the
 //! Arpeggiator (mode, octaves, rate, length, swing, latch, 16-step sequencer) and Effects (four
-//! slots of Studio's effects with their controls). Browse view lists the saved presets with a
-//! search field; Simple view is the Name bar and the Perform section.
+//! slots of Studio's effects with their controls). Browse view lists factory, user and imported
+//! Logic presets with a search field; Simple view is the Name bar and the Perform section.
 
 #[allow(unused_imports)]
 use crate::menuscroll::{PopupFit as _, ResponseFit as _, UiFit as _};
@@ -60,7 +60,7 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize) {
         (p, v)
     })).flatten()).collect();
     let audio_name = instwin::track_id(app, t).and_then(|id| app.inst.alch_audio.get(&id)).and_then(|(p, _)| p.file_name()).map(|s| s.to_string_lossy().into_owned());
-    let presets: Vec<String> = crate::pluginwin::saved_settings("Alchemy").into_iter().map(|(n, _)| n).collect();
+    let presets: Vec<String> = crate::alchlib::names();
     let cur = synthui::setting_name(app, t);
     let artist = app.logic_settings.get("My Info /  / Artist Name:").trim().to_string();
     let dropped = std::mem::take(&mut app.inst.dropped);
@@ -136,17 +136,17 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize) {
             "import" => file = kn_ui::files::FileDialog::new().set_title("Import Audio").add_filter("Audio", &["wav", "aif", "aiff", "caf", "flac", "WAV", "AIF", "AIFF"]).pick_file(),
             "init" => initialize(app, t),
             "refresh" => {
-                // the default locations scanned again and the preset database re-read
-                crate::alchpresets::refresh();
-                app.tell(format!("{} Alchemist presets", crate::pluginwin::saved_settings("Alchemy").len()))
+                crate::alchlib::refresh();
+                app.tell(format!("{} Alchemist presets", crate::alchlib::names().len()))
             }
-            "step" => synthui::step_setting(app, t, "Alchemy", arg.parse().unwrap_or(1)),
+            "step" => {
+                let q = ctx.data(|d| d.get_temp::<St>(st_id)).map(|s| s.pb.q).unwrap_or_default();
+                let db = crate::alchpresets::with_db(|db| db.clone());
+                let order = crate::alchpresets::list(&db, &crate::alchlib::names(), &q);
+                crate::alchlib::step_in(app, t, &order, arg.parse().unwrap_or(1));
+            }
             "load" => {
-                if let Some((n, path)) = crate::pluginwin::saved_settings("Alchemy").into_iter().find(|(n, _)| n == arg)
-                    && let Some(pairs) = crate::pluginwin::read_setting(&path)
-                {
-                    synthui::apply_setting(app, t, &n, &crate::alchglobal::adjust(&pairs));
-                }
+                crate::alchlib::load(app, t, arg);
             }
             "save" => {
                 // a soloed source is saved on, with solo off and the other sources off (their
@@ -230,7 +230,7 @@ pub fn window(app: &mut App, ctx: &egui::Context, t: usize) {
 /// sample and the zones' files) in a "<preset> Samples" folder beside it; the supplied samples
 /// (Bramble Sounds) aren't copied.
 fn save_consolidated(app: &mut App, t: usize, cur: &str, zdoc: &lg_synth::alchemy_zones::ZoneDoc) {
-    if !crate::pluginwin::saved_settings("Alchemy").iter().any(|(n, _)| n == cur) {
+    if !crate::alchlib::is_user(cur) {
         return app.tell("Save the preset with Save As first, then Save Consolidated");
     }
     let Some((params, vals)) = instwin::values(app, t) else { return };
@@ -319,7 +319,13 @@ fn initialize(app: &mut App, t: usize) {
     instwin::set_params(app, t, &pairs);
     if let Some(id) = instwin::track_id(app, t) {
         app.inst.synth_setting.insert(id, "Default".into());
+        app.inst.alch_audio.remove(&id);
+        app.inst.alch_zones.remove(&id);
     }
+    instwin::with_inst(app, t, |a: &mut lg_synth::alchemy::Alchemy| {
+        a.clear_granular_sample();
+        a.set_zones(std::sync::Arc::new(Default::default()));
+    });
 }
 
 /// The sequencer's File > Import Velocity / Note / Groove from a short MIDI file.
@@ -510,7 +516,7 @@ fn name_bar(p: &mut Pane, ix: &Ix, st: &mut St, presets: &[String], cur: &str) {
     let order = crate::alchpresets::list(&db, presets, &st.pb.q);
     egui::Popup::menu(&resp).show_fit(|ui| {
         if order.is_empty() {
-            ui.label("No saved presets");
+            ui.label("No presets");
         }
         egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
             for n in &order {
@@ -554,7 +560,7 @@ fn name_bar(p: &mut Pane, ix: &Ix, st: &mut St, presets: &[String], cur: &str) {
             p.actions.push("refresh".into());
         }
     });
-    let saved = presets.iter().any(|n| n == cur);
+    let saved = crate::alchlib::is_user(cur);
     let sb = p.rect(742.0, 7.0, 52.0, 27.0);
     let sresp = p.ui.interact(sb, egui::Id::unique(("alch-namesave", p.t)), Sense::click());
     pt.rect_filled(sb, 0.0, if sresp.hovered() { rgb(0x666a70) } else { rgb(0x585b60) });
