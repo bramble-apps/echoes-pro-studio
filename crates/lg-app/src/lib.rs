@@ -249,6 +249,7 @@ mod alchglobal;
 mod alchemyspec;
 mod alchemywarp;
 mod alchpresets;
+mod alchlib;
 mod alchimport;
 mod alchemyedit;
 mod alchemyrack;

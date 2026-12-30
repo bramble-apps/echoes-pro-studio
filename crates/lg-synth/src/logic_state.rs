@@ -527,7 +527,7 @@ fn modulated(s: &[u8], b: usize) -> bool {
     rest.split_whitespace().nth(1).and_then(|c| c.parse::<u32>().ok()).is_some_and(|c| c > 0)
 }
 
-pub(crate) fn text_nth(s: &[u8], key: &str, n: u8, plain: bool) -> Option<f32> {
+pub fn text_nth(s: &[u8], key: &str, n: u8, plain: bool) -> Option<f32> {
     let (a, b) = *text_numbers(s, key).get(n as usize)?;
     if plain && modulated(s, b) {
         return None;

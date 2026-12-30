@@ -489,12 +489,14 @@ impl Arp {
             };
             if c.mode == 7 {
                 for &(p, v) in notes.iter().take(len.min(12)) {
+                    // (no room to remember its end: left out rather than left sounding for good)
+                    if self.nsounding >= self.sounding.len() {
+                        break;
+                    }
                     let note = make(p, v);
                     push(ArpEv::On(note), &mut n);
-                    if self.nsounding < 16 {
-                        self.sounding[self.nsounding] = (note.pitch, off_at);
-                        self.nsounding += 1;
-                    }
+                    self.sounding[self.nsounding] = (note.pitch, off_at);
+                    self.nsounding += 1;
                 }
                 continue;
             }

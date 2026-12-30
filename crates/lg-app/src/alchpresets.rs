@@ -696,8 +696,7 @@ fn preset_list(p: &mut Pane, ui: &mut PbUi, db: &Db, shown: &[String], lib_empty
         }
     }
     if shown.is_empty() {
-        // (Studio ships no factory presets: the library is the presets saved with Save As)
-        let (a, b) = if lib_empty { ("No presets in the library", "Presets you save with Save As appear here") } else { ("No presets match", "Choose All in a column, or change the search") };
+        let (a, b) = if lib_empty { ("No presets in the library", "Factory presets and presets you save with Save As appear here") } else { ("No presets match", "Choose All in a column, or change the search") };
         pt.text(body.center() - vec2(0.0, 8.0), Align2::CENTER_CENTER, a, look::regular(12.0), p.skin.text);
         pt.text(body.center() + vec2(0.0, 9.0), Align2::CENTER_CENTER, b, look::regular(10.5), p.skin.dim);
     }
@@ -840,5 +839,21 @@ mod tests {
         }
         assert_eq!((a.get(94), a.get(301)), (0.25, 2.0));
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn factory_presets_fill_an_empty_user_library() {
+        let names: Vec<String> = lg_synth::alchemy_presets::names().into_iter().map(str::to_string).collect();
+        assert!(names.len() >= 100);
+        let mut db = Db::default();
+        for m in lg_synth::alchemy_presets::all_meta() {
+            let e = db.meta_mut(m.name);
+            e.category = m.category.into();
+            e.library = "Alchemist".into();
+        }
+        let q = Query { cat: vec!["Bass".into()], ..Query::new() };
+        let bass = list(&db, &names, &q);
+        assert!(bass.iter().any(|n| n == "Night Circuit Bass"));
+        assert!(list(&db, &names, &Query::new()).len() >= 100);
     }
 }
